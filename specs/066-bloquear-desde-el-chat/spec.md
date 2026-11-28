@@ -1,6 +1,6 @@
 # Spec 066 — Bloquear a la otra parte desde una conversación, antes de elegir cotización
 
-> **Estado:** Borrador · **Repositorio:** knock-backend · **Rector:** `constitution.md`
+> **Estado:** Aprobada · **Repositorio:** knock-backend · **Rector:** `constitution.md`
 > **Jira:** KNOCK-266 (relacionada con KNOCK-96) · **Sprint:** 5 · **Responsable:** por asignar
 > **Otra parte en:** knock-frontend: spec 047 §13 (lo deja pendiente) y spec 033 (bloqueos y reportes). La app necesita su propia enmienda o spec; los nombres que comparte con esta están en §5.1.
 > **Servicios:** Identidad (`Safety`) y Mensajería (`Conversaciones`)
@@ -141,6 +141,6 @@ CA-01 a CA-15 con prueba, `python scripts/sdd_lint.py --trace 066` en OK, OpenAP
 - Si el técnico cambia su nombre público, la lista del cliente conserva el anterior.
 
 ## Aprobación
-- [ ] Revisor 1 — nombre: ________ fecha: ________
-- [ ] Sin conflicto con la constitución
+- [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-28
+- [x] Sin conflicto con la constitución
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

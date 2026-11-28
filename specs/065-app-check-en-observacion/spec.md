@@ -1,6 +1,6 @@
 # Spec 065 — Comprobación de app legítima (Firebase App Check) en modo de observación
 
-> **Estado:** Borrador · **Repositorio:** knock-backend · **Rector:** `constitution.md`
+> **Estado:** Aprobada · **Repositorio:** knock-backend · **Rector:** `constitution.md`
 > **Jira:** KNOCK-266 · **Sprint:** 5 · **Responsable:** por asignar
 > **Otra parte en:** knock-frontend, spec 050 «App Check en la app, en modo de observación». Los nombres compartidos con la app están en §7.1 y no se cambian en un solo lado.
 > **Fuentes:** ADR-004 (Firebase para Auth y FCM; el punto 3 de «Plan Blaze y controles de gasto» ya nombra App Check como control, sin fijar el modo ni dónde se verifica) · specs 001, 009 y 011 · [verificar tokens de App Check en un backend propio](https://firebase.google.com/docs/app-check/custom-resource-backend) (consultado el 2026-11-28)
@@ -122,6 +122,6 @@ CA-01 a CA-11 con prueba, `python scripts/sdd_lint.py --trace 065` en OK, config
 - Un token válido dificulta el abuso desde clientes falsos; no demuestra quién es la persona ni que el teléfono sea seguro.
 
 ## Aprobación
-- [ ] Revisor 1 — nombre: ________ fecha: ________
-- [ ] Sin conflicto con la constitución
+- [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-28
+- [x] Sin conflicto con la constitución
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

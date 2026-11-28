@@ -1,6 +1,6 @@
 # Spec 067 — Sugerir el oficio a partir de la foto de la solicitud, con el análisis de imágenes de Azure
 
-> **Estado:** Borrador · **Repositorio:** knock-backend · **Rector:** `constitution.md`
+> **Estado:** Aprobada · **Repositorio:** knock-backend · **Rector:** `constitution.md`
 > **Jira:** KNOCK-266 (relacionada con KNOCK-77 y KNOCK-108, que **no** quedan cumplidas con esta spec) · **Sprint:** 5 · **Responsable:** por asignar
 > **Otra parte en:** knock-frontend, spec 051 «Sugerencia de oficio». Los nombres que comparten están en §5.1.
 > **Fuentes:** requisitos del profesor (citados en §1) · `docs/DECISION_TECNICA.md` (IA en el producto) · ADR-006 (regiones y costos) · ADR-008 (la IA es solo de Azure) · specs 020 (R-04, fotos de solicitud), 024 (topes y filtro), 027 (búsqueda por sinónimos), 031 (moderación y topes), 045 y 046 (catálogo de oficios), 052 (asistente), 058 (`IMediaApi`) y 062 (fotos privadas) · `docs/descripcion-del-proyecto.md` §11.2 · TT-ML-01 y HU-057
@@ -175,6 +175,6 @@ CA-01 a CA-15 con prueba, `python scripts/sdd_lint.py --trace 067` en OK, tabla,
 - **Estimación sin medir** del backend: 7 a 11 horas (cliente, tabla y ruta con pruebas, 4 a 6; topes y respaldo, 1 a 2; Terraform, 1 a 2; fotos de evaluación y reporte, 2 a 4 aparte). La app suma 3 a 5. No incluye CI, revisión ni despliegue.
 
 ## Aprobación
-- [ ] Revisor 1 — nombre: ________ fecha: ________
-- [ ] Sin conflicto con la constitución
+- [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-28
+- [x] Sin conflicto con la constitución
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
