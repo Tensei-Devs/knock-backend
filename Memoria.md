@@ -1,5 +1,11 @@
 # Memoria — knock-backend
 
+## 2026-11-28 — KNOCK-266 · Bloqueo desde el chat (066)
+- Identidad reutiliza la transacción y el índice único de la 043. Distingue el origen para preservar la etiqueta del chat y mantiene los registros antiguos en la lista por usuario. Mensajería comprueba la participación con el claim firmado y su permiso exclusivo.
+- La prueba entre ambos servicios detectó que el manejador de excepciones perdía la plantilla de ruta. ProblemDetails ahora recupera el endpoint original para evitar que el identificador aparezca en `instance`. La traza del cliente interno también conserva la plantilla.
+- El OpenAPI regenerado en una ubicación temporal pasa `oasdiff breaking` para Identidad, Mensajería y el contrato público, y la suite de contratos lo verificó en una copia aislada.
+- La implementación parte de `sprint-05`. La spec y la enmienda firmadas corresponden al PR #445 de Julián y se consultaron en una copia local. Antes del PR de código, integrar esa dependencia, incorporar por el procedimiento autorizado los tres contratos OpenAPI regenerados y confirmar los puntos. La coautoría de Julián se conserva para el commit de implementación.
+
 ## 2026-11-27 — KNOCK-272 · Evidencia histórica de la spec 007
 - El `task.md` de la spec 007 enlaza las corridas verificadas para construcción selectiva de contenedores, fallo de una prueba de integración con gate en rojo y humo de la primera promoción a `main` (#154) con la etiqueta de las cuatro imágenes.
 - El job de pruebas sigue compilando toda la solución .NET. La etiqueta documentada identifica la publicación de esa corrida y la comprobación de qué imagen sigue activa queda en el seguimiento separado.
