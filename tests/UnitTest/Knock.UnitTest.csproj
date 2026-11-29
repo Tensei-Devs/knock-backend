@@ -23,4 +23,8 @@
     <ProjectReference Include="..\..\src\Knock.Contracts\Knock.Contracts.csproj" />
     <ProjectReference Include="..\..\src\Knock.Hosting\Knock.Hosting.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\IntegrationTest\Support\AppCheckKit.cs" Link="Support\AppCheckKit.cs" />
+  </ItemGroup>
+
 </Project>
