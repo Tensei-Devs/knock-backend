@@ -4,7 +4,10 @@ namespace Knock.Identity.Api.Hosting.Procesos.Outbox;
 
 internal interface IOutboxStore
 {
-    /// <summary>Escribe el evento en la misma transacción que el cambio que lo provoca (R-02). Si ya existe su <c>_id</c> no cambia nada. Devuelve si lo creó.</summary>
+    /// <summary>
+    /// Escribe el evento en la misma transacción que el cambio que lo provoca (R-02). Si ya existe su <c>_id</c> no cambia nada. Devuelve si lo creó.
+    /// Un tipo de <see cref="OutboxReglas.TiposSinDestino"/> se escribe ya en <c>sin_destino</c> con <c>limpiarEn</c> y sin <c>programadaPara</c> (enmienda 2026-11-29).
+    /// </summary>
     Task<bool> AddAsync(IClientSessionHandle session, EventoDeOutbox evento, DateTime now, CancellationToken cancellationToken);
 
     /// <summary>Reserva un evento vencido con un solo <c>findOneAndUpdate</c> (R-03).</summary>
