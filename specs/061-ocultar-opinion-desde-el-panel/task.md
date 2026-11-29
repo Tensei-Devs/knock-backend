@@ -1,6 +1,6 @@
 # Tareas 061 — Ocultar una opinión desde el panel
 
-> **Estado:** pendientes. En esta etapa **no se ejecutan**: se activan cuando la spec esté Aprobada (firma de José) y una persona lo indique.
+> **Estado (resumen de la tabla, 2026-11-29):** 8 hechas (T-01, T-02, T-03, T-04, T-05, T-05a, T-06, T-07); 1 parcial (T-08); 1 pendiente (T-09). El detalle y la evidencia de cada una están en su fila.
 
 | Tarea | Qué se hace | Cubre | Depende de | Estado |
 |---|---|---|---|---|

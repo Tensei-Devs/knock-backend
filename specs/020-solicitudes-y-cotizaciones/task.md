@@ -1,6 +1,6 @@
 # Tareas 020 — Solicitudes y cotizaciones (pedir y enviar)
 
-> **Estado (2026-11-16):** T-02, T-03, T-05, T-06 y T-07 hechas (PR #99, KNOCK-59); T-01, T-04, T-08 a T-13 siguen según su fila. Las demás tareas se activan cuando una persona lo indique.
+> **Estado (resumen de la tabla, 2026-11-29):** 10 hechas (T-02, T-03, T-05, T-06, T-07, T-10, T-11, T-12, T-15, T-16); 5 parciales (T-01, T-04, T-08, T-09, T-13); 2 pendientes (T-14, T-17). El detalle y la evidencia de cada una están en su fila.
 > **Cómo leer la tabla:** «Depende de» son las tareas que deben estar fusionadas antes; «Paralelo» indica con qué tareas se puede trabajar al mismo tiempo. Las tareas sin dependencias pendientes se pueden tomar ya; solo se espera la revisión de par.
 
 | Tarea | Qué se hace | Cubre | Depende de | Paralelo con | Responsable sugerido | Estado |
