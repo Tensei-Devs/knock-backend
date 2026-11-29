@@ -1,6 +1,6 @@
 # Tareas 048 — Solicitudes y cotizaciones: ampliar, archivos, referencia de mercado y cotizaciones del técnico
 
-> **Estado:** T-01, T-04 y la parte de CA-21 (evento `CotizacionElegida` y su consumidor en Mensajería) implementadas; las demás tareas siguen pendientes.
+> **Estado (resumen de la tabla, 2026-11-29):** 8 hechas (T-00, T-01, T-02, T-03, T-04, T-05, T-06, T-07); 1 parcial (T-08). El detalle y la evidencia de cada una están en su fila.
 > «Depende de» = tareas que deben estar fusionadas antes; «Paralelo con» = tareas que se pueden trabajar a la vez.
 
 | Tarea | Qué se hace | Cubre | Depende de | Paralelo con | Responsable sugerido | Estado |

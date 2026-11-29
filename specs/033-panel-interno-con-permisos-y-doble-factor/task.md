@@ -1,6 +1,6 @@
 # Tareas 033 — Panel interno con permisos y doble factor (backend)
 
-> **Estado:** pendientes. En esta etapa **no se ejecutan**: se activan cuando la spec esté Aprobada y una persona lo indique.
+> **Estado (resumen de la tabla, 2026-11-29):** 10 hechas (T-01, T-02, T-03, T-04, T-05, T-06, T-07, T-08, T-09, T-10). El detalle y la evidencia de cada una están en su fila.
 > **Paralelo:** T-01, T-02 y T-03 arrancan a la vez. T-01 desbloquea al frontend (spec 023) con una API simulada. T-04 bloquea a T-06 y T-09. T-07 puede avanzar en cuanto exista T-02.
 
 | Tarea | Qué se hace | Cubre | Depende de | ¿En paralelo? | Responsable sugerido | Estado |
