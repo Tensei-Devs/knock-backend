@@ -37,7 +37,11 @@ STATES = ("Borrador", "Aprobada", "Firmada")
 # «Reemplazada» exige el formato exacto de la constitución §11: «Reemplazada (por <ID>)» (el «por» es opcional)
 REPLACED = re.compile(r"Reemplazada(?: \(por (?:HU-\d{3}|TT-[A-Z]+-\d{2}|BUG-\d{3})\))?")
 NUMBERED = re.compile(r"^(\d{3})-[a-z0-9]")
-NUMBERED_CASE = re.compile(r"^- \*\*(CA-\d{2}):\*\*", re.M)
+# Definiciones de criterios en specs numeradas (CA-NN, CA-NNx como CA-08a, y CA-XNN como CA-E01), con o sin sangría:
+# «- **CA-01:**», «- **CA-01** (HU-047 CA1):» y «- **CA-24 (agregado el …):**». Las notas que solo citan un caso («**CA-09 se lee:**») no definen.
+NUMBERED_CASE = re.compile(
+    r"^[ \t]*- \*\*(CA-(?:\d{2}[a-zA-Z]?|[A-Z]\d{2}))(?::\*\*|\*\* \([^)\n]*\):| \([^)\n]*\):\*\*)", re.M
+)
 STATE_LINE = re.compile(r"\*\*Estado:\*\*\s*([^\n]+)")
 
 
@@ -124,15 +128,30 @@ def root_dirs() -> list[Path]:
 
 
 def numbered_cases(text: str) -> list[str]:
-    return NUMBERED_CASE.findall(text)
+    """Casos de una spec numerada: las definiciones CA y las filas TC-<ID>-NN que algunas usan en su tabla; sin repetidos."""
+    return list(dict.fromkeys(NUMBERED_CASE.findall(text) + cases_of(text)))
 
 
 def needles(case: str, spec_number: str | None) -> list[str]:
     """Nombres con los que una prueba puede citar el caso (guiones como guiones bajos)."""
     base = case.replace("-", "_")
-    if spec_number is None:
+    if spec_number is None or case.startswith("TC-"):
         return [base]
     return [f"CA_{spec_number}_{base.rsplit('_', 1)[1]}"]
+
+
+def case_has_test(case: str, spec_number: str | None, corpus: str) -> bool:
+    """Busca la needle como token separado, no como subcadena.
+
+    Evita que CA_006_01 se cubra con CA_006_010, o TC_HU_001_01 con TC_HU_001_010.
+    Permite que la needle vaya precedida o seguida por `_` (nombres de prueba C#).
+    El corpus ya tiene los guiones reemplazados por guiones bajos.
+    """
+    for needle in needles(case, spec_number):
+        pattern = re.compile(rf"(?<![A-Za-z0-9]){re.escape(needle)}(?![A-Za-z0-9])")
+        if pattern.search(corpus):
+            return True
+    return False
 
 
 def find_spec(dirs: list[Path], spec_id: str) -> Path | None:
@@ -158,15 +177,18 @@ def trace(spec_id: str) -> int:
         print(f"AVISO: {folder.name} está Reemplazada por otra spec; sus casos ya no se verifican")
         return 0
     cases = numbered_cases(spec_text) if number else cases_of(spec_text)
+    if not cases:
+        print(f"DRIFT: {folder.name} no tiene casos de prueba reconocidos (CA-NN, CA-NNx, CA-XNN para specs numeradas; TC-<ID>-NN para HU/TT/BUG).")
+        return 1
     files = {f for g in TEST_GLOBS for f in ROOT.glob(g) if f.is_file() and "node_modules" not in f.parts}
     if not files:
-        print(f"AVISO: aún no hay pruebas; {len(cases)} casos de {folder.name} sin verificar")
-        return 0
+        print(f"DRIFT: aún no hay pruebas; {len(cases)} casos de {folder.name} sin verificar")
+        return 1
     corpus = "\n".join(f.read_text(encoding="utf-8", errors="ignore") for f in files).replace("-", "_")
     missing = []
     print("| Caso | Prueba |\n|---|---|")
     for case in cases:
-        found = any(n in corpus for n in needles(case, number))
+        found = case_has_test(case, number, corpus)
         by_command = not found and marked(spec_text, case, "comando")
         print(f"| {case} | {'OK' if found else 'COMANDO (evidencia en el PR)' if by_command else 'FALTA'} |")
         if not found and not by_command:
