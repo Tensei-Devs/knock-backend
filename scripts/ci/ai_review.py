@@ -219,7 +219,7 @@ def publish(repo: str, number: str, body: str, max_runs: int) -> int:
     return runs
 
 
-def main() -> int:
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dry-run", action="store_true", help="solo muestra tamaño y costo estimado; no llama al proveedor ni a GitHub")
     args = parser.parse_args()
@@ -227,40 +227,40 @@ def main() -> int:
     base, head = env.get("BASE_SHA", ""), env.get("HEAD_SHA", "")
     if not base or not head:
         print("::warning::Falta BASE_SHA o HEAD_SHA: no se puede calcular el diff.")
-        return 0
+        return
     limit = int(env.get("AI_REVIEW_MAX_DIFF") or "60000")
     try:
         diff, skipped, cut = collect_diff(base, head, limit)
     except subprocess.CalledProcessError as error:
         print(f"::warning::No se pudo leer el diff ({error.returncode}).")
-        return 0
+        return
     if not diff.strip():
         print("::notice::El PR no tiene cambios revisables (solo archivos excluidos).")
-        return 0
+        return
     messages = build_messages(env.get("PR_TITLE", ""), diff, skipped, cut)
     approx_tokens = sum(len(m["content"]) for m in messages) // 4
     if args.dry_run:
         print(f"Diff: {len(diff)} caracteres · omitidos {len(skipped)} · recortados {len(cut)} · ~{approx_tokens} tokens de entrada · "
               f"costo estimado ≤ {approx_tokens / 1e6 * PRICE_IN + 2000 / 1e6 * PRICE_OUT:.4f} USD")
-        return 0
+        return
     api_key = env.get("AI_REVIEW_API_KEY", "")
     if not api_key:
         print("::notice::Falta AI_REVIEW_API_KEY: revisión automática omitida.")
-        return 0
+        return
     model = env.get("AI_REVIEW_MODEL") or "deepseek-flash"
     base_url = env.get("AI_REVIEW_BASE_URL") or "https://api.deepseek.com"
     problem = validate_base_url(base_url, env.get("AI_REVIEW_ALLOWED_HOSTS", ""), env.get("AI_REVIEW_ALLOW_LOCAL") == "1")
     if problem:
         print(f"::warning::Revisión automática omitida: {problem}. La llave no se envía.")
-        return 0
+        return
     try:
         text, tokens_in, tokens_out = call_model(base_url, api_key, model, messages)
     except (urllib.error.URLError, TimeoutError, KeyError, IndexError, AttributeError, TypeError, ValueError) as error:
         print(f"::warning::La revisión automática falló ({type(error).__name__}); el PR no se bloquea.")
-        return 0
+        return
     if not text:
         print(f"::warning::El modelo no devolvió texto ({tokens_in} tokens de entrada, {tokens_out} de salida); no se publica nada.")
-        return 0
+        return
     cost = tokens_in / 1e6 * PRICE_IN + tokens_out / 1e6 * PRICE_OUT
     body = (f"{MARKER}\n## Pre-revisión automática\n\n{BANNER}\n\n{sanitize(text)}\n\n---\n"
             f"<!-- ai-review-runs:{{RUNS}} -->\n_Revisión automática n.º {{RUNS}} con `{model}` ({tokens_in} tokens de entrada, {tokens_out} de salida, ≤ {cost:.4f} USD). "
@@ -269,10 +269,9 @@ def main() -> int:
         runs = publish(env["GITHUB_REPOSITORY"], env["PR_NUMBER"], body, int(env.get("AI_REVIEW_MAX_RUNS") or "4"))
     except (urllib.error.URLError, KeyError, AttributeError, TypeError, ValueError) as error:
         print(f"::warning::No se pudo publicar el comentario ({type(error).__name__}).")
-        return 0
+        return
     print(f"Comentario publicado (revisión n.º {runs})." if runs else "Se alcanzó el máximo de revisiones por PR; no se publica otra.")
-    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()  # la pre-revisión nunca bloquea el PR: siempre termina con código 0

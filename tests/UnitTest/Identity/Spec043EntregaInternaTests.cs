@@ -85,7 +85,7 @@ public sealed class Spec043EntregaInternaTests
     {
         using var handler = new StubHandler(HttpStatusCode.Accepted);
         var delivery = Delivery(handler);
-        (await delivery.DeliverAsync(new OutboxReservado("x", "TecnicoOcultado", "market", new BsonDocument(), "r", 0), CancellationToken.None)).Should().Be(ResultadoDeEntrega.Reintentable);
+        (await delivery.DeliverAsync(new OutboxReservado("x", "TecnicoOcultado", "market", [], "r", 0), CancellationToken.None)).Should().Be(ResultadoDeEntrega.Reintentable);
         (await delivery.DeliverAsync(Event("identity"), CancellationToken.None)).Should().Be(ResultadoDeEntrega.Reintentable);
         handler.Requests.Should().BeEmpty();
     }

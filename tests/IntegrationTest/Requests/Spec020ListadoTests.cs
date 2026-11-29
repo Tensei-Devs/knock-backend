@@ -81,7 +81,7 @@ public sealed class Spec020ListadoTests
     }
 
     [Fact]
-    public async Task Cursor_Y_Limite_Invalidos_CA_020_21()
+    public async Task Cursor_Y_Limite_Invalidos_CA_020_21_CA_002_06()
     {
         await using var host = await Spec020Host.StartAsync();
         await SeedRequestsAsync(host, host.ClientSub, 3);
@@ -127,7 +127,7 @@ public sealed class Spec020ListadoTests
 
         // Páginas de 4: activas (4), activas y terminadas (2 + 2), terminadas (3), sin repetir ni omitir.
         var collected = new List<string>();
-        string query = "?limit=4";
+        var query = "?limit=4";
         for (var guard = 0; guard < 5; guard++)
         {
             var (page, ids) = await PageAsync(host, query);

@@ -34,6 +34,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from rutas_seguras import rango_seguro, ruta_segura  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = json.loads((ROOT / ".agents" / "knock.json").read_text(encoding="utf-8")) if (ROOT / ".agents" / "knock.json").exists() else {}
 SCOPES = CONFIG.get("scopes", ["identity", "catalog", "requests", "messaging", "reputation", "trust", "notifications", "assistant", "media", "app", "panel", "ci", "infra", "docs", "gateway", "contracts", "deploy", "docker", "container", "scripts", "architecture", "security", "db"])
@@ -112,6 +115,12 @@ def check_trailers(message: str) -> list[str]:
     return []
 
 
+def _raices_de_mensaje() -> tuple[Path, ...]:
+    """El repositorio y su directorio de git: en un worktree vinculado el hook recibe `COMMIT_EDITMSG` fuera de la carpeta del repo."""
+    out = subprocess.run(["git", "rev-parse", "--absolute-git-dir"], cwd=ROOT, capture_output=True, text=True, check=False).stdout.strip()
+    return (ROOT, Path(out)) if out else (ROOT,)
+
+
 def check_full_message(message: str, branch: str | None = None) -> list[str]:
     lines = [ln for ln in message.splitlines() if not ln.startswith("#")]
     subject = next((ln for ln in lines if ln.strip()), "")
@@ -119,7 +128,7 @@ def check_full_message(message: str, branch: str | None = None) -> list[str]:
 
 
 def check_commits(rev_range: str, branch: str | None = None) -> list[str]:
-    out = subprocess.run(["git", "log", "--format=%B%x1e", rev_range], cwd=ROOT, capture_output=True, text=True, check=False).stdout
+    out = subprocess.run(["git", "log", "--format=%B%x1e", rango_seguro(rev_range), "--"], cwd=ROOT, capture_output=True, text=True, check=False).stdout
     return [e for message in out.split("\x1e") if message.strip() for e in check_full_message(message, branch)]
 
 
@@ -162,9 +171,9 @@ def main() -> int:
     elif args.cmd == "commits":
         errors = check_commits(args.range, args.head)
     elif args.cmd == "msg":
-        errors = check_full_message(Path(args.file).read_text(encoding="utf-8"), args.branch)
+        errors = check_full_message(ruta_segura(args.file, _raices_de_mensaje()).read_text(encoding="utf-8"), args.branch)
     else:
-        errors = check_pr(args.head, args.title, Path(args.body_file).read_text(encoding="utf-8"))
+        errors = check_pr(args.head, args.title, ruta_segura(args.body_file).read_text(encoding="utf-8"))
     for e in errors:
         print(f"::error::{e}" if __import__("os").environ.get("GITHUB_ACTIONS") else f"✗ {e}")
     if not errors:

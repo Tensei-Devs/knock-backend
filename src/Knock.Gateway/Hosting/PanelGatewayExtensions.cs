@@ -104,9 +104,9 @@ internal static class PanelGatewayExtensions
                 OnChallenge = AuthenticationExtensions.ChallengeAsync,
             };
         });
-        services.AddAuthorization(options => options.AddPolicy(
+        services.AddAuthorizationBuilder().AddPolicy(
             GatewayPanelSettings.PolicyName,
-            policy => policy.AddAuthenticationSchemes(GatewayPanelSettings.Scheme).RequireAuthenticatedUser()));
+            policy => policy.AddAuthenticationSchemes(GatewayPanelSettings.Scheme).RequireAuthenticatedUser());
         services.AddOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions>().Configure<GatewayPanelSettings>((options, settings) =>
             options.AddPolicy(GatewayPanelSettings.CorsPolicyName, policy =>
             {

@@ -90,7 +90,7 @@ public sealed class Spec023ListaEsperaTests
 
     private sealed class FakeWaitlistStore : IWaitlistStore
     {
-        private readonly Dictionary<(string, string), WaitlistEntry> _entries = new();
+        private readonly Dictionary<(string, string), WaitlistEntry> _entries = [];
         public string? LastUser { get; private set; }
 
         public Task<WaitlistResult> JoinAsync(string user, WaitlistRequest request, CancellationToken cancellationToken)

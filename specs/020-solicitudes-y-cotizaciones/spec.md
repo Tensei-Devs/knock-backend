@@ -338,6 +338,12 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - **Texto vigente:** las fotos de una solicitud se suben con `POST /api/v1/imagenes/subidas` (con `proposito: "solicitud"`, que define la spec 062 R-01) y se confirman con `POST /api/v1/imagenes/subidas/{id}/confirmar` (spec 032, R-06). El `uso` del archivo resultante es `solicitud`. Esta spec solo guarda los `archivoId` ya confirmados, como dice R-04.
 - Sin cambio de código: la 032 y la 062 ya describen las rutas reales.
 
+## Nota de enmienda (2026-11-29, precios configurables)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (precios configurables)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** R-13 fija los montos «de 1 a 200 000» y R-14 ya saca de configuración la cuota de visita y los márgenes, pero los extremos de los montos seguían siendo constantes del código (`QuotePricing.MinAmount` y `QuotePricing.MaxAmount`): cambiarlos exigía recompilar.
+- **Texto vigente:** los montos de una cotización (fijo, rango y visita) se limitan con la sección `Requests:Pricing` (`MinAmount` y `MaxAmount`), con **1** y **200000** por omisión: los valores vigentes, que no cambian. La configuración se valida al arrancar (montos positivos y `MinAmount <= MaxAmount`; también `VisitFeeMin <= VisitFeeMax`), la usan el validador y el dominio, y los motivos de error muestran los valores configurados. Las claves se declaran en `appsettings.json` de Mercado; `deploy/apps` no las sobreescribe porque no hay patrón de pasar límites de negocio por variables de entorno.
+- **Sin cambio de valores, de rutas ni del contrato OpenAPI.**
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-12
 - [x] Sin conflicto con la constitución
@@ -346,4 +352,5 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - [x] Enmienda 2026-11-26 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
+- [x] Enmienda 2026-11-29 (precios configurables) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)

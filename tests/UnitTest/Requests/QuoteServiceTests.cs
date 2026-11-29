@@ -124,7 +124,7 @@ public class QuoteServiceTests
         public Task<bool> AreBlockedAsync(string personA, string personB, CancellationToken token) => Task.FromResult(blocked);
 
         public Task<IReadOnlySet<string>> BlockedWithAsync(string person, IEnumerable<string> others, CancellationToken token) =>
-            Task.FromResult<IReadOnlySet<string>>(blocked ? others.ToHashSet() : new HashSet<string>());
+            Task.FromResult<IReadOnlySet<string>>(blocked ? others.ToHashSet() : []);
     }
 
     private sealed class FakeWriter : IQuoteWriter

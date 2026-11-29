@@ -15,8 +15,20 @@ namespace Knock.IntegrationTest.Identity;
 /// Spec 015, R-05, R-08 y R-10 sobre documentdb-local real: los índices únicos y el TTL, que el script <c>db/002_identidad_usuarios_sesiones.js</c>
 /// declara lo mismo que crea el código, y que el límite de 10 sesiones se respeta aunque lleguen canjes simultáneos. Solo datos ficticios.
 /// </summary>
-public class SesionesIndexesAndLimitTests
+public partial class SesionesIndexesAndLimitTests
 {
+    [GeneratedRegex(@"identity\.(?<col>usuarios|sesiones)\.createIndex\(\{(?<key>[^}]*)\},\s*\{(?<opts>[^}]*)\}\)")]
+    private static partial Regex DeclaredIndexRegex();
+
+    [GeneratedRegex(@"(\w+):\s*1")]
+    private static partial Regex IndexKeyRegex();
+
+    [GeneratedRegex(@"expireAfterSeconds:\s*(\d+)")]
+    private static partial Regex ExpireRegex();
+
+    [GeneratedRegex("name:\\s*\"([^\"]+)\"")]
+    private static partial Regex IndexNameRegex();
+
     private const string _phone = "+525555550411";
 
     private static async Task<Dictionary<string, BsonDocument>> IndexesAsync(IMongoCollection<BsonDocument> collection) =>
@@ -63,12 +75,12 @@ public class SesionesIndexesAndLimitTests
     {
         using var factory = await IdentityApiFactory.CreateAsync();
         var script = await File.ReadAllTextAsync(Path.Combine(RepositoryRoot(), "db", "002_identidad_usuarios_sesiones.js"));
-        var declared = Regex.Matches(script, @"identity\.(?<col>usuarios|sesiones)\.createIndex\(\{(?<key>[^}]*)\},\s*\{(?<opts>[^}]*)\}\)")
+        var declared = DeclaredIndexRegex().Matches(script)
             .Select(m => (
                 Collection: m.Groups["col"].Value,
-                Keys: Regex.Matches(m.Groups["key"].Value, @"(\w+):\s*1").Select(k => k.Groups[1].Value).ToArray(),
+                Keys: IndexKeyRegex().Matches(m.Groups["key"].Value).Select(k => k.Groups[1].Value).ToArray(),
                 Unique: m.Groups["opts"].Value.Contains("unique: true", StringComparison.Ordinal),
-                Expire: Regex.Match(m.Groups["opts"].Value, @"expireAfterSeconds:\s*(\d+)") is { Success: true } e ? int.Parse(e.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : (int?)null,
+                Expire: ExpireRegex().Match(m.Groups["opts"].Value) is { Success: true } e ? int.Parse(e.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : (int?)null,
                 Name: Regex.Match(m.Groups["opts"].Value, "name:\\s*\"([^\"]+)\"").Groups[1].Value))
             .ToList();
         var actual = new Dictionary<string, Dictionary<string, BsonDocument>>
