@@ -36,7 +36,7 @@ public sealed class Spec052PuertosRealesTests
         public Task<(bool Participates, DateTime? ClosedAtUtc)> GetTechnicianAccessAsync(string solicitudId, string userId, CancellationToken cancellationToken) => Task.FromResult(access);
 
         public Task<IReadOnlyDictionary<string, DateTime>> GetClosedAtAsync(IReadOnlyCollection<string> solicitudIds, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyDictionary<string, DateTime>>(access.ClosedAtUtc is { } at ? solicitudIds.ToDictionary(x => x, _ => at, StringComparer.Ordinal) : new Dictionary<string, DateTime>());
+            Task.FromResult<IReadOnlyDictionary<string, DateTime>>(access.ClosedAtUtc is { } at ? solicitudIds.ToDictionary(x => x, _ => at, StringComparer.Ordinal) : []);
 
         public Task<IReadOnlySet<string>> BlockedWithAsync(string person, IEnumerable<string> others, CancellationToken cancellationToken) => Task.FromResult<IReadOnlySet<string>>(new HashSet<string>());
     }

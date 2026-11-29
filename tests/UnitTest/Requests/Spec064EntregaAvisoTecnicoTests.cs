@@ -40,7 +40,7 @@ public sealed class Spec064EntregaAvisoTecnicoTests
         (await Delivery(ok, withMessaging: false).DeliverAsync(Message(), CancellationToken.None)).Should().Be(ResultadoDeEntrega.Reintentable);
         (await Delivery(unavailable).DeliverAsync(Message(), CancellationToken.None)).Should().Be(ResultadoDeEntrega.Reintentable);
         (await Delivery(forbidden).DeliverAsync(Message(), CancellationToken.None)).Should().Be(ResultadoDeEntrega.Rechazado);
-        (await Delivery(ok).DeliverAsync(new MensajeReservado("TecnicoNoSePresento:x", "TecnicoNoSePresento", new BsonDocument(), "lease", 0), CancellationToken.None)).Should().Be(ResultadoDeEntrega.Rechazado);
+        (await Delivery(ok).DeliverAsync(new MensajeReservado("TecnicoNoSePresento:x", "TecnicoNoSePresento", [], "lease", 0), CancellationToken.None)).Should().Be(ResultadoDeEntrega.Rechazado);
 
         ok.Sent.Should().BeEmpty();
     }

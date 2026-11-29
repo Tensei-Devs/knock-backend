@@ -13,7 +13,7 @@ namespace Knock.UnitTest.Catalog;
 public class SingleValueQueryBinderTests
 {
     /// <summary>Valores recibidos para <c>lat</c>, separados por <c>|</c> (<c>""</c> = ninguno; <c>"|"</c> = dos vacíos).</summary>
-    public static TheoryData<string> Values => new() { string.Empty, "20.05", "20.05|99.9", "20.05|20.05", "|", "abc|20.05|-99.34" };
+    public static TheoryData<string> Values => [string.Empty, "20.05", "20.05|99.9", "20.05|20.05", "|", "abc|20.05|-99.34"];
 
     [Theory]
     [MemberData(nameof(Values))]

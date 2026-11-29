@@ -33,12 +33,12 @@ def parse_registry(text: str) -> list[dict]:
         line = raw.split(" #")[0].rstrip() if not raw.strip().startswith("#") else ""
         if not line.strip() or line.strip() == "excepciones:" or line.strip() == "excepciones: []":
             continue
-        m = re.match(r"^\s*-\s+(\w+):\s*(.*)$", line)
+        m = re.match(r"^\s*-\s+(\w+):(.*)$", line)
         if m:
             current = {m.group(1): m.group(2).strip().strip("\"'")}
             items.append(current)
             continue
-        m = re.match(r"^\s+(\w+):\s*(.*)$", line)
+        m = re.match(r"^\s+(\w+):(.*)$", line)
         if m and current is not None:
             current[m.group(1)] = m.group(2).strip().strip("\"'")
     return items

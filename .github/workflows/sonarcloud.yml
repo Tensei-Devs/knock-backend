@@ -36,7 +36,12 @@ env:
 jobs:
   sonarcloud:
     name: SonarCloud (informativo, fuera del gate)
-    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion != 'cancelled'
+    # S7631 (falso positivo): el `checkout` de abajo usa el SHA de la corrida de ci-pr, pero este `if` limita el job a un push a `main`
+    # de este mismo repositorio (nunca a una PR ni a un fork), que es código ya revisado y fusionado.
+    if: >-
+      github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+      && github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -98,7 +103,7 @@ jobs:
             /d:sonar.scm.revision="$CI_SHA" \
             /d:sonar.coverageReportPaths="reports/sonar/SonarQube.xml" \
             /d:sonar.exclusions="legacy/**,docs/**,**/bin/**,**/obj/**" \
-            /d:sonar.coverage.exclusions="tests/**"
+            /d:sonar.coverage.exclusions="scripts/**,db/**,deploy/**,tests/**,**/Migrations/**"
           dotnet restore Knock.slnx --locked-mode
           dotnet build Knock.slnx -c Release --no-restore
           dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
