@@ -33,7 +33,7 @@ public sealed class JsonCompressionTests
         context.Request.Path = path;
         if (acceptEncoding is not null)
         {
-            context.Request.Headers["Accept-Encoding"] = acceptEncoding;
+            context.Request.Headers.AcceptEncoding = acceptEncoding;
         }
 
         var responseBody = new MemoryStream();
@@ -164,7 +164,7 @@ public sealed class JsonCompressionTests
 
         context.Response.Headers.ETag.ToString().Should().Be("W/\"abc\"");
         context.Response.Headers.CacheControl.ToString().Should().Be("public, max-age=86400");
-        context.Response.Headers["Vary"].ToString().Should().Contain("Accept-Encoding");
+        context.Response.Headers.Vary.ToString().Should().Contain("Accept-Encoding");
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public sealed class JsonCompressionTests
         var original = Encoding.UTF8.GetBytes("{\"clave\":\"ele\",\"nombre\":\"Electricidad\"}" + new string('x', 2000));
         var context = new DefaultHttpContext();
         context.Request.Path = "/api/v1/oficios";
-        context.Request.Headers["Accept-Encoding"] = "br";
+        context.Request.Headers.AcceptEncoding = "br";
         var responseBody = new MemoryStream();
         context.Response.Body = responseBody;
         var middleware = new JsonCompressionMiddleware(async ctx =>
@@ -209,7 +209,7 @@ public sealed class JsonCompressionTests
     {
         var context = new DefaultHttpContext();
         context.Request.Path = "/api/v1/panel/acceso";
-        context.Request.Headers["Accept-Encoding"] = "gzip, br";
+        context.Request.Headers.AcceptEncoding = "gzip, br";
         var responseBody = new MemoryStream();
         context.Response.Body = responseBody;
         var middleware = new JsonCompressionMiddleware(
@@ -232,7 +232,7 @@ public sealed class JsonCompressionTests
         var size = JsonCompressionMiddleware.MaximumBufferedBytes + 1;
         var context = new DefaultHttpContext();
         context.Request.Path = "/api/v1/me";
-        context.Request.Headers["Accept-Encoding"] = "gzip, br";
+        context.Request.Headers.AcceptEncoding = "gzip, br";
         var responseBody = new MemoryStream();
         context.Response.Body = responseBody;
         var middleware = new JsonCompressionMiddleware(async ctx =>
@@ -278,7 +278,7 @@ public sealed class JsonCompressionTests
     {
         var context = new DefaultHttpContext();
         context.Request.Path = "/api/v1/auth/firebase";
-        context.Request.Headers["Accept-Encoding"] = "gzip, br";
+        context.Request.Headers.AcceptEncoding = "gzip, br";
         var responseBody = new MemoryStream();
         context.Response.Body = responseBody;
         var middleware = new JsonCompressionMiddleware(async ctx =>
@@ -304,7 +304,7 @@ public sealed class JsonCompressionTests
 
         context.Response.Headers.ContentEncoding.ToString().Should().BeEmpty();
         body.Length.Should().Be(size);
-        context.Response.Headers["Vary"].ToString().Should().Be("Accept-Encoding", "una caché pública no puede entregar esta variante a quien pidió br o gzip");
+        context.Response.Headers.Vary.ToString().Should().Be("Accept-Encoding", "una caché pública no puede entregar esta variante a quien pidió br o gzip");
     }
 
     [Fact]
@@ -312,7 +312,7 @@ public sealed class JsonCompressionTests
     {
         var (context, _) = await RunMiddlewareAsync("/api/v1/oficios", null, 0, status: StatusCodes.Status304NotModified);
 
-        context.Response.Headers["Vary"].ToString().Should().Be("Accept-Encoding");
+        context.Response.Headers.Vary.ToString().Should().Be("Accept-Encoding");
     }
 
     [Fact]
@@ -320,7 +320,7 @@ public sealed class JsonCompressionTests
     {
         var (context, _) = await RunMiddlewareAsync("/api/v1/oficios", "br", 2048);
 
-        context.Response.Headers["Vary"].Count.Should().Be(1);
+        context.Response.Headers.Vary.Count.Should().Be(1);
     }
 
     [Fact]
@@ -336,7 +336,7 @@ public sealed class JsonCompressionTests
     {
         var context = new DefaultHttpContext();
         context.Request.Path = "/api/v1/oficios";
-        context.Request.Headers["Accept-Encoding"] = "br";
+        context.Request.Headers.AcceptEncoding = "br";
         var responseBody = new MemoryStream();
         context.Response.Body = responseBody;
         var middleware = new JsonCompressionMiddleware(async ctx =>

@@ -43,7 +43,7 @@ public class MediaConfirmationBlobTests
         await using var azurite = await AzuriteFixture.StartAsync();
         using var processor = CreateProcessor();
         var (service, options, store) = await CreateServiceAsync(azurite, processor, ModerationOutcome.Allowed);
-        byte[] photo = Jpeg(800, 400);
+        var photo = Jpeg(800, 400);
 
         var ticket = await service.CreateUploadAsync(_ownerId, "perfil", "image/jpeg", photo.Length, CancellationToken.None);
         ticket.Status.Should().Be(MediaOutcomeStatus.Success);
@@ -74,7 +74,7 @@ public class MediaConfirmationBlobTests
         await using var azurite = await AzuriteFixture.StartAsync();
         using var processor = CreateProcessor();
         var (service, options, store) = await CreateServiceAsync(azurite, processor, ModerationOutcome.Allowed);
-        byte[] pdf = "%PDF-1.7\n% malicious payload disguised as a .jpg\n"u8.ToArray();
+        var pdf = "%PDF-1.7\n% malicious payload disguised as a .jpg\n"u8.ToArray();
 
         var ticket = await service.CreateUploadAsync(_ownerId, "perfil", "image/jpeg", pdf.Length, CancellationToken.None);
         ticket.Value.Should().NotBeNull();

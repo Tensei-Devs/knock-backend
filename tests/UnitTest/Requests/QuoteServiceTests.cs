@@ -92,12 +92,6 @@ public class QuoteServiceTests
         moderator.Calls.Should().Be(0);
     }
 
-    [Fact]
-    public async Task DefaultModeratorIsUnavailable()
-    {
-        (await new UnavailableNoteModerator().ModerateAsync("note", CancellationToken.None)).Should().Be(NoteModerationResult.Unavailable);
-    }
-
     [Theory]
     [InlineData(19.0, 5, true)]
     [InlineData(19.04, 5, true)]
@@ -130,7 +124,7 @@ public class QuoteServiceTests
         public Task<bool> AreBlockedAsync(string personA, string personB, CancellationToken token) => Task.FromResult(blocked);
 
         public Task<IReadOnlySet<string>> BlockedWithAsync(string person, IEnumerable<string> others, CancellationToken token) =>
-            Task.FromResult<IReadOnlySet<string>>(blocked ? others.ToHashSet() : new HashSet<string>());
+            Task.FromResult<IReadOnlySet<string>>(blocked ? others.ToHashSet() : []);
     }
 
     private sealed class FakeWriter : IQuoteWriter

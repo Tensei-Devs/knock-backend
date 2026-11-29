@@ -11,8 +11,7 @@ public static class ApiVersioningExtensions
         services
             .AddApiVersioning(options =>
             {
-                options.DefaultApiVersion = new ApiVersion(1, 0);
-                options.AssumeDefaultVersionWhenUnspecified = false;
+                // La versión por omisión es 1.0 y no se asume cuando falta: son los valores por omisión de la biblioteca.
                 options.ReportApiVersions = true;
                 options.ApiVersionReader = new UrlSegmentApiVersionReader();
             })

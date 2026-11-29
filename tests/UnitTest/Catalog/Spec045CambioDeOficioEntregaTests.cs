@@ -29,7 +29,7 @@ public sealed class Spec045CambioDeOficioEntregaTests
     {
         var settings = configured
             ? new Dictionary<string, string?> { ["Services:Identity:BaseUrl"] = "http://identity.test", ["Security:InternalTokens:MarketKey"] = _key }
-            : new Dictionary<string, string?>();
+            : [];
         return new EntregaCambioDeOficio(new Factory(handler), new ConfigurationBuilder().AddInMemoryCollection(settings).Build(), Options.Create(new BandejaOptions()), TimeProvider.System);
     }
 

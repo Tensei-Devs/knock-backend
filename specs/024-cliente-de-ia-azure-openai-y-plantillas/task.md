@@ -1,6 +1,6 @@
 # Tareas 024 — Cliente de IA con Azure OpenAI y plantillas locales de respaldo
 
-> **Estado:** pendientes. En esta etapa **no se ejecutan**: se activan cuando la spec esté Aprobada y una persona lo indique. T-01 es del Sprint 4; las demás, del Sprint 5.
+> **Estado (resumen de la tabla, 2026-11-29):** 3 hechas (T-02, T-04, T-05); 2 parciales (T-01, T-06); 1 pendiente (T-07); 1 con otro estado (T-03). El detalle y la evidencia de cada una están en su fila.
 > «Depende de» = tareas que deben estar fusionadas antes; «Paralelo con» = tareas que se pueden trabajar a la vez.
 
 | Tarea | Qué se hace | Cubre | Depende de | Paralelo con | Responsable sugerido | Estado |

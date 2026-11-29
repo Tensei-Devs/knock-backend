@@ -332,6 +332,12 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - **CA-E04:** Dada una segunda ejecución, entonces no cambia nada.
 - **CA-E05:** Dada la salida del script, entonces solo contiene conteos, nombres de campos, reglas e identificadores de documento; nunca datos personales ni la cadena de conexión.
 
+## Nota de enmienda (2026-11-29, rutas de subida de las fotos)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de specs del 2026-11-29 (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** el alcance (primer punto de «In», L30) nombra `POST /api/v1/archivos/subidas` y `POST /api/v1/archivos/{id}/confirmar`. Esas rutas no existen: ni el código ni los OpenAPI publicados las tienen, y el gateway solo enruta `/api/v1/imagenes/subidas`.
+- **Texto vigente:** las fotos de una solicitud se suben con `POST /api/v1/imagenes/subidas` (con `proposito: "solicitud"`, que define la spec 062 R-01) y se confirman con `POST /api/v1/imagenes/subidas/{id}/confirmar` (spec 032, R-06). El `uso` del archivo resultante es `solicitud`. Esta spec solo guarda los `archivoId` ya confirmados, como dice R-04.
+- Sin cambio de código: la 032 y la 062 ya describen las rutas reales.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-12
 - [x] Sin conflicto con la constitución
@@ -339,4 +345,5 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - [x] Enmienda KNOCK-185 (R-04, formato de archivoId) aprobada — nombre: José Julián Hernández Hernández fecha: 2026-11-20
 - [x] Enmienda 2026-11-26 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
+- [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)

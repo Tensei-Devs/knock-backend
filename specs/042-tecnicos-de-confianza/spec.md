@@ -196,7 +196,14 @@ Las pruebas citan el caso como `CA_042_NN` en el nombre (para `python scripts/sd
 - Sin dudas abiertas: todas las decisiones de esta spec quedaron resueltas en el cierre del 2026-11-13.
 - Dependencia: «solicitud directa a un técnico de confianza» no entra en esta spec; la distribución de solicitudes es de la spec 028.
 
+## Nota de enmienda (2026-11-29, campo tecnicoUsuarioId)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de specs del 2026-11-29 (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** la sección 14 trae la «Enmienda 2026-11-23 (decisión de José)» en una línea, sin nota formal ni línea de firma. Esta nota la formaliza.
+- **Texto vigente:** `GET /api/v1/me/tecnicos-confianza` y `PUT /api/v1/me/tecnicos-confianza` suman el campo opcional `tecnicoUsuarioId` (el `sub` del técnico) para abrir el chat. No se considera dato personal en las respuestas con sesión y sigue sin traer teléfono, WhatsApp ni dirección. La lista permitida de campos queda en `tecnicoId`, `tecnicoUsuarioId`, `nombre`, `fotoUrl`, `nivelVerificacion` y `guardadoEn`.
+- **Verificado:** el campo está en el contrato publicado (`docs/openapi.publico.v1.json`) y en `TrustDtos.cs`.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

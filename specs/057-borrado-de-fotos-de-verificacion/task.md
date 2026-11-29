@@ -30,7 +30,7 @@
 - **Agente:** `api-builder`. **Depende de:** T2.
 
 ## T5 — Seguridad negativa y registros [Pruebas]
-- **Crear:** `Spec057AccesoTests`, `Spec057RegistrosTests`; regla de arquitectura de borrado único.
+- **Crear:** `Spec057AccesoTests`, `Spec057RegistrosTests`; regla de arquitectura de borrado único. (Enmienda 2026-11-29: esas dos clases no existen; los nombres vigentes están en la nota de enmienda de la spec.)
 - **Verificar:** TC-HU-068-12 y 14; `semgrep scan --config .semgrep/semgrep.yaml --error`.
 - **Agente:** `api-builder`; revisa `security-reviewer`.
 

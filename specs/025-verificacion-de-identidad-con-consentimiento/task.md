@@ -1,6 +1,6 @@
 # Tareas 025 — Verificación de identidad con consentimiento
 
-> **Estado:** en curso desde el 2026-11-20 (Sprint 5). Versión sin fotos: T-01, T-02, T-05 (creación y consulta), T-07 y T-08 (Erick). T-03 (José Julián), T-04 y T-06 esperan.
+> **Estado (resumen de la tabla, 2026-11-29):** 7 hechas (T-01, T-02, T-03, T-04, T-05, T-06, T-08); 1 parcial (T-07); 1 pendiente (T-09). El detalle y la evidencia de cada una están en su fila.
 > «Depende de» = tareas que deben estar fusionadas antes; «Paralelo con» = tareas que se pueden trabajar a la vez.
 
 | Tarea | Qué se hace | Cubre | Depende de | Paralelo con | Responsable sugerido | Estado |

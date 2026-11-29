@@ -121,7 +121,7 @@ while (fillCursor.hasNext()) {
 
 print(`Técnicos revisados: ${fillRead}`);
 print(`Técnicos con cambios pendientes: ${fillPending}`);
-for (const field of Object.keys(fillCounts).sort()) print(`  ${field}: ${fillCounts[field]}`);
+for (const field of Object.keys(fillCounts).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))) print(`  ${field}: ${fillCounts[field]}`);
 if (fillApply) {
   print(`Técnicos escritos: ${fillWritten}`);
   print(`Omitidos porque cambiaron mientras corría: ${fillSkipped} (vuelve a correr la simulación)`);
