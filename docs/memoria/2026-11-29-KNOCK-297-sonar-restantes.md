@@ -8,3 +8,5 @@ Eran las sugerencias de Roslyn sin arreglo automático que quedaban abiertas.
 
 ## A evitar
 `ASP0018` en las rutas comodín de los servidores de prueba se deja: el parámetro no se usa a propósito.
+
+También pruebas de `AccountStore` para casos de recuperación y otras sesiones abiertas (solo CI).

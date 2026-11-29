@@ -2,6 +2,7 @@ extern alias identity;
 using AwesomeAssertions;
 using identity::Knock.Identity.Api.Modules.Account.Data;
 using identity::Knock.Identity.Api.Modules.Account.Domain;
+using identity::Knock.Identity.Api.Modules.Sesiones.Services;
 using Knock.Hosting.Data;
 using Knock.IntegrationTest.Support;
 using Microsoft.Extensions.Options;
@@ -65,6 +66,44 @@ public sealed class AccountStoreTests
         (await harness.Store.FindExportStatusAsync("sub-1", CancellationToken.None))!.InProgress.Should().BeFalse();
         (await harness.Store.FindExportStatusAsync("nadie", CancellationToken.None)).Should().BeNull();
     }
+
+    [Fact]
+    public async Task Recovery_IsCreatedOnceWhileOpen_AndExpiresOnlyForThatCreationSecond()
+    {
+        await using var harness = await Harness.StartAsync();
+        var id = await harness.AddUserAsync("sub-1", [1]);
+        var request = new RecoveryCase(id, new ProtectedPhone([4, 5], 1), new PhoneHash([6], 1), "perdida", _now);
+        var second = new DateTimeOffset(_now).ToUnixTimeSeconds();
+
+        (await harness.Store.CreateRecoveryCaseIfNoneOpenAsync(request, CancellationToken.None)).Should().BeTrue();
+        (await harness.Store.CreateRecoveryCaseIfNoneOpenAsync(request, CancellationToken.None)).Should().BeFalse();
+        (await harness.Store.ExpireRecoveryAsync(id, second + 60, _now, CancellationToken.None)).Should().BeFalse();
+        (await harness.Store.ExpireRecoveryAsync(id, second, _now, CancellationToken.None)).Should().BeTrue();
+        (await harness.Store.CreateRecoveryCaseIfNoneOpenAsync(request, CancellationToken.None)).Should().BeTrue("el caso anterior ya venció");
+    }
+
+    [Fact]
+    public async Task OtherOpenSessions_ExcludeTheCurrentRevokedAndExpiredOnes()
+    {
+        await using var harness = await Harness.StartAsync();
+        var user = ObjectId.GenerateNewId();
+        var current = ObjectId.GenerateNewId();
+        var open = ObjectId.GenerateNewId();
+        await harness.Store.Sessions.InsertManyAsync(
+        [
+            Session(current, user, revoked: false, _now.AddDays(1)),
+            Session(open, user, revoked: false, _now.AddDays(1)),
+            Session(ObjectId.GenerateNewId(), user, revoked: true, _now.AddDays(1)),
+            Session(ObjectId.GenerateNewId(), user, revoked: false, _now.AddDays(-1)),
+        ]);
+
+        var ids = await harness.Store.FindOtherOpenSessionIdsAsync(user.ToString(), current.ToString(), _now, CancellationToken.None);
+
+        ids.Should().Equal(open.ToString());
+    }
+
+    private static BsonDocument Session(ObjectId id, ObjectId user, bool revoked, DateTime expiresAt) =>
+        new() { { "_id", id }, { "usuarioId", user }, { "revocada", revoked }, { "venceEn", new BsonDateTime(expiresAt) } };
 
     private sealed class Harness : IAsyncDisposable
     {
