@@ -352,5 +352,5 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - [x] Enmienda 2026-11-26 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
-- [ ] Enmienda 2026-11-29 (precios configurables) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-11-29 (precios configurables) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
