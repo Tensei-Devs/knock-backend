@@ -106,7 +106,7 @@ public class ProfileSecurityTests
     [InlineData("Ana\nPérez")]
     [InlineData("Ana\0")]
     [InlineData("Ana\a")]
-    [InlineData("Ana‮Pérez")]
+    [InlineData("Ana\u202EPérez")]
     [InlineData("Ana​Pérez")]
     [InlineData("A")]
     [InlineData("1234")]

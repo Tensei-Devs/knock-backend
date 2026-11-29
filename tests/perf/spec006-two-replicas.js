@@ -19,8 +19,9 @@
 //   4. Levanta la réplica de nuevo y verifica que /health/ready vuelve a 200.
 import http from 'k6/http';
 import { check } from 'k6';
+import { sinBarraFinal } from './url-base.js';
 
-const BASE_URL = (__ENV.BASE_URL || '').replace(/\/+$/, '');
+const BASE_URL = sinBarraFinal(__ENV.BASE_URL || '');
 if (!BASE_URL) {
   throw new Error('Falta BASE_URL (variable de entorno). Ejemplo: BASE_URL=http://localhost:8080');
 }

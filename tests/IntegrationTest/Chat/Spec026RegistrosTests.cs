@@ -13,7 +13,7 @@ public sealed class Spec026RegistrosTests
         var sub = Guid.NewGuid().ToString("D");
         var sid = Guid.NewGuid().ToString("N")[..24];
         const string text = "mensaje-privado-que-no-debe-salir-en-los-registros";
-        string token = string.Empty;
+        var token = string.Empty;
 
         var output = await ConsoleCapture.RunAsync(async () =>
         {

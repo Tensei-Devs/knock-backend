@@ -21,6 +21,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from rutas_seguras import ruta_segura  # noqa: E402
+
 
 def _is_internal(path: str) -> bool:
     return path == "/health" or "/interno/" in path
@@ -85,10 +88,10 @@ def main() -> int:
     parser.add_argument("--messaging", type=Path, default=None)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    market = json.loads(args.market.read_text(encoding="utf-8"))
-    identity = json.loads(args.identity.read_text(encoding="utf-8"))
+    market = json.loads(ruta_segura(args.market).read_text(encoding="utf-8"))
+    identity = json.loads(ruta_segura(args.identity).read_text(encoding="utf-8"))
     try:
-        messaging = json.loads(args.messaging.read_text(encoding="utf-8")) if args.messaging else None
+        messaging = json.loads(ruta_segura(args.messaging).read_text(encoding="utf-8")) if args.messaging else None
         document = merge(market, identity, messaging)
     except ValueError as error:
         for line in str(error).splitlines():
