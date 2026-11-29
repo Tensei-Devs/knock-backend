@@ -317,3 +317,16 @@ excepciones:
     creada: 2026-11-27
     vence: 2026-12-25
     plan: antes de vencer, decidir si el ambiente se conserva; si se conserva y se activa la protección contra purga, restaurar la llave propia; si no, apagar o destruir las cuentas, o renovar solo con nueva aprobación.
+  - id: EXC-035
+    herramienta: sonarcloud
+    regla: terraform:S6329 (checks equivalentes de acceso de red público en servicios cognitivos, p. ej. CKV_AZURE_134)
+    alcance: acceso de red público de las cuentas de Azure AI en deploy/infra/main.tf (Content Safety y Azure OpenAI, variable cognitive_public_network_access en true; Azure AI Vision de la spec 067); solo existen con su interruptor enable_* encendido
+    justificacion: >-
+      Sin Private Endpoint, cerrar el acceso público deja a Mercado sin los servicios de IA, y el endpoint privado tiene costo.
+      Las cuentas no tienen llaves locales (local_auth_enabled = false): solo entra una identidad de Entra ID con rol asignado sobre la cuenta.
+      Evidencia: deploy/infra/main.tf (local_auth_enabled = false en cada cuenta) y deploy/apps/main.tf (asignaciones de rol de la identidad de Mercado). No se ejecutó ningún apply.
+      Autorizada por José el 2026-11-29 junto con las excepciones recomendadas.
+    responsable: José Julián Hernández Hernández
+    creada: 2026-11-29
+    vence: 2027-01-31
+    plan: revisar al terminar la evaluación; apagar o destruir las cuentas, o poner cognitive_public_network_access en false con un endpoint privado y retirar esta excepción; renovar solo con nueva aprobación.
