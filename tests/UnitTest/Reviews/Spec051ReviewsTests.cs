@@ -213,6 +213,9 @@ public sealed class Spec051ReviewsTests : IDisposable
 
         public Task<bool> IsReadyOwnedAndUsedForAsync(Guid fileId, string ownerId, string use, CancellationToken cancellationToken) => Task.FromResult(true);
 
+        public Task<byte[]?> ReadOwnReducedRequestPhotoAsync(Guid fileId, string ownerId, CancellationToken cancellationToken) =>
+            Task.FromResult<byte[]?>(null);
+
         public Task<IReadOnlyList<(Guid FileId, Uri Url, DateTimeOffset ExpiresAt)>> CreateReadLinksAsync(IReadOnlyList<Guid> fileIds, string use, string requesterSub, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<(Guid FileId, Uri Url, DateTimeOffset ExpiresAt)>>([]);
     }

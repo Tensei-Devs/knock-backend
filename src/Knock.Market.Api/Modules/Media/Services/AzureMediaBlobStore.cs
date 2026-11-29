@@ -82,6 +82,23 @@ internal sealed class AzureMediaBlobStore(BlobServiceClient blobs, IEnlaceSubida
         }
     }
 
+    public async Task<byte[]?> DownloadReducedAsync(string fileBlob, CancellationToken cancellationToken)
+    {
+        var limit = checked((int)MediaRules.MaxFileBytes + 1);
+        try
+        {
+            var request = new BlobDownloadOptions { Range = new HttpRange(0, limit) };
+            var response = await _files.GetBlobClient(fileBlob).DownloadStreamingAsync(request, cancellationToken);
+            using var download = response.Value;
+            var bytes = await ReadAtMostAsync(download.Content, limit, cancellationToken);
+            return bytes.Length < limit && MediaRules.DetectFormat(bytes) == ImageFormat.Jpeg ? bytes : null;
+        }
+        catch (RequestFailedException ex) when (ex.Status is 404 or 416)
+        {
+            return null;
+        }
+    }
+
     public async Task UploadFileAsync(string fileBlob, byte[] content, ImageFormat format, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrEmpty(fileBlob);

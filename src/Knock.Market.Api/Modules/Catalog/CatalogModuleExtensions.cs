@@ -45,7 +45,9 @@ public static class CatalogModuleExtensions
         services.TryAddSingleton<IFiltroDatosPersonales, FiltroDatosPersonalesNoDisponible>();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<BusquedaStore>();
-        services.AddSingleton<IBusquedaSource, BusquedaSource>();
+        services.AddSingleton<BusquedaSource>();
+        services.AddSingleton<IBusquedaSource>(sp => sp.GetRequiredService<BusquedaSource>());
+        services.AddSingleton<IOficioTextDetector>(sp => sp.GetRequiredService<BusquedaSource>());
         services.AddSingleton<BusquedaService>(sp => new BusquedaService(
             sp.GetRequiredService<IBusquedaSource>(), sp.GetRequiredService<ISearchResponseCache>(),
             sp.GetRequiredService<IFiltroDatosPersonales>(), sp.GetRequiredService<TimeProvider>(),

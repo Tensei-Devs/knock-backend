@@ -27,6 +27,8 @@ internal interface IMediaBlobStore
     Task<byte[]?> DownloadQuarantineAsync(string quarantineBlob, UploadedBlob expected, CancellationToken cancellationToken);
 
     /// <summary>Uploads the re-encoded file to the final container. Client bytes are never stored as-is.</summary>
+    Task<byte[]?> DownloadReducedAsync(string fileBlob, CancellationToken cancellationToken);
+
     Task UploadFileAsync(string fileBlob, byte[] content, ImageFormat format, CancellationToken cancellationToken);
 
     /// <summary>Removes the quarantine blob (confirmed, rejected, or expired upload).</summary>

@@ -36,6 +36,7 @@ public static class AssistantModuleExtensions
         services.TryAddSingleton<ISolicitudesAsistente, AsistenteSolicitudesReal>();
         services.TryAddSingleton<IReferenciaMercado, UnavailableReferenciaMercado>();
         services.AddSingleton<IBitacoraStore>(provider => new BitacoraStore(provider.GetRequiredKeyedService<IMongoDatabase>(MongoModule)));
+        AddVision(services, configuration);
         services.AddSingleton<AsistenteService>();
         services.AddSingleton<RangoPrecioService>();
         services.AddSingleton<BitacoraService>();
@@ -54,6 +55,40 @@ public static class AssistantModuleExtensions
         }
 
         return services;
+    }
+
+    private static void AddVision(IServiceCollection services, IConfiguration configuration)
+    {
+        const string clientName = "azure-vision-tags";
+        var vision = configuration.GetSection(VisionOptions.SectionName).Get<VisionOptions>() ?? new VisionOptions();
+        services.AddSingleton(vision);
+        services.AddSingleton(_ => VisionTradeMap.Load());
+        services.AddSingleton<VisionCircuit>();
+        services.AddSingleton<IVisionQuota, VisionQuota>();
+        services.AddScoped<OficioSugerenciaService>();
+        if (!vision.Habilitado)
+        {
+            services.AddSingleton<IClasificadorDeFoto>(new DisabledVisionClassifier());
+            return;
+        }
+
+        services.AddHttpClient(clientName, http =>
+        {
+            http.Timeout = Timeout.InfiniteTimeSpan;
+            http.MaxResponseContentBufferSize = 64 * 1024;
+        })
+        .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+        .RemoveAllLoggers();
+        services.AddKeyedSingleton<TokenCredential>(clientName, (_, _) => new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned));
+        services.AddScoped<IClasificadorDeFoto>(provider => new AzureVisionClassifier(
+            provider.GetRequiredService<IHttpClientFactory>().CreateClient(clientName),
+            provider.GetRequiredKeyedService<TokenCredential>(clientName),
+            vision));
+    }
+
+    private sealed class DisabledVisionClassifier : IClasificadorDeFoto
+    {
+        public Task<VisionAnswer> ClassifyAsync(byte[] jpeg, CancellationToken cancellationToken) => Task.FromResult(new VisionAnswer(null));
     }
 
     private static void AddAzure(IServiceCollection services, AssistantOptions options)

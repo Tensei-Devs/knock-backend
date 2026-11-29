@@ -30,6 +30,9 @@ internal sealed class FakeMediaApi(Func<Guid, string, bool> answer) : IMediaApi
         return IsReadyAndOwnedByAsync(fileId, ownerId, cancellationToken);
     }
 
+    public Task<byte[]?> ReadOwnReducedRequestPhotoAsync(Guid fileId, string ownerId, CancellationToken cancellationToken) =>
+        Task.FromResult<byte[]?>(null);
+
     public Task<IReadOnlyList<(Guid FileId, Uri Url, DateTimeOffset ExpiresAt)>> CreateReadLinksAsync(IReadOnlyList<Guid> fileIds, string use, string requesterSub, CancellationToken cancellationToken)
     {
         LinkRequests.Add((requesterSub, use, fileIds));

@@ -245,6 +245,7 @@ Todas las políticas con nombre usan el contador compartido en Redis con respald
 | `tecnicos-mapa` | `MapaController` | 60 por minuto | IP |
 | `tecnicos-explorar` | `ExplorarController` | 60 por minuto | IP |
 | `asistente-ia` | `AsistenteController` (rutas que llaman al modelo) | 10 por minuto | `sub` |
+| `asistente-ia` | `OficioSugerenciaController` (spec 067), compartida con las otras operaciones de IA | 10 por minuto | `sub` |
 | `asistente-consulta` | `AsistenteController` (consultas) | 60 por minuto | `sub` |
 
 **Mensajería** (`MessagingRateLimits`)

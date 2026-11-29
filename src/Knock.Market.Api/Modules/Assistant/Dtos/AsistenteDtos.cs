@@ -52,3 +52,19 @@ internal sealed record BorradorCotizacionResponse(decimal PrecioSugerido, string
 internal sealed record RangoPrecioResponse(decimal Minimo, decimal Maximo, int Muestras, string Fuente);
 
 internal sealed record BitacoraResponse(string SolicitudId, IReadOnlyList<string> Sabe, IReadOnlyList<string> PorConfirmar, IReadOnlyList<string> QueLlevar, DateTime ActualizadaEn);
+
+internal sealed record OficioSugerenciaBody(string? ArchivoId, string? Texto, bool? ConsentimientoAnalisisFoto)
+{
+    public const int MaxBodyBytes = 4096;
+
+    public override string ToString() => nameof(OficioSugerenciaBody);
+}
+
+internal sealed record OficioSugerido(
+    string OficioClave, string Nombre,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] double? Puntaje);
+
+internal sealed record OficioSugerenciaResponse(
+    string Estado, string Fuente,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? MotivoRespaldo,
+    IReadOnlyList<OficioSugerido> Sugerencias);

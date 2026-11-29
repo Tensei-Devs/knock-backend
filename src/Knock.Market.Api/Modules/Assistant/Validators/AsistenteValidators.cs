@@ -66,3 +66,14 @@ internal sealed class SolicitudRouteValidator : AbstractValidator<SolicitudRoute
 {
     public SolicitudRouteValidator() => RuleFor(x => x.SolicitudId).Must(AsistenteRules.IsObjectId).WithMessage(AsistenteRules.Invalid);
 }
+
+internal sealed class OficioSugerenciaBodyValidator : AbstractValidator<OficioSugerenciaBody>
+{
+    public OficioSugerenciaBodyValidator()
+    {
+        RuleFor(x => x.ArchivoId).Must(value => value is null || (value.Length == 32 && Guid.TryParseExact(value, "N", out _))).WithMessage(AsistenteRules.Invalid);
+        RuleFor(x => x.ConsentimientoAnalisisFoto).Equal(true).When(x => x.ArchivoId is not null).WithMessage(AsistenteRules.Invalid);
+        RuleFor(x => x.Texto).Must(value => value is not null && AsistenteRules.IsPlainMessage(value.Trim(), 8, 500))
+            .When(x => x.Texto is not null || x.ArchivoId is null).WithMessage(AsistenteRules.Invalid);
+    }
+}

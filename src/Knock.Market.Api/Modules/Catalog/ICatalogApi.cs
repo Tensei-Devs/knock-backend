@@ -40,3 +40,10 @@ public interface ICatalogApi
     /// <summary>Clave y nombre de los oficios activos. Solo lectura; lo usa el autocompletado de técnicos (spec 046, TEC-03).</summary>
     Task<IReadOnlyList<(string Clave, string Nombre)>> ListActiveTradesAsync(CancellationToken cancellationToken);
 }
+
+
+/// <summary>Text-only trade interpretation using the active catalog and Spec 027 synonyms.</summary>
+public interface IOficioTextDetector
+{
+    Task<IReadOnlyList<(string Clave, string Nombre)>> DetectAsync(string text, CancellationToken cancellationToken);
+}

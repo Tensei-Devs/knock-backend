@@ -1,5 +1,10 @@
 # Memoria — knock-backend
 
+## 2026-11-29 — KNOCK-266 · Sugerencia de oficio con Vision (067)
+- Mercado separa el clasificador de la ruta. Solo envía el JPEG reducido de una solicitud propia con consentimiento por llamada, usando identidad administrada y sin enlaces. El interruptor queda apagado por defecto. El respaldo usa las reglas de búsqueda de la 027.
+- Redis reserva atómicamente el cupo de cada intento, incluido el reintento, antes de contactar al proveedor. El cortacircuito se abre tras cinco fallos consecutivos. Los dobles se usan solo en pruebas.
+- La tabla versionada está vacía a la espera de fotos de ajuste del equipo. Sin tabla calibrada ni umbral configurado, no se llama a Vision aunque cambie el interruptor. Terraform y la medición real quedan para sus entregas autorizadas.
+
 ## 2026-11-27 — KNOCK-272 · Evidencia histórica de la spec 007
 - El `task.md` de la spec 007 enlaza las corridas verificadas para construcción selectiva de contenedores, fallo de una prueba de integración con gate en rojo y humo de la primera promoción a `main` (#154) con la etiqueta de las cuatro imágenes.
 - El job de pruebas sigue compilando toda la solución .NET. La etiqueta documentada identifica la publicación de esa corrida y la comprobación de qué imagen sigue activa queda en el seguimiento separado.

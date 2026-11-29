@@ -138,6 +138,34 @@ public sealed class MediaServiceTests
         confirm.Status.Should().Be(MediaOutcomeStatus.NotFound);
     }
 
+    [Fact]
+    public async Task VisionReadReturnsOnlyTheOwnersConfirmedReducedJpeg_CA_067_02_CA_067_04()
+    {
+        using var processor = CreateProcessor();
+        var harness = CreateService(processor, ModerationOutcome.Allowed);
+        var pending = await harness.Service.CreateUploadAsync(_ownerId, "solicitud", "image/jpeg", 1000, CancellationToken.None);
+        var id = pending.Value!.Id;
+        var stored = (await harness.Files.FindAsync(id, CancellationToken.None))!.File;
+        harness.Blobs.UploadRaw(stored.QuarantineBlob, Jpeg(1500, 1100));
+
+        (await harness.Service.ReadOwnReducedRequestPhotoAsync(id, _ownerId, CancellationToken.None)).Should().BeNull();
+        (await harness.Service.ConfirmAsync(_ownerId, id, CancellationToken.None)).Status.Should().Be(MediaOutcomeStatus.Success);
+        (await harness.Service.ReadOwnReducedRequestPhotoAsync(id, "other-owner", CancellationToken.None)).Should().BeNull();
+        (await harness.Service.ReadOwnReducedRequestPhotoAsync(Guid.NewGuid(), _ownerId, CancellationToken.None)).Should().BeNull();
+
+        var bytes = await harness.Service.ReadOwnReducedRequestPhotoAsync(id, _ownerId, CancellationToken.None);
+        bytes.Should().NotBeNull();
+        MediaRules.DetectFormat(bytes).Should().Be(ImageFormat.Jpeg);
+        using var bitmap = SKBitmap.Decode(bytes);
+        bitmap.Width.Should().BeLessThanOrEqualTo(1024);
+
+        var profile = await harness.Service.CreateUploadAsync(_ownerId, "perfil", "image/jpeg", 1000, CancellationToken.None);
+        var profileKey = (await harness.Files.FindAsync(profile.Value!.Id, CancellationToken.None))!.File.QuarantineBlob;
+        harness.Blobs.UploadRaw(profileKey, Jpeg(400, 300));
+        (await harness.Service.ConfirmAsync(_ownerId, profile.Value.Id, CancellationToken.None)).Status.Should().Be(MediaOutcomeStatus.Success);
+        (await harness.Service.ReadOwnReducedRequestPhotoAsync(profile.Value.Id, _ownerId, CancellationToken.None)).Should().BeNull();
+    }
+
     private static ImageProcessor CreateProcessor() =>
         new(Options.Create(new MediaOptions { ReducedMaxSide = 1024, MaxConcurrentProcessing = 2 }));
 
@@ -205,6 +233,9 @@ public sealed class MediaServiceTests
 
         public Task<byte[]?> DownloadQuarantineAsync(string quarantineBlob, UploadedBlob expected, CancellationToken cancellationToken) =>
             inner.DownloadQuarantineAsync(quarantineBlob, expected, cancellationToken);
+
+        public Task<byte[]?> DownloadReducedAsync(string fileBlob, CancellationToken cancellationToken) =>
+            inner.DownloadReducedAsync(fileBlob, cancellationToken);
 
         public Task UploadFileAsync(string fileBlob, byte[] content, ImageFormat format, CancellationToken cancellationToken)
         {

@@ -160,6 +160,14 @@ internal sealed class MediaService(
         return stored is not null && stored.File.Usage == usage && stored.File.IsReadyFor(ownerId);
     }
 
+    public async Task<byte[]?> ReadOwnReducedRequestPhotoAsync(Guid id, string ownerId, CancellationToken cancellationToken)
+    {
+        var file = await FindReadableAsync(id, MediaUsage.Request, cancellationToken);
+        return file is not null && file.IsReadyFor(ownerId)
+            ? await blobs.DownloadReducedAsync(file.ReducedBlob!, cancellationToken)
+            : null;
+    }
+
     /// <summary>The file when it is Ready, has <paramref name="usage"/> and has a reduced blob to link; otherwise <see langword="null"/>. Ownership is the caller's decision (it already authorized the reader).</summary>
     public async Task<MediaFile?> FindReadableAsync(Guid id, MediaUsage usage, CancellationToken cancellationToken)
     {

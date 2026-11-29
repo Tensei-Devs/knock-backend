@@ -48,6 +48,9 @@ internal sealed class InMemoryMediaBlobStore : IMediaBlobStore
         return Task.FromResult<byte[]?>((byte[])entry.Content.Clone());
     }
 
+    public Task<byte[]?> DownloadReducedAsync(string fileBlob, CancellationToken cancellationToken) =>
+        Task.FromResult(GetBlob(fileBlob));
+
     public Task UploadFileAsync(string fileBlob, byte[] content, ImageFormat format, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrEmpty(fileBlob);
