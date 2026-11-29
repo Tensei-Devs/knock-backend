@@ -1,7 +1,7 @@
 extern alias MarketApi;
-
 using System.Net;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Knock.IntegrationTest.Support;
 using MongoDB.Bson;
@@ -11,8 +11,11 @@ using Xunit;
 namespace Knock.IntegrationTest.Requests;
 
 /// <summary>Spec 021: autorización por recurso, contacto que solo se revela al elegir, código cifrado, concurrencia y registros sin datos personales.</summary>
-public sealed class Spec021SeguridadTests
+public sealed partial class Spec021SeguridadTests
 {
+    [GeneratedRegex(@"^\d{4}$")]
+    private static partial Regex FourDigitsRegex();
+
     [Fact]
     public async Task Solicitud_Ajena_CA_021_03()
     {

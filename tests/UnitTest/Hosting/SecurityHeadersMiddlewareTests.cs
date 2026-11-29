@@ -53,7 +53,7 @@ public sealed class SecurityHeadersMiddlewareTests
             ctx =>
             {
                 ctx.Response.Headers.Server = "Kestrel";
-                ctx.Response.Headers["X-Powered-By"] = "ASP.NET";
+                ctx.Response.Headers.XPoweredBy = "ASP.NET";
                 endpoint?.Invoke(ctx.Response.Headers);
                 return Task.CompletedTask;
             },
