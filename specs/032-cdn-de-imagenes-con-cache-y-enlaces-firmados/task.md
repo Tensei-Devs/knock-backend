@@ -1,6 +1,6 @@
 # Tareas 032 — CDN de imágenes: entrega con caché y enlaces firmados
 
-> **Estado:** pendientes. En esta etapa **no se ejecutan**: se activan cuando la spec esté Aprobada y una persona lo indique.
+> **Estado (resumen de la tabla, 2026-11-29):** 6 hechas (T-01, T-02, T-03, T-04, T-05, T-07); 3 parciales (T-06, T-08, T-09); 1 pendiente (T-10). El detalle y la evidencia de cada una están en su fila.
 > **Paralelo:** T-01, T-02 y T-03 no dependen entre sí y pueden tomarlas tres personas a la vez. T-04 bloquea a T-06 y T-07. T-08 a T-10 cierran.
 
 | Tarea | Qué se hace | Cubre | Depende de | ¿En paralelo? | Responsable sugerido | Estado |
