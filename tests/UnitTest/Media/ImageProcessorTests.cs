@@ -50,7 +50,7 @@ public sealed class ImageProcessorTests
     public async Task Process_StripsGpsCoordinates_CA_013_01()
     {
         using var processor = CreateProcessor();
-        byte[] withGps = JpegWithGps(300, 200);
+        var withGps = JpegWithGps(300, 200);
 
         var outcome = await processor.ProcessAsync(new ArraySegment<byte>(withGps), CancellationToken.None);
 
@@ -79,7 +79,7 @@ public sealed class ImageProcessorTests
         using var paint = new SKPaint { Color = SKColors.Red };
         canvas.DrawRect(4, 2, 16, 14, paint);
         using var jpeg = bitmap.Encode(SKEncodedImageFormat.Jpeg, 100);
-        byte[] source = jpeg.ToArray();
+        var source = jpeg.ToArray();
         using var input = new MemoryStream();
         await input.WriteAsync(source.AsMemory(0, 2));
         await input.WriteAsync(BuildExifApp1(orientation));
@@ -109,7 +109,7 @@ public sealed class ImageProcessorTests
     public async Task Process_ReducesLongestSideToConfiguredLimit_OI2_01()
     {
         using var processor = CreateProcessor();
-        byte[] source = Jpeg(2000, 1500);
+        var source = Jpeg(2000, 1500);
 
         var outcome = await processor.ProcessAsync(new ArraySegment<byte>(source), CancellationToken.None);
 
@@ -129,7 +129,7 @@ public sealed class ImageProcessorTests
     public async Task Process_RejectsNonImageSignature_OI2_01(string base64)
     {
         using var processor = CreateProcessor();
-        byte[] content = Convert.FromBase64String(base64);
+        var content = Convert.FromBase64String(base64);
 
         var outcome = await processor.ProcessAsync(new ArraySegment<byte>(content), CancellationToken.None);
 
@@ -152,8 +152,8 @@ public sealed class ImageProcessorTests
     /// <summary>Builds a JPEG carrying an APP1 EXIF segment whose GPS IFD encodes a distinctive marker.</summary>
     private static byte[] JpegWithGps(int width, int height)
     {
-        byte[] jpeg = Jpeg(width, height);
-        byte[] app1 = BuildExifApp1();
+        var jpeg = Jpeg(width, height);
+        var app1 = BuildExifApp1();
         // JPEG = SOI(2) + APP1 segment + rest. SkiaSharp emits SOI then APP0; insert APP1 right after SOI.
         using var output = new MemoryStream();
         output.Write(jpeg, 0, 2);
@@ -164,7 +164,7 @@ public sealed class ImageProcessorTests
 
     private static bool HasApp1Segment(byte[] jpeg)
     {
-        for (int i = 2; i + 1 < jpeg.Length; i++)
+        for (var i = 2; i + 1 < jpeg.Length; i++)
         {
             if (jpeg[i] == 0xFF && jpeg[i + 1] == 0xE1)
             {
@@ -185,7 +185,7 @@ public sealed class ImageProcessorTests
         writer.Write((short)42);
         writer.Write(8u);
         // IFD0: optional orientation followed by the GPS pointer.
-        int extra = orientation.HasValue ? 12 : 0;
+        var extra = orientation.HasValue ? 12 : 0;
         writer.Write((ushort)(orientation.HasValue ? 2 : 1));
         if (orientation.HasValue)
         {
@@ -217,14 +217,14 @@ public sealed class ImageProcessorTests
         WriteRational(writer, 46, 100);
         writer.Flush();
 
-        byte[] tiffBytes = tiff.ToArray();
+        var tiffBytes = tiff.ToArray();
         using var segment = new MemoryStream();
-        int length = 2 + 6 + tiffBytes.Length;
+        var length = 2 + 6 + tiffBytes.Length;
         segment.WriteByte(0xFF);
         segment.WriteByte(0xE1);
         segment.WriteByte((byte)(length >> 8));
         segment.WriteByte((byte)length);
-        byte[] exif = "Exif\0\0"u8.ToArray();
+        var exif = "Exif\0\0"u8.ToArray();
         segment.Write(exif, 0, exif.Length);
         segment.Write(tiffBytes, 0, tiffBytes.Length);
         return segment.ToArray();

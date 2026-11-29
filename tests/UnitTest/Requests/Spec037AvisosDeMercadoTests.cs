@@ -99,7 +99,7 @@ public sealed class Spec037AvisosDeMercadoTests
         using var handler = new CapturaDeEntregas(HttpStatusCode.ServiceUnavailable);
         foreach (var notice in AvisosDeSolicitud.All)
         {
-            (await Delivery(notice.EventType, handler).DeliverAsync(Message(notice.EventType, new BsonDocument()), CancellationToken.None))
+            (await Delivery(notice.EventType, handler).DeliverAsync(Message(notice.EventType, []), CancellationToken.None))
                 .Should().Be(ResultadoDeEntrega.Rechazado, notice.EventType);
         }
 
