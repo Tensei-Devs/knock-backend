@@ -1332,6 +1332,115 @@
         }
       }
     },
+    "/api/v{version}/interno/conversaciones/{conversacionId}/contraparte": {
+      "get": {
+        "tags": [
+          "InternoContraparte"
+        ],
+        "parameters": [
+          {
+            "name": "conversacionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContraparteInterna"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContraparteInterna"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContraparteInterna"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/interno/eventos": {
       "post": {
         "tags": [
@@ -2744,6 +2853,22 @@
         },
         "description": "La otra parte: nombre público y foto, nunca teléfono, correo, `sub` ni dirección (R-06). `fotoUrl` viaja siempre, en `null` cuando no hay."
       },
+      "ContraparteInterna": {
+        "required": [
+          "contraparteUsuarioId",
+          "etiqueta"
+        ],
+        "type": "object",
+        "properties": {
+          "contraparteUsuarioId": {
+            "type": "string"
+          },
+          "etiqueta": {
+            "type": "string"
+          }
+        },
+        "description": "Datos internos para el bloqueo solicitado por un participante (spec 066)."
+      },
       "ConversacionExportada": {
         "required": [
           "conversacionId",
@@ -3492,6 +3617,9 @@
     },
     {
       "name": "InternoBloqueos"
+    },
+    {
+      "name": "InternoContraparte"
     },
     {
       "name": "InternoEventos"

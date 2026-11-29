@@ -315,6 +315,15 @@ public sealed class GatewayRoutingTests : IAsyncLifetime, IDisposable
         _correlationSeen.Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task ChatCounterpart_InternalRouteIsNotPublished_CA_066_06()
+    {
+        using var response = await _client!.GetAsync(new Uri("/api/v1/interno/conversaciones/507f1f77bcf86cd799439011/contraparte", UriKind.Relative));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        _requestsSeen.Should().BeEmpty();
+    }
+
     [Theory]
     [InlineData("PUT", "/api/v1/visitas/507f1f77bcf86cd799439011/tecnico-ausente")]
     [InlineData("GET", "/api/v1/visitas/507f1f77bcf86cd799439011/tecnico-ausente")]

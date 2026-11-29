@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Collections.Frozen;
 using System.Diagnostics;
 using System.Globalization;
@@ -31,6 +32,8 @@ public static partial class TelemetryRedactor
     private const int _timeoutMilliseconds = 100;
     private const RegexOptions _options = RegexOptions.CultureInvariant;
 
+    private static readonly SearchValues<char> _hexDigits = SearchValues.Create("0123456789abcdefABCDEF");
+
     private static readonly FrozenSet<string> _sensitiveKeys = new[]
     {
         "lat", "lon", "phone", "celular", "curp", "token", "idToken", "id_token", "accessToken", "access_token", "refreshToken",
@@ -58,6 +61,7 @@ public static partial class TelemetryRedactor
             result = result.Contains("cookie", StringComparison.OrdinalIgnoreCase) ? Cookie().Replace(result, "${key}${separator}" + Placeholder) : result;
             result = result.AsSpan().ContainsAny('+', '%') ? Phone().Replace(result, Placeholder) : result;
             result = result.Length >= 18 ? Curp().Replace(result, Placeholder) : result;
+            result = result.Length >= 24 ? RedactObjectIdentifiers(result) : result;
             return CoordinatePairs.Redact(result);
         }
         catch (RegexMatchTimeoutException)
@@ -127,6 +131,41 @@ public static partial class TelemetryRedactor
             ["exception.message"] = Redact(exception.Message),
             ["exception.stacktrace"] = Redact(exception.ToString()),
         });
+    }
+
+    private static string RedactObjectIdentifiers(string value)
+    {
+        const int objectIdLength = 24;
+        StringBuilder? redacted = null;
+        var copied = 0;
+        var start = 0;
+        while (start <= value.Length - objectIdLength)
+        {
+            if (start > 0 && char.IsAsciiLetterOrDigit(value[start - 1]))
+            {
+                start++;
+                continue;
+            }
+
+            var length = value.AsSpan(start, objectIdLength).IndexOfAnyExcept(_hexDigits);
+            if (length >= 0)
+            {
+                start += length + 1;
+                continue;
+            }
+
+            var end = start + objectIdLength;
+            if (end == value.Length || !char.IsAsciiLetterOrDigit(value[end]))
+            {
+                redacted ??= new StringBuilder(value.Length);
+                redacted.Append(value, copied, start - copied).Append(Placeholder);
+                copied = end;
+            }
+
+            start = end + 1;
+        }
+
+        return redacted is null ? value : redacted.Append(value, copied, value.Length - copied).ToString();
     }
 
     [GeneratedRegex(@"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*", _options, _timeoutMilliseconds)]

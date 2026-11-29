@@ -65,7 +65,8 @@ public static class ProblemResponses
         // Sin «type» propio, «about:blank»: todos los errores (401, 429, 413, 422…) tienen la misma forma.
         context.ProblemDetails.Type ??= "about:blank";
         // «instance» es la plantilla de la ruta, nunca la ruta con los identificadores de la petición.
-        context.ProblemDetails.Instance = http.GetEndpoint() is RouteEndpoint { RoutePattern.RawText: { } route }
+        var endpoint = http.GetEndpoint() ?? http.Features.Get<IExceptionHandlerFeature>()?.Endpoint;
+        context.ProblemDetails.Instance = endpoint is RouteEndpoint { RoutePattern.RawText: { } route }
             ? "/" + route.TrimStart('/')
             : http.Request.Path;
         if (options.W3CTraceId)
