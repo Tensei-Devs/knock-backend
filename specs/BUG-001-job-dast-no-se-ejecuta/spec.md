@@ -110,7 +110,6 @@ No aplica: la pila del CI arranca con bases vacías y se destruye con `down -v` 
 - Las excepciones de ZAP que se vean afectadas se actualizan en `security/exceptions.yaml` por la persona responsable.
 
 ## Aprobación
-- **Nota editorial (2026-11-29):** las notas de enmienda de esta spec que dicen «propuesta sin firma», «sin firmar» o «pendiente de la firma» conservan el texto con que se firmaron; la firma de cada una es la línea «Enmienda …» marcada en esta sección, no el estado escrito en la nota.
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-20
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27

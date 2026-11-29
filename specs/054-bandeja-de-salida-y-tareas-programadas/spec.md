@@ -236,7 +236,6 @@ Las pruebas citan el caso como `CA_054_NN` en el nombre (para `python scripts/sd
 - **CA-25:** Dado el cliente marcado como ausente, cuando se confirma el cambio, entonces existe un solo `ClienteAusente` solo con identificadores.
 
 ## Aprobación
-- **Nota editorial (2026-11-29):** las notas de enmienda de esta spec que dicen «propuesta sin firma», «sin firmar» o «pendiente de la firma» conservan el texto con que se firmaron; la firma de cada una es la línea «Enmienda …» marcada en esta sección, no el estado escrito en la nota.
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Enmienda 2026-11-24 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
 - [x] Sin conflicto con la constitución

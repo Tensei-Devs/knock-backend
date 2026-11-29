@@ -76,3 +76,8 @@ Cada carpeta tiene `spec.md`, `plan.md` y `task.md`. Estados: Borrador → Aprob
 | BUG-003 | El gateway y Mensajería exponen `Server: Kestrel` (KNOCK-240) | Aprobada | [`BUG-003-el-gateway-expone-el-encabezado-server`](BUG-003-el-gateway-expone-el-encabezado-server/spec.md) |
 | BUG-004 | Mensajería sin JWT, encabezados ni límite propios (KNOCK-241) | Aprobada | [`BUG-004-mensajeria-sin-jwt-encabezados-ni-limite`](BUG-004-mensajeria-sin-jwt-encabezados-ni-limite/spec.md) |
 | BUG-005 | Market sin redacción de registros de consola (KNOCK-255) | Aprobada | [`BUG-005-market-sin-redaccion-de-registros`](BUG-005-market-sin-redaccion-de-registros/spec.md) |
+
+## Cómo leer el estado de las enmiendas
+
+- Las notas de enmienda que dicen «propuesta sin firma», «sin firmar», «pendiente de la firma» o «no se marcan firmas» conservan el texto de cuando se redactaron. Lo que vale es la casilla de su línea «Enmienda …» en la sección Aprobación: marcada, la enmienda está firmada; sin marcar, no. Ese texto no se reescribe porque `docs/firmas/enmiendas.jsonl` guarda la huella de cada spec firmada. Una nota que no tiene línea de firma propia no queda cubierta por esta aclaración.
+- Spec 066: dice que la enmienda a la 043 está sin firmar; se firmó después (línea «Enmienda 2026-11-28» de la 043).
