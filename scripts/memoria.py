@@ -24,7 +24,7 @@ NAME = re.compile(r"^(\d{4})-(\d{2})-(\d{2})-(KNOCK-\d+)(?:-([a-z0-9]+(?:-[a-z0-
 EXCLUDED = ("README.md", "INDEX.md")
 # Cada sección acepta el encabezado como «## Qué cambió», «- **Qué cambió:**» o «**Qué cambió**» (el formato de Memoria.md).
 REQUIRED = (("Qué cambió", ("Qué cambió",)), ("Por qué", ("Por qué", "Porqué")), ("A evitar", ("A evitar",)))
-TITLE = re.compile(r"^#{1,2}\s+(.+?)\s*$")
+TITLE = re.compile(r"^#{1,2}\s+(\S.*)$")
 
 
 def entry_files(directory: Path = MEMORIA_DIR) -> list[Path]:
@@ -46,7 +46,7 @@ def title_of(text: str, fallback: str) -> str:
     for line in text.splitlines():
         match = TITLE.match(line)
         if match:
-            return match.group(1)
+            return match.group(1).rstrip()
     return fallback
 
 

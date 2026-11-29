@@ -20,22 +20,22 @@ peticion() {
 
 limitado=0
 for _ in $(seq 1 15); do
-  if [ "$(peticion "$origen_a")" = "429" ]; then
+  if [[ "$(peticion "$origen_a")" = "429" ]]; then
     limitado=1
     break
   fi
 done
-if [ "$limitado" != "1" ]; then
+if [[ "$limitado" != "1" ]]; then
   echo "FALLO: el cliente A no llegó a 429 tras 15 peticiones (¿límite distinto o confianza mal configurada?)"
   exit 1
 fi
 
 estado_b="$(peticion "$origen_b")"
-if [ "$estado_b" = "429" ]; then
+if [[ "$estado_b" = "429" ]]; then
   echo "FALLO: el cliente B también recibe 429: comparten partición (IP igual o ForwardedHeaders:KnownNetworks sin el rango de la entrada)"
   exit 1
 fi
-if [ "$estado_b" = "000" ]; then
+if [[ "$estado_b" = "000" ]]; then
   echo "FALLO: el cliente B no obtuvo respuesta"
   exit 1
 fi
