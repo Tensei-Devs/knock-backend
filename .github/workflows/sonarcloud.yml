@@ -98,7 +98,7 @@ jobs:
             /d:sonar.scm.revision="$CI_SHA" \
             /d:sonar.coverageReportPaths="reports/sonar/SonarQube.xml" \
             /d:sonar.exclusions="legacy/**,docs/**,**/bin/**,**/obj/**" \
-            /d:sonar.coverage.exclusions="tests/**"
+            /d:sonar.coverage.exclusions="scripts/**,db/**,deploy/**,tests/**,**/Migrations/**"
           dotnet restore Knock.slnx --locked-mode
           dotnet build Knock.slnx -c Release --no-restore
           dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
