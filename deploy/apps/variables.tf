@@ -150,6 +150,12 @@ variable "enable_content_safety" {
   default     = false
 }
 
+variable "enable_azure_vision" {
+  description = "Enciende la sugerencia de oficio con la foto en Market (`SugerenciaOficio:Habilitado`, spec 067): da el endpoint del recurso y el rol `Cognitive Services User`. Debe valer lo mismo que `enable_azure_vision` de `deploy/infra` (que crea el recurso F0). Apagado por omisión."
+  type        = bool
+  default     = false
+}
+
 variable "enable_azure_openai" {
   description = "Enciende el asistente con Azure OpenAI en Market (`Asistente:Habilitado`, spec 024): da el endpoint y el despliegue de la cuenta y el rol `Cognitive Services OpenAI User`. Debe valer lo mismo que `enable_azure_openai` de `deploy/infra` (que crea la cuenta; cuesta por token). Apagado por omisión."
   type        = bool

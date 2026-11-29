@@ -13,6 +13,15 @@ una parte no toque las demás:
 `modules/shared` es el módulo compartido; `modules/service` es un solo módulo de servicio que se instancia una vez
 por servicio, cada una con su identidad administrada y acceso solo a sus secretos (R-05).
 
+## Sugerencia de oficio con Azure AI Vision (spec 067)
+
+Apagada por omisión. Encenderla exige la autorización de la persona dueña de la suscripción y el aviso de privacidad publicado.
+
+1. En el `tfvars` de `deploy/infra` del entorno: `enable_azure_vision = true` (región `azure_vision_location`, `westus` por omisión; el nivel F0 está fijo en el código). Revisar el plan y aplicar: una cuenta `ComputerVision`.
+2. Desplegar la imagen de Mercado que contiene la ruta y, en el `tfvars` de `deploy/apps`, `enable_azure_vision = true`: agrega `SugerenciaOficio__Habilitado`, `SugerenciaOficio__Vision__Endpoint` y el rol `Cognitive Services User` de Mercado sobre esa cuenta. Aplicar. El rol puede tardar unos minutos en valer; mientras, la ruta responde con el respaldo.
+3. Comprobar con una foto propia: `fuente = azure_vision`. Compilar la app con `--dart-define=SUGERENCIA_OFICIO=true`.
+4. Apagar: `enable_azure_vision = false` primero en `deploy/apps` y después en `deploy/infra`.
+
 ## Requisitos
 Terraform >= 1.9, Azure CLI con `az login`, y la región `westus` (las otras permitidas por la suscripción:
 `chilecentral`, `norwayeast`, `francecentral`, `northcentralus`; ADR-006).
