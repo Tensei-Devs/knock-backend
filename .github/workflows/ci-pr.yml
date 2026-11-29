@@ -274,7 +274,7 @@ jobs:
         run: dotnet build tests/DatabaseTest -c Release --no-restore -warnaserror
       - name: Base de datos (semillas y restricciones)
         if: hashFiles('tests/DatabaseTest/*.csproj') != ''
-        run: dotnet test tests/DatabaseTest -c Release --no-build --logger trx --results-directory reports/database
+        run: dotnet test tests/DatabaseTest -c Release --no-build --collect:"XPlat Code Coverage" --logger trx --results-directory reports/database
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
@@ -284,7 +284,7 @@ jobs:
 
   coverage:
     name: API — cobertura combinada
-    needs: [detect, build-test, test-integration]
+    needs: [detect, build-test, test-integration, test-database]
     if: needs.detect.outputs.api == 'true' && needs.detect.outputs.docsonly != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -304,6 +304,11 @@ jobs:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: api-reports-integration
+          path: reports
+      # Las semillas de demo y varios almacenes solo se prueban aquí (DatabaseTest): sin esto salían con 0 % de cobertura (KNOCK-297).
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: api-reports-database
           path: reports
       # Se excluye solo el código que genera el compilador (interceptores de OpenAPI y atributos): no es código de Knock
       # y no se puede probar. Los umbrales de MIN_LINES y MIN_BRANCHES no cambian.
