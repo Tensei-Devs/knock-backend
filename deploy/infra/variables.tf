@@ -91,9 +91,9 @@ variable "azure_openai_capacity_k_tpm" {
 }
 
 variable "cognitive_public_network_access" {
-  description = "Acceso de red pública a Content Safety y Azure OpenAI (SonarCloud S6329). **false por omisión.** Sin Private Endpoint, con false las aplicaciones no alcanzan el servicio: si se enciende alguno sin endpoint privado hay que poner true a propósito en ese entorno."
+  description = "Acceso de red pública a Content Safety y Azure OpenAI (SonarCloud S6329, EXC-035). **true por omisión**: no hay Private Endpoint y con false las aplicaciones no alcanzan el servicio. El acceso exige identidad de Entra con rol (sin llaves locales). Poner false solo junto con un endpoint privado."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "key_vault_purge_protection" {
