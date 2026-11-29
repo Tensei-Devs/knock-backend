@@ -15,6 +15,11 @@ internal sealed class MediaApi(MediaService media, IEnlacesPrivados links, IOpti
             ? media.IsReadyOwnedAndUsedForAsync(fileId, ownerId, usage, cancellationToken)
             : Task.FromResult(false);
 
+    public Task<byte[]?> ReadReducedPhotoAsync(Guid fileId, string ownerId, string use, CancellationToken cancellationToken) =>
+        MediaRules.ParseUsage(use) is { } usage and not MediaUsage.Profile
+            ? media.ReadReducedAsync(fileId, ownerId, usage, cancellationToken)
+            : Task.FromResult<byte[]?>(null);
+
     public async Task<IReadOnlyList<(Guid FileId, Uri Url, DateTimeOffset ExpiresAt)>> CreateReadLinksAsync(IReadOnlyList<Guid> fileIds, string use, string requesterSub, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(fileIds);

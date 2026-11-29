@@ -37,6 +37,12 @@ public interface ICatalogApi
     /// <exception cref="ArgumentException"><paramref name="coloniaId"/> no son 24 hexadecimales; se lanza antes de consultar.</exception>
     Task<(string Nombre, string Cp)?> FindNeighborhoodAsync(string coloniaId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Oficios que la detección por palabras y sinónimos de la spec 027 encuentra en <paramref name="text"/>: el detectado, o hasta tres si es ambiguo; vacío si no entiende nada. Son reglas, no un
+    /// modelo. Solo lectura; el texto no se guarda ni se registra (spec 067, R-07).
+    /// </summary>
+    Task<IReadOnlyList<(string Clave, string Nombre)>> DetectTradesByTextAsync(string text, CancellationToken cancellationToken);
+
     /// <summary>Clave y nombre de los oficios activos. Solo lectura; lo usa el autocompletado de técnicos (spec 046, TEC-03).</summary>
     Task<IReadOnlyList<(string Clave, string Nombre)>> ListActiveTradesAsync(CancellationToken cancellationToken);
 }

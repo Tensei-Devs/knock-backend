@@ -13,6 +13,12 @@ public interface IMediaApi
     Task<bool> IsReadyOwnedAndUsedForAsync(Guid fileId, string ownerId, string use, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Bytes of the reduced, metadata-free version of a file that is Ready, has <paramref name="use"/> and belongs to <paramref name="ownerId"/> (spec 067, R-04). <see langword="null"/> in every other case,
+    /// without saying which condition failed. No link is created.
+    /// </summary>
+    Task<byte[]?> ReadReducedPhotoAsync(Guid fileId, string ownerId, string use, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Read links (5 minutes, reduced version) for files that are Ready and have <paramref name="use"/> (<c>solicitud</c> or <c>trabajo</c>). The caller must already have authorized <paramref name="requesterSub"/>; the access
     /// is logged with an HMAC of the <c>sub</c> (spec 032, R-16). Files that do not exist, are not Ready or have another <c>uso</c> are left out; the order of <paramref name="fileIds"/> is kept.
     /// </summary>

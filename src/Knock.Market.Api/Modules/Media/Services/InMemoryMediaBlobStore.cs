@@ -57,6 +57,8 @@ internal sealed class InMemoryMediaBlobStore : IMediaBlobStore
         return Task.CompletedTask;
     }
 
+    public Task<byte[]?> DownloadFileAsync(string fileBlob, CancellationToken cancellationToken) => Task.FromResult(GetBlob(fileBlob));
+
     public Task DeleteQuarantineAsync(string quarantineBlob, CancellationToken cancellationToken)
     {
         _blobs.TryRemove(quarantineBlob, out _);
