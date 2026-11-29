@@ -36,9 +36,17 @@ GROUPS = {"Sprint_0": "Sprint 0 (12/10 – 16/10/2026)", "Sprint_1": "Sprint 1 (
           "Reserva": "Siguiente versión (prioridad media)"}
 
 
+def archivo_existente(valor: Path, sufijo: str) -> Path:
+    """Las fuentes viven fuera del repo (carpetas de documentación), así que no se limitan a él: se exige un archivo real con la extensión esperada."""
+    ruta = Path(valor).resolve(strict=True)
+    if not ruta.is_file() or ruta.suffix.lower() != sufijo:
+        raise SystemExit(f"se esperaba un archivo {sufijo}: {valor}")
+    return ruta
+
+
 def jira_keys(path: Path) -> dict[str, str]:
     keys: dict[str, str] = {}
-    with path.open(encoding="utf-8-sig", newline="") as f:
+    with archivo_existente(path, ".csv").open(encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
             m = JIRA_SUMMARY.match(row.get("Resumen", ""))
             if m:
@@ -174,8 +182,11 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="no escribe; falla si docs/backlog no coincide")
     args = parser.parse_args()
 
+    docx_dir = Path(args.docx_dir).resolve(strict=True)
+    if not docx_dir.is_dir():
+        raise SystemExit(f"se esperaba una carpeta: {args.docx_dir}")
     keys = jira_keys(args.jira_csv)
-    files = sorted(p for p in args.docx_dir.rglob("*.docx") if ID.match(p.name))
+    files = sorted(p for p in docx_dir.rglob("*.docx") if ID.match(p.name))
     if not files:
         print(f"ERROR: no hay fichas HU-NNN / TT-AREA-NN en {args.docx_dir}")
         return 1
