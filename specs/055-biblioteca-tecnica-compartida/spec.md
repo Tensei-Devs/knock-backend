@@ -248,6 +248,7 @@ Las tomó el agente con el criterio de la constitución. El Tech Lead puede camb
 - Tareas: `task.md` T-19 y T-21. Los contratos OpenAPI de Market e Identity se regeneraron sin diferencias.
 
 ## Aprobación
+- **Nota editorial (2026-11-29):** las notas de enmienda de esta spec que dicen «propuesta sin firma», «sin firmar» o «pendiente de la firma» conservan el texto con que se firmaron; la firma de cada una es la línea «Enmienda …» marcada en esta sección, no el estado escrito en la nota.
 - [x] Revisor 1 - nombre: José Julián Hernández Hernández fecha: 2026-11-19
 - [x] Revisor 2 (enmienda a la constitución, §11) - nombre: Ángel Alexis Blas Castillo fecha: 2026-11-17
 - [x] Enmienda 2026-11-24 - nombre: José Julián Hernández Hernández fecha: 2026-11-24

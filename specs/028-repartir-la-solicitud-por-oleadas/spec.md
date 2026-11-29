@@ -261,6 +261,7 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - Sin cambio de API ni de eventos. La consulta solo agrupa conteos por técnico (R-17). La tarea se agrega a `task.md` en el PR que la implemente.
 
 ## Aprobación
+- **Nota editorial (2026-11-29):** las notas de enmienda de esta spec que dicen «propuesta sin firma», «sin firmar» o «pendiente de la firma» conservan el texto con que se firmaron; la firma de cada una es la línea «Enmienda …» marcada en esta sección, no el estado escrito en la nota.
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-12
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27

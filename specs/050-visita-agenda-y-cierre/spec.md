@@ -347,6 +347,7 @@ Las pruebas citan el caso como `CA_050_NN` en el nombre (para `python scripts/sd
 - Cambio aditivo del contrato. Los avisos de reprogramación se definen en la spec 054 (enmienda del 2026-11-27). La tarea se agrega a `task.md` en el PR que la implemente.
 
 ## Aprobación
+- **Nota editorial (2026-11-29):** las notas de enmienda de esta spec que dicen «propuesta sin firma», «sin firmar» o «pendiente de la firma» conservan el texto con que se firmaron; la firma de cada una es la línea «Enmienda …» marcada en esta sección, no el estado escrito en la nota.
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
 - [x] Sin conflicto con la constitución

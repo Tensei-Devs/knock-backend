@@ -5,7 +5,7 @@
 > **Otra parte en:** knock-frontend: spec 047 §13 (lo deja pendiente) y spec 033 (bloqueos y reportes). La app necesita su propia enmienda o spec; los nombres que comparte con esta están en §5.1.
 > **Servicios:** Identidad (`Safety`) y Mensajería (`Conversaciones`)
 > **Fuentes:** specs 030 (R-02, R-05, R-06), 043 (R-16 a R-19, R-23, R-24, R-26, R-27 y su nota de enmienda del 2026-11-23), 020 (404 uniforme), 054 (bandeja de salida) y 056 (autenticación entre servicios)
-> **Enmienda que acompaña a esta spec:** nota de enmienda del 2026-11-28 en la spec 043 (aprobada). Sin esa firma, esta spec no se puede implementar.
+> **Enmienda que acompaña a esta spec:** nota de enmienda del 2026-11-28 en la spec 043 (aprobada), firmada el 2026-11-28 (línea «Enmienda 2026-11-28» de la sección Aprobación de la 043).
 > **Skills:** `security-core`, `vertical-slice-api`, `testing-strategy-backend`
 
 ## 1. Objetivo
@@ -101,7 +101,7 @@ Identidad: tres acciones en `Safety` y un cliente HTTP hacia Mensajería, con el
 ## 8. Dependencias
 - Specs 030, 043 (con la enmienda del 2026-11-28 firmada), 054 y 056.
 - En el despliegue, Mensajería tiene que admitir el permiso nuevo del emisor Identidad; no se prevé un secreto nuevo (se verifica al implementar).
-- **Enmienda a la spec 043** (aprobada), escrita junto con esta spec y sin firmar: BLO-03 deja de listar los bloqueos de `origen = conversacion`, cada elemento suma `bloqueoId`, y `bloqueos` suma `origen` y `etiqueta`. Sin esa firma, el contenido de BLO-03 (R-19 y CA-29) contradiría esta spec.
+- **Enmienda a la spec 043** (aprobada), escrita junto con esta spec y firmada el 2026-11-28: BLO-03 deja de listar los bloqueos de `origen = conversacion`, cada elemento suma `bloqueoId`, y `bloqueos` suma `origen` y `etiqueta`. Sin esa enmienda, el contenido de BLO-03 (R-19 y CA-29) contradiría esta spec.
 
 ## 9. Amenazas y controles
 | Amenaza | Control | Caso |

@@ -1,6 +1,7 @@
 # Tareas 013 — Almacenamiento de archivos, entrega con caché y moderación
 
 > **Estado:** OI-1 y OI-2 implementadas · OI-3 pendiente.
+> **Estado (resumen de la tabla, 2026-11-29):** 1 hecha (T-06); 3 parciales (T-03, T-04, T-05); 2 pendientes (T-01, T-02). El detalle y la evidencia de cada una están en su fila.
 
 | Tarea | Qué se hace | Cubre | Estado |
 |---|---|---|---|

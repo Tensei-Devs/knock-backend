@@ -333,6 +333,7 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - **CA-E05:** Dada la salida del script, entonces solo contiene conteos, nombres de campos, reglas e identificadores de documento; nunca datos personales ni la cadena de conexión.
 
 ## Aprobación
+- **Nota editorial (2026-11-29):** las notas de enmienda de esta spec que dicen «propuesta sin firma», «sin firmar» o «pendiente de la firma» conservan el texto con que se firmaron; la firma de cada una es la línea «Enmienda …» marcada en esta sección, no el estado escrito en la nota.
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-12
 - [x] Sin conflicto con la constitución
 - [x] Enmienda KNOCK-69 (R-09, CA-24 e índice) aprobada — nombre: José Julián Hernández Hernández fecha: 2026-11-19

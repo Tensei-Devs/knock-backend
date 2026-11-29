@@ -82,6 +82,7 @@ Decisiones tomadas en la revisión del 2026-11-04. Quien aprueba la spec las ace
 - Reabre el trabajo de T-06 de `task.md`: la fila se agrega en el PR que lo implemente.
 
 ## Aprobación
+- **Nota editorial (2026-11-29):** las notas de enmienda de esta spec que dicen «propuesta sin firma», «sin firmar» o «pendiente de la firma» conservan el texto con que se firmaron; la firma de cada una es la línea «Enmienda …» marcada en esta sección, no el estado escrito en la nota.
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-12
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27

@@ -1,6 +1,6 @@
 # Tareas 031 — Moderación de contenido con Azure
 
-> **Estado:** pendientes. En esta etapa **no se ejecutan**: se activan cuando la spec esté Aprobada y una persona lo indique.
+> **Estado (resumen de la tabla, 2026-11-29):** 5 hechas (T-01, T-02, T-03, T-04, T-06); 3 parciales (T-05, T-07, T-09); 2 pendientes (T-08, T-10). El detalle y la evidencia de cada una están en su fila.
 > **Responsable sugerido:** José Julián (KNOCK-171). Revisión de par: Alexis (seguridad) y Guillermo (llamadores del chat).
 
 | Tarea | Qué se hace | Cubre | Depende de | En paralelo con | Responsable sugerido | Estado |
