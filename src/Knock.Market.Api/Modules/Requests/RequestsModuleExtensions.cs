@@ -23,15 +23,7 @@ public static class RequestsModuleExtensions
     public static IServiceCollection AddRequestsModule(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
-        services.AddOptions<OleadasOptions>()
-            .BindConfiguration(OleadasOptions.SectionName)
-            .Validate(options => options.IsValid(), "Oleadas values must be positive and MejorOrdenados + 2 must not exceed TamanoOleada.")
-            .ValidateOnStart();
-        services.AddOptions<SolicitudesOptions>()
-            .BindConfiguration(SolicitudesOptions.SectionName)
-            .Validate(options => options.IsValid(), "Solicitudes:HorasVencimiento must be 1 to 168 and Solicitudes:MinutosBarrido 1 to 1440.")
-            .ValidateOnStart();
-        services.AddOptions<QuotePricingOptions>().BindConfiguration(QuotePricingOptions.SectionName);
+        AddRequestsOptions(services);
         services.AddKnockMongoDatabase(ModuleKey);
         services.AddScoped<ITareasProgramadasStore>(provider => new TareasProgramadasStore(provider.GetRequiredKeyedService<IMongoDatabase>(ModuleKey)));
         services.AddSingleton(TimeProvider.System);
@@ -103,6 +95,27 @@ public static class RequestsModuleExtensions
         services.AddScoped<TechnicianAccessStore>();
         services.AddScoped<IRequestsApi, RequestsApi>();
         return services.AddAccountDataAndDemoServices();
+    }
+
+    /// <summary>Opciones del módulo: cada sección se valida al arrancar (valores históricos por omisión) para que una configuración inválida no llegue a una petición.</summary>
+    private static void AddRequestsOptions(IServiceCollection services)
+    {
+        services.AddOptions<OleadasOptions>()
+            .BindConfiguration(OleadasOptions.SectionName)
+            .Validate(options => options.IsValid(), "Oleadas values must be positive and MejorOrdenados + 2 must not exceed TamanoOleada.")
+            .ValidateOnStart();
+        services.AddOptions<SolicitudesOptions>()
+            .BindConfiguration(SolicitudesOptions.SectionName)
+            .Validate(options => options.IsValid(), "Solicitudes:HorasVencimiento must be 1 to 168 and Solicitudes:MinutosBarrido 1 to 1440.")
+            .ValidateOnStart();
+        services.AddOptions<QuotePricingOptions>()
+            .BindConfiguration(QuotePricingOptions.SectionName)
+            .Validate(options => options.IsValid(), "Requests:Pricing amounts must be positive with MinAmount <= MaxAmount and VisitFeeMin <= VisitFeeMax.")
+            .ValidateOnStart();
+        services.AddOptions<FinalQuoteOptions>()
+            .BindConfiguration(FinalQuoteOptions.SectionName)
+            .Validate(options => options.IsValid(), "Requests:FinalQuote values must be positive with MinPrice <= MaxPrice and a positive MinRaise.")
+            .ValidateOnStart();
     }
 
     private static IServiceCollection AddAccountDataAndDemoServices(this IServiceCollection services)

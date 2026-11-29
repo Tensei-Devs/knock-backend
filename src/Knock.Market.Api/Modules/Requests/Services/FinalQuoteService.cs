@@ -3,6 +3,7 @@ using Knock.Market.Api.Common.TareasProgramadas;
 using Knock.Market.Api.Modules.Requests.Data;
 using Knock.Market.Api.Modules.Requests.Domain;
 using Knock.Market.Api.Modules.Requests.Dtos;
+using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 
 namespace Knock.Market.Api.Modules.Requests.Services;
@@ -33,7 +34,8 @@ internal sealed class FinalQuoteService(
     VisitStore visits,
     ITechnicianDirectory technicians,
     INoteModerator moderator,
-    TimeProvider clock)
+    TimeProvider clock,
+    IOptions<FinalQuoteOptions> pricing)
 {
     /// <summary>COT-06: el técnico de la visita en curso envía la cotización final de una visita previa (una sola por visita).</summary>
     public async Task<FinalQuoteOutcome<FinalQuoteResponse>> SendFinalQuoteAsync(string sub, string id, int price, string description, CancellationToken cancellationToken)
@@ -110,7 +112,7 @@ internal sealed class FinalQuoteService(
             return new(FinalQuoteStatus.NotAllowed);
         }
 
-        if (newAmount < FinalQuoteRules.MinimumAdjustedAmount(quote.Cap))
+        if (newAmount < FinalQuoteRules.MinimumAdjustedAmount(quote.Cap, pricing.Value))
         {
             return new(FinalQuoteStatus.AmountTooLow);
         }
