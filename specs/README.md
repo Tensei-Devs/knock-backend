@@ -66,9 +66,9 @@ Cada carpeta tiene `spec.md`, `plan.md` y `task.md`. Estados: Borrador → Aprob
 | 059 | Suspensión preventiva en casos críticos (KNOCK-97) | Aprobada | [`059-suspension-preventiva`](059-suspension-preventiva/spec.md) |
 | 060 | Apelación de una persona suspendida (KNOCK-266) | Borrador | [`060-apelacion-de-persona-suspendida`](060-apelacion-de-persona-suspendida/spec.md) |
 | 061 | Ocultar una opinión desde el panel (KNOCK-266) | Borrador | [`061-ocultar-opinion-desde-el-panel`](061-ocultar-opinion-desde-el-panel/spec.md) |
-| 062 | Flujo privado de fotos de solicitud (KNOCK-266) | Borrador | [`062-fotos-privadas-de-solicitud`](062-fotos-privadas-de-solicitud/spec.md) |
+ Aprobada | [`062-fotos-privadas-de-solicitud`](062-fotos-privadas-de-solicitud/spec.md) |
 | 057 | Borrado de fotos de verificación (KNOCK-87) | Aprobada | [`057-borrado-de-fotos-de-verificacion`](057-borrado-de-fotos-de-verificacion/spec.md) |
-| 059 | Suspensión preventiva en casos críticos (KNOCK-97) | Borrador | [`059-suspension-preventiva`](059-suspension-preventiva/spec.md) |
+ Aprobada | [`059-suspension-preventiva`](059-suspension-preventiva/spec.md) |
 | 063 | Lectura de la cotización final y de los ajustes pendientes (KNOCK-266) | Aprobada | [`063-lectura-de-cotizacion-final-y-ajustes`](063-lectura-de-cotizacion-final-y-ajustes/spec.md) |
 | 064 | El técnico no se presentó (KNOCK-266) | Aprobada | [`064-tecnico-no-se-presento`](064-tecnico-no-se-presento/spec.md) |
  Aprobada | [`065-app-check-en-observacion`](065-app-check-en-observacion/spec.md) |

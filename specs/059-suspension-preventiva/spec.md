@@ -238,5 +238,5 @@ Cada una se contesta sí o no sobre la recomendación del autor; responder «sí
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-20
 - [x] Sin conflicto con la constitución
-- [ ] Enmienda 2026-11-23 — nombre: ________ fecha: ________
+- [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
