@@ -7,13 +7,8 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { Rate } from 'k6/metrics';
+import { sinBarraFinal } from './url-base.js';
 
-// Sin expresión regular: un cuantificador seguido de `$` tarda tiempo cuadrático con muchas barras seguidas (S8786).
-function sinBarraFinal(texto) {
-  let fin = texto.length;
-  while (fin > 0 && texto.charCodeAt(fin - 1) === 47) fin -= 1;
-  return texto.slice(0, fin);
-}
 const BASE_URL = sinBarraFinal(__ENV.BASE_URL || '');
 if (!BASE_URL) {
   throw new Error('Falta BASE_URL (variable de entorno). Ejemplo: BASE_URL=http://localhost:8080');
