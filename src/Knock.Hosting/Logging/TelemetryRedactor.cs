@@ -58,6 +58,7 @@ public static partial class TelemetryRedactor
             result = result.Contains("cookie", StringComparison.OrdinalIgnoreCase) ? Cookie().Replace(result, "${key}${separator}" + Placeholder) : result;
             result = result.AsSpan().ContainsAny('+', '%') ? Phone().Replace(result, Placeholder) : result;
             result = result.Length >= 18 ? Curp().Replace(result, Placeholder) : result;
+            result = result.Length >= 24 ? ObjectIdentifier().Replace(result, Placeholder) : result;
             return CoordinatePairs.Redact(result);
         }
         catch (RegexMatchTimeoutException)
@@ -128,6 +129,9 @@ public static partial class TelemetryRedactor
             ["exception.stacktrace"] = Redact(exception.ToString()),
         });
     }
+
+    [GeneratedRegex(@"(?<![A-Za-z0-9])[0-9a-fA-F]{24}(?![A-Za-z0-9])", _options, _timeoutMilliseconds)]
+    private static partial Regex ObjectIdentifier();
 
     [GeneratedRegex(@"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*", _options, _timeoutMilliseconds)]
     private static partial Regex Jwt();
