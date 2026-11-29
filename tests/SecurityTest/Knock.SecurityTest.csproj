@@ -40,4 +40,9 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\IntegrationTest\Support\AppCheckKit.cs" Link="Support\AppCheckKit.cs" />
+    <Compile Include="..\IntegrationTest\Support\AppCheckMetrics.cs" Link="Support\AppCheckMetrics.cs" />
+  </ItemGroup>
+
 </Project>
