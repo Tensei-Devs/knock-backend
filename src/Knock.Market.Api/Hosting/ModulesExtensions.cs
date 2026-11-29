@@ -17,6 +17,7 @@ internal static class ModulesExtensions
     public static IServiceCollection AddKnockModules(this IServiceCollection services, IConfiguration configuration, bool isDevelopment)
     {
         services.AddModerationModule(configuration);
+        services.AddVisionTrade();
         services.AddAssistantModule(configuration).AddCatalogModule(configuration).AddMediaModule(isDevelopment).AddRequestsModule().AddTrustModule().AddTecnicosModule().AddReviewsModule();
         services.AddOptions<TareasProgramadasOptions>().BindConfiguration("TareasProgramadas")
             .Validate(x => x.IntervaloSegundos > 0, "TareasProgramadas:IntervaloSegundos must be positive.").ValidateOnStart();

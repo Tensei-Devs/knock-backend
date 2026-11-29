@@ -54,7 +54,10 @@ public sealed class Spec067SugerenciaTests
         Assert.True(response.Headers.CacheControl?.NoStore);
         var result = await ReadAsync(response);
         Assert.Equal("sugerido", result.GetProperty("estado").GetString());
-        Assert.Equal(enabled ? "azure_vision" : "sinonimos", result.GetProperty("fuente").GetString());
+        var source = result.GetProperty("fuente").GetString();
+        var reason = result.TryGetProperty("motivoRespaldo", out var fallback) ? fallback.GetString() : null;
+        Assert.True(source == (enabled ? "azure_vision" : "sinonimos"),
+            $"Expected enabled={enabled}; source={source}, reason={reason}, reads={photo.Reads}, calls={classifier.Calls}.");
         var suggestion = Assert.Single(result.GetProperty("sugerencias").EnumerateArray());
         Assert.Equal("plo", suggestion.GetProperty("oficioClave").GetString());
         Assert.Equal(enabled, suggestion.TryGetProperty("puntaje", out _));
@@ -105,7 +108,7 @@ public sealed class Spec067SugerenciaTests
         using var services = new ServiceCollection().AddSingleton<IConnectionMultiplexer>(redis).BuildServiceProvider();
         var options = new VisionOptions
         {
-            Limites = new VisionLimits { LlamadasPorMes = 30, LlamadasPorMinuto = 6, LlamadasPorPersonaPorDia = 2 },
+            Limites = new VisionLimits { LlamadasPorMes = 8, LlamadasPorMinuto = 6, LlamadasPorPersonaPorDia = 2 },
         };
         var clock = new VisionFixedClock(new DateTimeOffset(2094, 7, 8, 0, 38, 30, TimeSpan.Zero));
         var first = new VisionQuota(services, options, clock);
@@ -118,6 +121,12 @@ public sealed class Spec067SugerenciaTests
         Assert.Equal(6, admitted.Length);
         Assert.All(admitted.GroupBy(result => result.Subject), group => Assert.InRange(group.Count(), 1, 2));
         Assert.DoesNotContain(outcomes, result => result.Result == VisionAdmission.Unavailable);
+
+        clock.Now = clock.Now.AddMinutes(1);
+        var nextMinute = await Task.WhenAll(Enumerable.Range(0, 5)
+            .Select(_ => second.ReserveAsync(Guid.NewGuid().ToString("D"), CancellationToken.None)));
+        Assert.Equal(2, nextMinute.Count(result => result == VisionAdmission.Reserved));
+        Assert.Equal(3, nextMinute.Count(result => result == VisionAdmission.Limit));
     }
 
     [Theory]
@@ -276,6 +285,8 @@ public sealed class Spec067SugerenciaTests
 
     private sealed class VisionFixedClock(DateTimeOffset now) : TimeProvider
     {
-        public override DateTimeOffset GetUtcNow() => now;
+        public DateTimeOffset Now { get; set; } = now;
+
+        public override DateTimeOffset GetUtcNow() => Now;
     }
 }
