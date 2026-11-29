@@ -233,9 +233,10 @@ Cada una se contesta sí o no sobre la recomendación del autor; responder «sí
 - **Punto 7 de §15:** el texto original decía que el contador de advertencias lo implementaba la spec 043 (T-08). Se concilió con el código: `IWarningCounter` ya existe (subtarea 059c) y vive en `ReportesStore`; la tarea T-08 de la 043 no bloquea esta spec.
 - **Valores de la regla gradual (R-16, decisión 6 de §15):** umbral de **3 advertencias vigentes en 90 días** y suspensión de **7 días**, como configuración (`Suspension:UmbralAdvertencias`, `Suspension:VigenciaAdvertenciasDias`, `Suspension:DuracionGradualDias`). Una advertencia es vigente si se decidió hace 90 días o menos. La suspensión gradual vence sola (spec 060, R-06a) y se levanta antes solo por apelación aceptada en el panel.
 - **Caso nuevo CA-20:** dadas 3 advertencias decididas, de las cuales una tiene más de 90 días, cuando se decide la tercera, entonces la cuenta no se suspende (prueba `Spec059GradualTests.Una_Advertencia_Fuera_De_La_Ventana_No_Cuenta_CA_059_20`).
-- No se marcan firmas: la aprobación de abajo es la original.
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-23» de la sección Aprobación, que se agrega con la auditoría de specs del 2026-11-29 (KNOCK-266). Los valores coinciden con `Suspension:*` de `appsettings.json` de Identidad y con la prueba `CA_059_20`. Solo documentación: no cambia código ni valores.
 
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-20
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)

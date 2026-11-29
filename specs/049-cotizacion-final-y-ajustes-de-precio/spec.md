@@ -300,9 +300,17 @@ Las pruebas citan el caso como `CA_049_NN` en el nombre (para `python scripts/sd
 - **CA-35:** Dado cada evento de la tabla, cuando la bandeja lo entrega, entonces solo la persona indicada recibe el aviso indicado, con la visita como `recurso`, y repetirlo no lo duplica.
 - **CA-36:** Dado un aviso de esta enmienda, cuando se inspeccionan la petición interna y el aviso guardado, entonces no contienen precios, motivos, descripciones ni datos de la otra parte.
 
+## Nota de enmienda (2026-11-29, identificador de ruta mal formado)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de specs del 2026-11-29 (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** R-02, R-05, R-08, R-11 y CA-04 dicen que un valor inválido en ruta y cuerpo responde 422. El código responde 400 cuando el `id` de la ruta no es un `ObjectId` (`FinalQuoteService` lanza `DomainErrorKind.BadRequest`), como fija la spec 002 (R-10) y como ya lo enmendaron las specs 063 y 064.
+- **Texto vigente:** un `id` de ruta mal formado responde `400`; un campo del cuerpo inválido (`precio`, `descripcion`, `decision`, `montoNuevo`, `motivo`) responde `422` con `errors.<campo>`, sin repetir el valor; un cuerpo ilegible, `400`. Aplica a las cuatro rutas de escritura de esta spec (R-01, R-04, R-07 y R-10): R-02, R-05, R-08, R-11 y CA-04 se leen con esta regla.
+- **Efecto en otras specs:** la «diferencia abierta» que la spec 050 menciona en su nota del 2026-11-27 (L332) sobre las rutas de las specs 049, 063 y 064 queda cerrada: las tres responden 400 con un `id` mal formado.
+- **Código:** sin cambio. La prueba `Valor_Invalido_Responde_422_Con_Errores_Sin_Repetir_El_Valor_CA_049_04` sigue válida para campos del cuerpo; si no cubre el `id` mal formado, se agrega un caso en una tarea aparte.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
+- [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
