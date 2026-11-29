@@ -64,6 +64,8 @@ resource "azurerm_container_app" "this" {
     target_port      = var.target_port
     exposed_port     = var.ingress_transport == "tcp" ? var.target_port : null
     transport        = var.ingress_transport
+    # Explícito (SonarCloud S6382): la app móvil y el panel no presentan certificado de cliente.
+    client_certificate_mode = var.ingress_transport == "tcp" ? null : "ignore"
 
     traffic_weight {
       latest_revision = true
