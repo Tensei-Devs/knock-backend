@@ -219,7 +219,7 @@ public class MeEndpointTests
     [InlineData("cp", "codigoPostal")]
     [InlineData("foto", "fotoUrl")]
     [InlineData("sin-nombre", "nombre")]
-    public async Task InvalidFields_Return422AndChangeNothing_CA_017_06(string broken, string field)
+    public async Task InvalidFields_Return422AndChangeNothing_CA_017_06_CA_002_05(string broken, string field)
     {
         var (factory, _) = await StartAsync();
         using var _f = factory;
@@ -244,7 +244,7 @@ public class MeEndpointTests
     }
 
     [Fact]
-    public async Task MalformedJson_Returns400AndChangesNothing_CA_017_06()
+    public async Task MalformedJson_Returns400AndChangesNothing_CA_017_06_CA_002_06()
     {
         var (factory, _) = await StartAsync();
         using var _f = factory;
@@ -262,7 +262,7 @@ public class MeEndpointTests
     }
 
     [Fact]
-    public async Task UnknownColonia_Returns422AndChangesNothing_CA_017_07()
+    public async Task UnknownColonia_Returns422AndChangesNothing_CA_017_07_CA_002_08()
     {
         var (factory, _) = await StartAsync();
         using var _f = factory;

@@ -115,7 +115,7 @@ public sealed class Spec032SubidaServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Rechaza_Archivo_Grande_CA_032_11()
+    public async Task Rechaza_Archivo_Grande_CA_032_11_CA_013_06()
     {
         var servicio = Crear();
         var (id, clave) = await PedirAsync(servicio);
@@ -164,7 +164,7 @@ public sealed class Spec032SubidaServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Formato_Falso_Se_Rechaza_Y_Borra_CA_032_09()
+    public async Task Formato_Falso_Se_Rechaza_Y_Borra_CA_032_09_CA_013_06()
     {
         var servicio = Crear();
         var (id, clave) = await PedirAsync(servicio);
