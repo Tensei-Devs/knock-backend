@@ -98,10 +98,17 @@ CA-01 a CA-09 con prueba; `python scripts/sdd_lint.py --trace 064` en OK; OpenAP
 - **Un `id` de visita mal formado responde 400, no 422** (convención de la spec 002, R-10, ya usada aquí para el cuerpo ilegible). Hoy el código responde 422: `VisitScheduleController.TechnicianAbsent` recibe `VisitRoute` y `VisitRouteValidator` (`FinalQuoteValidators.cs:56-60`) falla con el filtro que responde 422 (`ValidationExtensions.cs:53-56`); la prueba `Spec064TecnicoAusenteSeguridadTests.Id_Mal_Formado_Responde_422_...CA_064_06` y el contrato (CA-09) hoy esperan 422. La ruta no tiene otro campo que pueda dar 422.
 - **Tarea de código (pendiente, otro PR tras la firma):** `task.md` T-07, junto con 063 T-07 (comparten `VisitRoute`).
 
+## Nota de enmienda (2026-11-29, ruta del gateway y tipo de aviso)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de specs del 2026-11-29 (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** la sección «Enmiendas» del 2026-11-23 trae dos notas sin línea de firma (la ruta del gateway y el tipo de aviso nuevo). Esta nota las formaliza; la firma de esta línea cubre las dos.
+- **Ruta del gateway:** el gateway declara las rutas de `visitas` una por una. Para esta spec existe `mercado-visita-tecnico-ausente` (`POST /api/v1/visitas/{id}/tecnico-ausente`, política `default`, CORS `knock`), con las mismas reglas que `mercado-visita-cliente-ausente`. El texto que decía que el gateway ya enruta `/api/v1/visitas/{**resto}` y que no hacía falta ruta nueva era falso.
+- **Tipo de aviso:** `tecnico_no_se_presento` (categoría `visitas`, rol `tecnico`, `recurso` = `visitaId`) es parte del catálogo de la spec 037; su fila está en la tabla vigente de la nota del 2026-11-29 de esa spec. Mercado lo entrega desde su bandeja a `POST /api/v1/interno/avisos` con el permiso `tecnico_no_se_presento`. El texto fijo y la regla de no acusar ni penalizar (D-01) son los de R-07 y R-08.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-23
 - [x] Enmienda 2026-11-24 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Aprobada
 
 ## Enmiendas
