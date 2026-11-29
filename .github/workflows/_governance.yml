@@ -56,11 +56,16 @@ jobs:
         if: hashFiles('scripts/test_sdd_sign_amendments.py') != ''
         run: python scripts/test_sdd_sign_amendments.py
       - name: Duplicación textual (jscpd)
-        run: npx --yes jscpd@4 --config .jscpd.json .
+        # Versión fija y sin scripts de ciclo de vida (S6505, S8543).
+        run: npx --yes --ignore-scripts jscpd@4.3.0 --config .jscpd.json .
       - name: Lint de workflows (actionlint)
+        # actionlint-py solo se publica como código fuente (no admite `--only-binary :all:`): se usa la CLI oficial, fijada por
+        # versión y suma de verificación, igual que Gitleaks (S8541, S8544).
         run: |
-          pip install --quiet actionlint-py
-          actionlint -color
+          curl --proto '=https' --tlsv1.2 -sSfL -o "$RUNNER_TEMP/actionlint.tgz" https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/actionlint.tgz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
       - name: Generar mapa de código e índice de memoria para el artefacto (no se versionan)
         if: always()
         run: |
