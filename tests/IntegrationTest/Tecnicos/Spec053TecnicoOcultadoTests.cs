@@ -62,7 +62,7 @@ public sealed class Spec053TecnicoOcultadoTests
     }
 
     [Fact]
-    public async Task DeliveringTheSameEventTwice_ChangesNothingTheSecondTime_CA_053_34()
+    public async Task DeliveringTheSameEventTwice_ChangesNothingTheSecondTime_CA_053_34_CA_053_E01()
     {
         await using var host = await Spec020Host.StartAsync(_settings);
         var sub = await SeedTechnicianAsync(host);
