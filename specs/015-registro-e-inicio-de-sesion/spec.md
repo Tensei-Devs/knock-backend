@@ -92,7 +92,13 @@ Decisiones tomadas en la revisión del 2026-11-04. Quien aprueba la spec las ace
 - **Librería de verificación de Firebase (decidido).** Se reutiliza `FirebaseAdmin` (ya usada en el repositorio del equipo), previa evaluación de la dependencia en `Memoria.md`.
 - **Límite por IP en autenticación (decidido).** 10 peticiones por minuto por IP en `/auth/*`, como fija la matriz de límites; con dos réplicas el efectivo es 20.
 
+## Nota de enmienda (2026-11-29, nota informal del 2026-11-12)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de specs del 2026-11-29 (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** la nota del 2026-11-12 pide emitir `sesion_revocada { sid }` al expulsar la sesión más antigua (R-10). No tiene línea de firma.
+- **Texto vigente:** el requisito de emitir `sesion_revocada` en todas las vías en que una sesión termina lo fija la spec 037 (R-13 y CA-18, nota firmada el 2026-11-24). Esta spec no agrega ni cambia nada: la nota del 2026-11-12 es informativa y su alcance lo cubre esa firma.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-11-29 — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

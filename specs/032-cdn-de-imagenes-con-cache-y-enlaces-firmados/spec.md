@@ -282,7 +282,15 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - **La regla de ciclo de vida de Blob se ejecuta una vez al día:** un blob abandonado puede vivir hasta casi 48 horas.
 - **Ninguna pantalla de frontend consume aún estos endpoints:** las specs de frontend que suben fotos deben alinearse.
 
+## Nota de enmienda (2026-11-29, ADR-007 aprobado)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de specs del 2026-11-29 (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** dos frases (dependencias, L174, y riesgos, L276) dicen que el ADR-007 es una propuesta. El ADR-007 está Aprobada: la decisión del Tech Lead fue la opción D.
+- **Texto vigente:** el ADR-007 está aprobado con la opción D (imágenes públicas desde Blob con `Cache-Control` largo e inmutable, sin perfil de CDN de pago). R-01 a R-03 y CA-23 se mantienen tal como están. La actualización del ADR del 2026-11-21 (la CDN no se puede desplegar en Azure for Students) no cambia esta spec.
+- **Conflicto con la spec 013:** L275 habla de una enmienda de la 013 «pendiente de su nueva aprobación»; esa enmienda no existe en la 013. Mientras no se escriba, en lo que el R-04 de la 013 diga que las imágenes públicas «se sirven por la CDN», manda esta spec (R-03 y ADR-007).
+- **Subida vencida:** se confirma que R-06 y CA-16 (`409 upload_expired`) son el comportamiento real (`ImagenesController`); la spec 062 se alinea en su propia enmienda.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-11-29 — nombre: ________ fecha: ________
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)

@@ -70,7 +70,13 @@ Decisiones tomadas en la revisión del 2026-11-04. Quien aprueba la spec las ace
 - **429 con `Retry-After` (decidido).** El límite de la matriz de peticiones ya existe; faltaba que el cliente supiera cuánto esperar.
 - **Riesgo aceptado:** si Redis se reinicia, un JWT cancelado vale hasta 15 minutos más (spec 003); la renovación cancelada sigue bloqueada porque su huella vive en MongoDB.
 
+## Nota de enmienda (2026-11-29, nota informal del 2026-11-12)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de specs del 2026-11-29 (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** la nota del 2026-11-12 dice «hoy no hay autenticación entre servicios». Quedó obsoleta: la spec 056 (aprobada) define y entrega la credencial de servicio, que es la «spec propia» que la nota pedía.
+- **Texto vigente:** la autenticación entre servicios la fija la spec 056. De la nota del 2026-11-12 siguen valiendo solo dos cosas: las claves HMAC por emisor de la 037 (R-11) no reutilizan `jwt-signing-key`, y el conteo de fallos de TOTP de la 033 (R-11) vive en MongoDB. Esta spec no cambia su contrato.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-11-29 — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

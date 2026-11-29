@@ -170,8 +170,30 @@ Análisis proporcional: cambio de autenticación y permisos entre servicios; sin
 - **Duda de trazabilidad (no enmendada):** la tabla criterio→prueba de CA-03 cita `tests/SecurityTest/InternalAuth/ServiceAuthenticationSecurityTests.cs`, archivo que no existe en `origin/sprint-05`; la prueba que lleva el sufijo `_CA_056_03` es `Spec037InternoAvisosSeguridadTests.InternalNotices_CredentialWithoutThePermission_Returns403ServiceNotAllowed_CA_056_03`. Se anota para que lo corrija quien implemente 056 T-05.
 - Sin tarea nueva de código. Pendiente de la firma de esta enmienda.
 
+## Nota de enmienda (2026-11-29, rutas de prueba de la tabla de criterios)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de specs del 2026-11-29 (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** la tabla criterio → prueba de §2 cita ocho archivos que no existen y dice que las rutas son «las planeadas». Las pruebas ya existen con otros nombres. La duda de trazabilidad de la nota del 2026-11-24 queda resuelta aquí.
+- **Los dos códigos 403:** se mantienen como están (Mercado y Mensajería `service_not_allowed`, Identidad `internal_token_not_allowed`), según la enmienda ya firmada. Unificarlos cambia el contrato de las rutas internas de Identidad y es una tarea de código aparte; esta nota no la toma.
+- **Tabla vigente** (los nombres son los de `origin/sprint-05`):
+
+| Caso | Prueba |
+|---|---|
+| CA-01 | `tests/UnitTest/Hosting/ServiceCredentialTests.cs` → `Sin_Credencial_Otra_Clave_O_Algoritmo_Distinto_Rechaza_CA_056_01` |
+| CA-02 | `tests/UnitTest/Hosting/ServiceCredentialTests.cs` → `Claims_Se_Validan_Emisor_Destinatario_Vencida_Vida_Y_Jti_CA_056_02` |
+| CA-03 | `tests/SecurityTest/Messaging/Spec037InternoAvisosSeguridadTests.cs` → `InternalNotices_CredentialWithoutThePermission_Returns403ServiceNotAllowed_CA_056_03` |
+| CA-04 | `tests/UnitTest/Hosting/ServiceCredentialTests.cs` → `Un_Jwt_De_Usuario_Con_Otra_Clave_No_Es_Credencial_De_Servicio_CA_056_04`; `tests/IntegrationTest/Requests/Spec056CredencialEnRutaDeUsuarioTests.cs` → `UserRoute_RejectsAValidServiceCredential_AndAcceptsTheUserToken_CA_056_04_CA_056_12` |
+| CA-05 | `tests/UnitTest/Hosting/ServiceCredentialTests.cs` → `Un_Emisor_No_Puede_Firmar_Como_Otro_CA_056_05` |
+| CA-06 | `tests/UnitTest/Hosting/ServiceCredentialTests.cs` → `Clave_Invalida_Falla_Cerrado_Sin_Repetir_El_Valor_CA_056_06` |
+| CA-07 | `tests/UnitTest/Gateway/Spec056RutasInternasTests.cs` → `Ninguna_Ruta_Del_Gateway_Alcanza_Las_Rutas_Internas_CA_056_07_CA_037_15` |
+| CA-08 | `tests/UnitTest/Hosting/Spec056RegistrosTests.cs` y `tests/UnitTest/Hosting/Spec056SecretosTests.cs` (sufijo `_CA_056_08`) y `gitleaks` (comando) |
+| CA-09 | sin cambio (suites de las specs 037 y 041 y comando) |
+| CA-10 | `tests/UnitTest/Hosting/ServiceCredentialTests.cs` → `Segunda_Presentacion_Dentro_De_La_Vida_Se_Acepta_Y_Vencida_Se_Rechaza_CA_056_10`; `tests/IntegrationTest/Requests/Spec041HistorialInternoTests.cs` y `tests/SecurityTest/Messaging/Spec037InternoAvisosSeguridadTests.cs` (sufijo `_CA_056_10`) |
+| CA-11 | `tests/UnitTest/Hosting/ServiceCredentialTests.cs` → `Clave_Anterior_Se_Acepta_Hasta_El_Fin_De_La_Ventana_De_24_Horas_CA_056_11` y `Clave_Anterior_Sin_Fecha_De_Retiro_No_Vale_CA_056_11` |
+| CA-12 | `tests/UnitTest/Messaging/Spec056ReenvioDelJwtTests.cs` → `MarketCall_ForwardsTheUserToken_AndNoServiceCredential_CA_056_12`; `tests/IntegrationTest/Requests/Spec056CredencialEnRutaDeUsuarioTests.cs` |
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-20
 - [x] Enmienda 2026-11-24 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-11-29 — nombre: ________ fecha: ________
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Firmada (tras el merge)

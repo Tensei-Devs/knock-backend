@@ -73,7 +73,25 @@ Fija el formato común de la API: rutas bajo `/api/v1`, errores en ProblemDetail
 - Las specs 020 a 037 (borradores) usan códigos en español; deben renombrarse a inglés antes de aprobarse.
 - Ninguna otra duda abierta por ahora; se agregan aquí las que surjan al revisar la spec.
 
+## Nota de enmienda (2026-11-29, códigos de 429 y de not_a_technician)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de specs del 2026-11-29 (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** la auditoría encontró la misma condición con distintos `code` y un `code` con dos estados. Esta nota deja por escrito lo que el código de `origin/sprint-05` hace hoy; no cambia ningún código ni estado.
+- **429 (R-11, spec 009 R-09):** todo 429 lleva `Retry-After` y ProblemDetails. El `code` indica la causa; el cliente decide por el estado y por `Retry-After`.
+
+| Causa | `code` del 429 | Dónde está |
+|---|---|---|
+| Límite general de peticiones de Mercado y de Mensajería | `rate_limited` | `ErrorCodes.RateLimitedCode` de cada servicio; spec 060 R-07 |
+| Límite general del gateway y de Identidad | sin `code` (solo el estado, el título y `Retry-After`) | `GatewayRateLimits`, `IdentityRateLimits` |
+| Tope de cuota de negocio (subidas pendientes, cupo del panel) | `limit_exceeded` | specs 032, 033, 058 y 062; `ImagenesController`, `PanelDomain.LimitExceededCode` |
+| Tope diario de moderación | `moderation_limit` | spec 031 R-13 |
+| Límite de mensajes del chat | `message_limit` | specs 026 y 030 |
+
+- **`not_a_technician`:** responde `403` en las rutas de las specs 020 (R-11), 022 (R-11), 028 (R-13), 036 (R-01) y en las de cotización final de la 049. Responde `404` solo en `POST`, `PUT` y `DELETE /api/v1/tecnicos/me/servicios` (spec 047, enmienda firmada el 2026-11-24, CA-08, CA-13 y CA-19), para no revelar si el recurso existe. No hay contradicción: la 047 es la excepción documentada.
+- **`visit_cancelled`:** es el `code` de un 409 (spec 022) y, aparte, un valor de `motivoCancelacion` (specs 020 y 029). Son contextos distintos y no se renombra ninguno.
+- **Fuera de esta nota:** poner `rate_limited` también en el gateway y en Identidad cambiaría un contrato y es una tarea de código aparte; no se hace aquí.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-11-29 — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

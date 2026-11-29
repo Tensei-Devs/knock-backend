@@ -233,9 +233,17 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - **Las pruebas de contrato no cubren códigos que solo provocan servicios externos reales** (Firebase de producción, Azure OpenAI): se cubren con dobles y se anota cuáles.
 - **Criterios pendientes de la spec 006:** su CA-01 y su CA-02 siguen sin prueba automática hasta que KNOCK-201 se cierre; el humo de esta spec las ejecuta a mano.
 
+## Nota de enmienda (2026-11-29, Front Door Standard frente al ADR-007)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de specs del 2026-11-29 (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** la sección «Enmiendas» del 2026-11-23 permite Azure Front Door Standard y no tiene línea de firma. El ADR-007 (decisión 1) dice lo contrario: no se crea ningún perfil de CDN de pago, y la actualización del 2026-11-21 registra que Azure for Students prohíbe Front Door (error 400, 2026-11-21).
+- **Texto vigente (R-11 y CA-10):** en el entorno desplegado no existe ningún recurso de Front Door, WAF ni CDN, y solo el gateway tiene entrada externa, tal como dicen R-11 y CA-10 en su texto base. Lo único que la enmienda del 2026-11-23 permite es que el repositorio conserve el módulo preparado `deploy/modules/edge` y `deploy/edge` (SKU Standard, sin WAF, estado propio, que el CI no aplica) y que la regla del análisis de Terraform no lo trate como infracción. Crear el perfil en Azure exige una decisión nueva que reemplace la decisión 1 del ADR-007; esta nota no la toma.
+- **Se mantiene:** el SKU Premium, el WAF y cualquier CDN de pago distinto de Front Door Standard siguen prohibidos. El límite de tasa se queda en la aplicación.
+- Esta nota ratifica la sección «Enmiendas» del 2026-11-23 con ese alcance; la firma de esta línea las cubre a las dos.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-11-29 — nombre: ________ fecha: ________
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
 
 ## Enmiendas

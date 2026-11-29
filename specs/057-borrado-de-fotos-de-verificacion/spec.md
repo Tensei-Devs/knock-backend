@@ -142,7 +142,34 @@ Dato biométrico (INE y selfie): aplican `security-core` #7, #8, #9, #15 y la co
 
 **Dependencias (no son decisiones):** esta historia no se puede cerrar sin la spec 025 (T-01, T-03, T-04, T-06), la 054 (ejecutor de Identidad) y la 053 (decisión).
 
+## Nota de enmienda (2026-11-29, pruebas reales de los casos TC-HU-068)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de specs del 2026-11-29 (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** la tabla de §2 cita archivos que no existen (`tests/IntegrationTest/Trust/Spec057*`, `tests/SecurityTest/Trust/*`) y `sdd_lint.py --trace 057` imprime «OK» con 0 casos porque los casos se llaman `TC-HU-068-NN`, no `CA-NN`. Esta nota concilia cada caso con lo que existe y deja a la vista lo que falta.
+- **Estado por caso** (los nombres son los de `origin/sprint-05`; `Spec057PurgaTests` es `tests/UnitTest/Trust/Spec057PurgaTests.cs`):
+
+| Caso | Prueba que existe | Estado |
+|---|---|---|
+| TC-HU-068-01 | ninguna con ese sufijo | sin prueba; la integración con MongoDB y Azurite no está escrita |
+| TC-HU-068-02 | `Spec057PurgaTests` → `Alerta_A_Las_24_Horas_Una_Sola_Vez_TC_HU_068_02` | con prueba (unitaria) |
+| TC-HU-068-03 | `Spec057PurgaTests` → `Manejador_De_Siete_Dias_Purga_Con_Razon_Vencida_TC_HU_068_03` | con prueba (unitaria) |
+| TC-HU-068-04 | ninguna | sin prueba; pide dos instancias sobre una base real |
+| TC-HU-068-05 | ninguna con ese sufijo | sin prueba |
+| TC-HU-068-06 | `Spec057PurgaTests` → `Repetir_La_Purga_No_Cambia_Nada_TC_HU_068_06` y `Clave_De_Negocio_Invalida_Termina_Sin_Efecto_TC_HU_068_06` | con prueba |
+| TC-HU-068-07 | `Spec057PurgaTests` → `Ya_No_Esta_En_Revision_No_Purga_Ni_Toca_Blobs_TC_HU_068_07` | con prueba (unitaria) |
+| TC-HU-068-08 | `tests/DatabaseTest/Scripts/Spec057InvariantesTests.cs` → `Script_Agrega_Campos_De_Purga_Idempotente_Sin_Tocar_Otros_Campos_TC_HU_068_08` | con prueba del script; el documento purgado completo no está probado |
+| TC-HU-068-09 | ninguna | sin prueba |
+| TC-HU-068-10 | `Spec057PurgaTests` → `Fallo_Al_Borrar_Blob_Deja_La_Llave_Destruida_Y_El_Reintento_Termina_El_Borrado_TC_HU_068_10`; `tests/UnitTest/Moderation/Spec053Tests.cs` → `Un_Fallo_Al_Borrar_Blobs_No_Revierte_La_Decision_Spec057_TC_HU_068_10` | con prueba |
+| TC-HU-068-11 | `Spec057PurgaTests` → `Baja_De_Cuenta_Purga_Cada_Verificacion_De_La_Persona_TC_HU_068_11` | con prueba (unitaria) |
+| TC-HU-068-12 | `tests/ArchitectureTest/Spec057ArquitecturaTests.cs` (tres pruebas `CA_057_12`) | parcial: cubre quién borra blobs y llaves y que los controladores no tocan MongoDB ni Blob; falta probar que `GET /me/verificacion` nunca devuelve fotos |
+| TC-HU-068-13 | `Spec057PurgaTests` → `Envio_Programa_Alerta_Y_Borrado_Con_La_Clave_De_La_Verificacion_TC_HU_068_13` y `Manejadores_Son_Del_Catalogo_De_La_Spec_054_TC_HU_068_13` | con prueba (unitaria) |
+| TC-HU-068-14 | `Spec057PurgaTests` → `Eventos_De_La_Purga_Estan_En_El_Catalogo_Y_Su_Carga_Solo_Trae_Identificadores_TC_HU_068_14` | parcial: cubre eventos; faltan registros y auditoría |
+
+- **Sin prueba nombrada:** 01, 04, 05 y 09; parciales: 08, 12 y 14. Quedan como tareas de prueba (T4 y T5 de `task.md`); no se cierran con esta nota.
+- **Numeración:** la decisión D-07 (pasar a `CA-NN`) no se aplica; los casos siguen como `TC-HU-068-NN` y la trazabilidad de esta spec se lleva con la tabla de arriba, porque `--trace 057` no los ve (ver el hallazgo de la herramienta en la auditoría).
+- **Estado del código (§1):** el párrafo «Estado del código al redactar este borrador» describe el momento de la redacción: el módulo `Trust` y el panel ya existen. `task.md` T5 cita `Spec057AccesoTests` y `Spec057RegistrosTests`, que no existen; valen los nombres de esta nota.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-20
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-11-29 — nombre: ________ fecha: ________
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Firmada (tras el merge)

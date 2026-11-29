@@ -63,7 +63,14 @@ No expone endpoints. Interfaces que fija: variables de Terraform (réplicas, tam
 - **Nota (2026-11-12, spec 037 R-11):** la entrega interna de avisos agrega dos secretos al Key Vault (`avisos-key-market` y `avisos-key-identity`) y exige que cada servicio solo lea el suyo (el módulo `service` ya asigna el rol «Key Vault Secrets User» por secreto, `deploy/modules/service/main.tf`) y que el gateway no enrute `/api/v1/interno/*`. Esta spec no cambia su contrato; los secretos y las variables se agregan en `deploy/apps/main.tf` al implementar la 037. **KNOCK-180** (fijar las redes conocidas de `ForwardedHeaders` en el despliegue) sigue por hacer y es un riesgo aparte: sin ella el límite por IP del gateway puede ver la IP del proxy.
 - Ninguna duda abierta por ahora; se agregan aquí las que surjan al revisar la spec.
 
+## Nota de enmienda (2026-11-29, nota informal del 2026-11-12)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de specs del 2026-11-29 (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** la nota del 2026-11-12 (spec 037 R-11) no tiene línea de firma. Esta nota la deja como informativa y la pone al día.
+- **Alcance de la nota del 2026-11-12:** informativa; ya decía que esta spec no cambia su contrato. No agrega reglas.
+- **Estado verificado en `origin/sprint-05`:** los secretos `avisos-key-market` y `avisos-key-identity` existen en `deploy/apps/main.tf` y cada servicio recibe el suyo; las redes conocidas de `ForwardedHeaders` (`ForwardedHeaders__KnownNetworks__0`) se fijan en el mismo archivo. La credencial entre servicios la define después la spec 056.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-11-29 — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

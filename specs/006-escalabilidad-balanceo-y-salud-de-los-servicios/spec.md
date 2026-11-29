@@ -56,7 +56,15 @@ Fija las rutas de salud de cada servicio: `/health` (el proceso vive) y `/health
 ## 9. Riesgos y dudas abiertas
 - Ninguna duda abierta por ahora; se agregan aquí las que surjan al revisar la spec.
 
+## Nota de enmienda (2026-11-29, R-05 con Redis caído)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de specs del 2026-11-29 (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** R-05 dice que los contadores del límite de peticiones viven en Redis y no en memoria. El código los guarda en Redis, pero si Redis no está conectado o no responde, cada copia usa su propio contador en memoria (`SharedRateLimiter`, aviso de registro 247). `task.md` ya lo anota como decisión del Tech Lead; falta que la spec lo diga.
+- **R-05, lectura enmendada:** el estado del límite de peticiones vive en Redis. Mientras Redis no esté disponible, el límite se aplica por copia en memoria: es más laxo (con dos copias, hasta el doble de peticiones por ventana) pero nunca queda sin límite, y se registra el aviso 247. Al volver Redis, se vuelve a contar en Redis.
+- **Riesgo aceptado:** durante la caída, el límite efectivo por persona o por IP puede ser mayor que el de la matriz. Es preferible a rechazar peticiones o a quedar sin límite.
+- **Lo que no cambia:** la lista de tokens cancelados y la caché siguen según R-05 y las specs 010 y 016; esta nota solo trata de los contadores del límite.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-11-29 — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
