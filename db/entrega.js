@@ -19,6 +19,18 @@
 
 const fs = require('fs');
 
+// Comparador explícito para `sort()` (S2871): orden por unidades de código, el mismo que ya daba `sort()` sin argumentos para texto, sin depender del idioma.
+const compareText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+// Quita las barras finales con un bucle: una expresión con un cuantificador seguido de `$` tarda tiempo cuadrático con muchas barras seguidas (S8786).
+function trimTrailingSlashes(text) {
+  let end = text.length;
+  while (end > 0 && (text[end - 1] === '/' || text[end - 1] === '\\')) {
+    end -= 1;
+  }
+  return text.slice(0, end);
+}
+
 async function deliver() {
   const env = process.env;
   if (!env.KNOCK_DB_URI) {
@@ -26,7 +38,7 @@ async function deliver() {
     quit(2);
   }
 
-  const dir = (env.KNOCK_DB_DIR || 'db').replace(/[\\/]+$/, '');
+  const dir = trimTrailingSlashes(env.KNOCK_DB_DIR || 'db');
   const marketName = env.KNOCK_DB_MARKET || 'market';
   if (!/^[A-Za-z0-9_-]{1,63}$/.test(marketName)) {
     print("Nombre de base no válido (letras, dígitos, '_' o '-').");
@@ -57,7 +69,7 @@ async function deliver() {
       return '[' + value.map(stable).join(',') + ']';
     }
     if (value && typeof value === 'object') {
-      return '{' + Object.keys(value).sort().map((k) => JSON.stringify(k) + ':' + stable(value[k])).join(',') + '}';
+      return '{' + Object.keys(value).sort(compareText).map((k) => JSON.stringify(k) + ':' + stable(value[k])).join(',') + '}';
     }
     return JSON.stringify(value);
   };
@@ -165,9 +177,9 @@ async function invalidateRedisKeys(pairs, env) {
   const net = require('net');
   const tls = require('tls');
   const host = env.KNOCK_REDIS_HOST;
-  const port = parseInt(env.KNOCK_REDIS_PORT || '6379', 10);
+  const port = Number.parseInt(env.KNOCK_REDIS_PORT || '6379', 10);
   const useTls = env.KNOCK_REDIS_TLS === '1';
-  const db = parseInt(env.KNOCK_REDIS_DB || '0', 10);
+  const db = Number.parseInt(env.KNOCK_REDIS_DB || '0', 10);
 
   const connect = () => new Promise((resolve, reject) => {
     const options = { host, port };
