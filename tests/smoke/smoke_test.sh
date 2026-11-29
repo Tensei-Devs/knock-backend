@@ -7,7 +7,7 @@ servidor_pid=""
 trap '[ -n "$servidor_pid" ] && kill "$servidor_pid" 2>/dev/null' EXIT
 
 arrancar() { # $1 = encabezado a omitir, "server" para enviar Server: Kestrel, "sintoken" para responder 200 sin token
-  [ -n "$servidor_pid" ] && kill "$servidor_pid" 2>/dev/null && wait "$servidor_pid" 2>/dev/null
+  [[ -n "$servidor_pid" ]] && kill "$servidor_pid" 2>/dev/null && wait "$servidor_pid" 2>/dev/null
   MODO="$1" PUERTO="$puerto" python3 - <<'PY' &
 import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -40,4 +40,4 @@ for caso in X-Content-Type-Options X-Frame-Options Referrer-Policy Content-Secur
   printf '%s\n' "$salida" | grep -q '^FALLO:' || { echo "TC-BUG-001-04: $caso no nombra la comprobación"; fallos=$((fallos + 1)); }
 done
 
-[ "$fallos" -eq 0 ] && echo "TC-BUG-001-04 OK" || exit 1
+[[ "$fallos" -eq 0 ]] && echo "TC-BUG-001-04 OK" || exit 1

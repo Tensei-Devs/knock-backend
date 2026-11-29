@@ -318,10 +318,32 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - **No cubre** el motivo guardado al eliminar la cuenta del cliente (spec 039, R-15): queda como está.
 - **Código pendiente:** estas transiciones todavía no están implementadas.
 
+## Nota de enmienda (2026-11-27, corrección de solicitudes con la visita ya cerrada)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-27» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** la regla de estados (enmienda del 2026-11-26) actúa al cerrar la visita. Las solicitudes cuya visita se cerró antes de desplegarla se quedan en `cita_confirmada`: siguen como activas y con la conversación abierta. No se sabe cuántas hay.
+- **Primero se cuenta.** Después de desplegar el código de la enmienda de estados, una persona cuenta en cada ambiente, solo con lecturas, las solicitudes en `cita_confirmada` cuya visita está `terminada`, `cancelada` o `no_presentado`. Si el total es 0 en todos, no se escribe el script y se anota el conteo en la memoria del proyecto. Si hay afectadas, se escribe el script que sigue.
+- **Script de una sola vez** en `db/relleno/`: visita `terminada`, la solicitud queda `terminada`, o `calificada` si la visita ya tiene opinión (aunque esté oculta); visita `cancelada`, la solicitud queda `cancelada` con `visit_cancelled`; visita `no_presentado`, `cancelada` con `visit_no_show`.
+- `terminadaEn` y `canceladaEn` llevan la fecha histórica del cierre de la visita, nunca la de la ejecución, porque de esa fecha dependen los plazos de acceso. No cambia visitas, cotizaciones ni opiniones, y no escribe eventos, tareas ni avisos atrasados.
+- Por omisión solo simula. Lo ejecuta una persona, con un respaldo revisado. No lo ejecutan la entrega ni el despliegue. Una solicitud sin visita, o un cierre sin una fecha válida, se informa y no se escribe.
+- **CA-E01:** Dada la ejecución sin confirmación expresa, entonces informa los conteos y no cambia ningún documento.
+- **CA-E02:** Dada una solicitud afectada de cada tipo, cuando se aplica, entonces queda con el estado, el motivo y la fecha histórica que corresponden.
+- **CA-E03:** Dadas solicitudes con visita `confirmada` (incluida la bloqueada) o `en_curso`, o fuera de `cita_confirmada`, cuando se aplica, entonces no cambian.
+- **CA-E04:** Dada una segunda ejecución, entonces no cambia nada.
+- **CA-E05:** Dada la salida del script, entonces solo contiene conteos, nombres de campos, reglas e identificadores de documento; nunca datos personales ni la cadena de conexión.
+
+## Nota de enmienda (2026-11-29, rutas de subida de las fotos)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de specs del 2026-11-29 (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** el alcance (primer punto de «In», L30) nombra `POST /api/v1/archivos/subidas` y `POST /api/v1/archivos/{id}/confirmar`. Esas rutas no existen: ni el código ni los OpenAPI publicados las tienen, y el gateway solo enruta `/api/v1/imagenes/subidas`.
+- **Texto vigente:** las fotos de una solicitud se suben con `POST /api/v1/imagenes/subidas` (con `proposito: "solicitud"`, que define la spec 062 R-01) y se confirman con `POST /api/v1/imagenes/subidas/{id}/confirmar` (spec 032, R-06). El `uso` del archivo resultante es `solicitud`. Esta spec solo guarda los `archivoId` ya confirmados, como dice R-04.
+- Sin cambio de código: la 032 y la 062 ya describen las rutas reales.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-12
 - [x] Sin conflicto con la constitución
 - [x] Enmienda KNOCK-69 (R-09, CA-24 e índice) aprobada — nombre: José Julián Hernández Hernández fecha: 2026-11-19
 - [x] Enmienda KNOCK-185 (R-04, formato de archivoId) aprobada — nombre: José Julián Hernández Hernández fecha: 2026-11-20
 - [x] Enmienda 2026-11-26 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
+- [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
+- [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)

@@ -107,8 +107,15 @@ CA-01 a CA-10 con prueba; `python scripts/sdd_lint.py --trace 062` en OK; OpenAP
 - **Lo que cambia en CA-10:** se prueba que el contrato declara el 429 y que `url` sigue requerida con la omisión en tiempo de ejecución, no «`url` opcional» ni «`proposito` incluye `solicitud`». Un contrato v2 podría reflejar ambas cosas (huecos de comportamiento de la auditoría, 3.C).
 - **No se enmienda CA-07** (503 `storage_unavailable` frente a `moderation_unavailable` con la moderación caída): queda como pregunta abierta para José.
 
+## Nota de enmienda (2026-11-29, subida vencida)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de specs del 2026-11-29 (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** CA-06 dice «410 o el código `upload_expired` según la spec 032». La spec 032 (R-06 y CA-16) y el código (`ImagenesController`: `ResultadoSubida.UploadExpired` → 409) responden `409 upload_expired`; no existe ningún 410 en el flujo.
+- **CA-06, texto vigente:** dada una foto de otra persona o inexistente, cuando se confirma, entonces 404 uniforme; dada una vencida, `409 upload_expired`.
+- Sin cambio de código.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-23
 - [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)

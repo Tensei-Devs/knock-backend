@@ -159,9 +159,68 @@ Que el teléfono de cada persona reciba un aviso de Knock cuando pasa algo en su
 - **Sin duplicar R-14:** la regla de creación, idempotencia, texto fijo y vencimiento es la de R-14 de la nota anterior (2026-11-23, segunda); esta enmienda solo aclara que no depende de los dispositivos.
 - Tarea: `task.md` T-10 amplía su alcance (aviso creado antes del retorno por `NoDevices`, con prueba sin dispositivos); 044 T-11 verifica ese caso de punta a punta. Pendiente de la firma de esta enmienda.
 
+## Nota de enmienda (2026-11-27, avisos de solicitudes, nombres y vencimiento)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-27» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** al entregar los eventos de Mercado como avisos faltan tres definiciones: qué aviso produce cada evento, quién recibe `cotizacion_vencida` y qué nombres mandan entre esta spec (`solicitud_cancelada`, `solicitud_vencida`) y la spec 024 de la app (`request_cancelled`, `request_expired`).
+- **Correspondencia (R-11 y §4):**
+
+| Evento de Mercado | Aviso | Recibe | `recurso` |
+|---|---|---|---|
+| `SolicitudEnviadaATecnico` | `solicitud_nueva` | el técnico del envío | solicitud |
+| `SolicitudSinTecnicos` | `solicitud_sin_tecnicos` | la persona dueña | solicitud |
+| `CotizacionEnviada` | `cotizacion_nueva` | la persona dueña | solicitud |
+| `CotizacionAceptada` | `cotizacion_aceptada` | el técnico elegido | visita |
+| `SolicitudCancelada` | `solicitud_cancelada` | cada técnico de `tecnicosAvisar` | solicitud |
+| `SolicitudVencida` | `solicitud_vencida` | la persona dueña | solicitud |
+| `SolicitudVencida` | `cotizacion_vencida` | cada técnico de `tecnicosAvisar` | solicitud |
+
+- **Nombres:** mandan los del catálogo del servidor, que son los únicos que Mensajería acepta. La spec 024 de la app debe cambiar `request_cancelled` por `solicitud_cancelada` y `request_expired` por `solicitud_vencida` en sus nombres de aviso (los códigos de error con esos nombres en las rutas de cotizaciones no cambian). Ese cambio va en el repositorio de la app.
+- **Entrega incompleta:** si falta el destinatario o el recurso de una persona, se avisa a las demás y el mensaje queda `fallido`. Un `SolicitudCancelada` o `SolicitudVencida` sin técnicos que avisar no llama a Mensajería por ellos.
+- **Eventos atrasados:** al encender la bandeja se entregan los que sigan `pendiente`, con el límite por persona de R-12; no se agrega un filtro por antigüedad. No se reenvía `cotizacion_vencida` de los vencimientos que ya quedaron `entregado`. Los `CotizacionEnviada` anteriores sin `datos` no se migran.
+- **CA-21:** Dada una solicitud que vence con dos cotizaciones enviadas, cuando la bandeja entrega `SolicitudVencida`, entonces la persona dueña recibe `solicitud_vencida` y cada uno de los dos técnicos recibe `cotizacion_vencida`, y repetir la entrega no duplica ninguno.
+- **CA-22:** Dado un técnico de `tecnicosAvisar` cuya persona no se puede resolver, cuando se entrega, entonces los demás reciben su aviso y el mensaje queda `fallido`.
+
+## Nota de enmienda (2026-11-29, catálogo vigente de avisos)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de specs del 2026-11-29 (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** R-04 y CA-16 dicen que solo se aceptan tipos del catálogo cerrado, pero el catálogo creció por enmiendas de otras specs (049, 050, 053, 054, 059, 061, 064 y 039) y ningún lugar lo lista completo. Esta nota lo fija: es la lista que acepta `AvisoRules` en `origin/sprint-05`. Un `tipo` fuera de ella sigue respondiendo 422.
+- **Catálogo vigente** (categoría = `tipo` de la carga v1 de R-04; el rol es el que recibe el aviso, y «ambos» significa sin rol fijo):
+
+| Aviso | Categoría | Rol | Se define en |
+|---|---|---|---|
+| `solicitud_nueva` | `cotizaciones` | técnico | 037 |
+| `solicitud_sin_tecnicos` | `cotizaciones` | cliente | 037 |
+| `cotizacion_nueva` | `cotizaciones` | cliente | 037 |
+| `cotizacion_aceptada` | `visitas` | técnico | 037 |
+| `solicitud_cancelada` | `cotizaciones` | técnico | 037 |
+| `solicitud_vencida` | `cotizaciones` | cliente | 037 |
+| `cotizacion_vencida` | `cotizaciones` | técnico | 037 |
+| `mensaje_nuevo` | `mensajes` | ambos | 037 |
+| `visita_afectada` | `visitas` | cliente | 059 |
+| `reporte_decidido` | `sistema` | ambos | 053 R-20 |
+| `opinion_oculta` | `sistema` | técnico | 061 R-07a |
+| `exportacion_lista` | `sistema` | ambos | 039 R-22 |
+| `reprogramacion_propuesta` | `visitas` | ambos (la parte que no propuso) | 050 y 054 |
+| `visita_reprogramada` | `visitas` | ambos | 050 y 054 |
+| `reprogramacion_sin_cambio` | `visitas` | ambos (quien propuso) | 050 y 054 |
+| `visita_cancelada` | `visitas` | ambos (la parte que no canceló) | 050 y 054 |
+| `cliente_ausente` | `visitas` | cliente | 050 y 054 |
+| `visita_terminada` | `visitas` | cliente | 050 y 054 |
+| `cotizacion_final_nueva` | `visitas` | cliente | 049 |
+| `cotizacion_final_respondida` | `visitas` | técnico | 049 |
+| `ajuste_precio_nuevo` | `visitas` | cliente | 049 |
+| `ajuste_precio_respondido` | `visitas` | técnico | 049 |
+| `tecnico_no_se_presento` | `visitas` | técnico | 064 R-07 y R-08 |
+
+- `sesion_revocada` es un evento del catálogo que no es un aviso: no tiene destinatario (R-13).
+- **Quién mantiene la lista:** cuando una spec agregue un aviso, lo agrega a esta tabla en su propia enmienda; las specs 049, 054 y 064 siguen definiendo el texto y el evento de sus avisos y apuntan a esta tabla para saber que existen. Los textos fijos de cada aviso siguen en la spec que lo define.
+- **Nombres:** el catálogo del servidor usa nombres en español en `snake_case` para los avisos (la app los toma de aquí, ver la nota del 2026-11-27); los `code` de error de HTTP siguen en inglés (spec 002).
+
 ## Aprobación
 
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-12
 - [x] Enmienda 2026-11-24 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
 - [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
+- [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29

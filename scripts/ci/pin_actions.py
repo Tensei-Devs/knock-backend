@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-USES = re.compile(r"^(?P<pre>\s*-?\s*uses:\s*)(?P<action>[\w.-]+/[\w.-]+)(?P<path>/[\w./-]+)?@(?P<ref>[\w.-]+)(?P<post>\s*(#.*)?)$", re.M)
+USES = re.compile(r"^(?P<pre>[ \t]*(?:-[ \t]*)?uses:[ \t]*)(?P<action>[\w.-]+/[\w.-]+)(?P<path>/[\w./-]+)?@(?P<ref>[\w.-]+)(?P<post>\s*(#.*)?)$", re.M)
 CACHE: dict[str, str | None] = {}
 
 

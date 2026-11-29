@@ -77,8 +77,8 @@ internal static class AuthenticationExtensions
                     },
                 };
             });
-        services.AddAuthorization(options =>
-            options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+        services.AddAuthorizationBuilder()
+            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
         services.AddHostedService<AuthenticationStartupCheck>();
         return services;
     }

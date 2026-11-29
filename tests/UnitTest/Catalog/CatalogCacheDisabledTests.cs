@@ -15,7 +15,7 @@ public sealed class CatalogCacheDisabledTests
     [Fact]
     public async Task MissingConnectionString_DisablesCatalogCache_CA_010_01()
     {
-        var configuration = BuildConfiguration(new Dictionary<string, string?>());
+        var configuration = BuildConfiguration([]);
         using var provider = BuildProvider(configuration);
         var cache = provider.GetRequiredService<ICatalogCache>();
 
