@@ -114,7 +114,7 @@ class AiReviewTests(unittest.TestCase):
     def run_main(self, **extra: str) -> tuple[int, str]:
         buffer = io.StringIO()
         with mock.patch.object(ai_review, "ROOT", self.repo), mock.patch.dict(os.environ, {**self.env, **extra}, clear=False), redirect_stdout(buffer):
-            code = ai_review.main()
+            code = ai_review.main() or 0
         return code, buffer.getvalue()
 
     def test_secrets_are_masked_and_lockfiles_are_not_sent(self) -> None:

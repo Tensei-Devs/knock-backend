@@ -1,6 +1,6 @@
 # Tareas 051 — Opiniones y reputación del técnico
 
-> **Estado:** T-00 (parcial: sin Moderación 031 real ni ejecutor 054), T-01 a T-06 hechas; T-07 y T-08 pendientes. En esta etapa **no se ejecutan**: se activan cuando la spec esté Aprobada y una persona lo indique.
+> **Estado (resumen de la tabla, 2026-11-29):** 8 hechas (T-00, T-01, T-02, T-03, T-04, T-05, T-06, T-07); 1 pendiente (T-08). El detalle y la evidencia de cada una están en su fila.
 > «Depende de» = tareas que deben estar fusionadas antes; «Paralelo con» = tareas que se pueden trabajar a la vez.
 
 | Tarea | Qué se hace | Cubre | Depende de | Paralelo con | Responsable sugerido | Estado |

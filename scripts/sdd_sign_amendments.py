@@ -35,9 +35,9 @@ DECISIONS = Path("docs/firmas/decisiones-pendientes.md")
 
 STATE_LINE = re.compile(r"\*\*Estado:\*\*\s*([^\n]+)")
 APPROVAL = re.compile(r"^## Aprobación\s*$", re.M)
-NOTE = re.compile(r"^## Nota de enmienda \((?P<inner>[^)\n]+)\)\s*$(?P<body>.*?)(?=^## |\Z)", re.M | re.S)
+NOTE = re.compile(r"^## Nota de enmienda \((?P<inner>[^)\n]+)\)\s*$(?P<body>.*?)(?=(?:^## )|(?:\Z))", re.M | re.S)
 SIGNATURE = re.compile(
-    r"^- \[(?P<mark>[ xX])\] (?P<label>Enmienda[^—\n]*?)\s*—\s*nombre:\s*(?P<name>[^\n]*?)\s*fecha:\s*(?P<date>[^\n]*)$",
+    r"^- \[(?P<mark>[ xX])\] (?P<label>Enmienda[^—\n]*)—\s*nombre:(?P<name>(?:(?!fecha:)[^\n])*)fecha:(?P<date>[^\n]*)$",
     re.M,
 )
 SIGNED = re.compile(r"^- \[[xX]\] Enmienda", re.M)
@@ -413,7 +413,7 @@ def load_ledger(path: Path) -> list[dict]:
     return entries
 
 
-def cmd_inventory(args: argparse.Namespace) -> int:
+def cmd_inventory(args: argparse.Namespace) -> None:
     repo = Repo(args.root)
     items = inventory(repo, args.base, args.ref, args.max_diff_lines)
     decisions = read_decisions(args.root)
@@ -432,13 +432,12 @@ def cmd_inventory(args: argparse.Namespace) -> int:
                 "diff": item.diff_stat,
             } for item in items
         ], "decisions": [decision.__dict__ for decision in decisions]}, ensure_ascii=False, indent=2))
-        return 0
+        return
     print(render_text(items, decisions, args.base, args.ref))
     if args.full:
         for item in items:
             if item.diff_text:
                 print(f"\n### {item.path} — {item.label}\n\n{item.diff_text}")
-    return 0
 
 
 def cmd_prepare(args: argparse.Namespace) -> int:
@@ -617,7 +616,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        return args.func(args)
+        return args.func(args) or 0
     except RuntimeError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

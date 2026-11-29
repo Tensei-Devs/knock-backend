@@ -12,10 +12,10 @@ fallo() { echo "FALLO: $1"; fallos=$((fallos + 1)); }
 estado() { curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$1" || echo 000; }
 encabezados() { curl -s -D - -o /dev/null --max-time 15 "$1" | tr -d '\r'; }
 
-[ "$(estado "$base/health")" = "200" ] || fallo "GET /health no responde 200"
+[[ "$(estado "$base/health")" = "200" ]] || fallo "GET /health no responde 200"
 
 protegida="$base/api/v1/me"
-[ "$(estado "$protegida")" = "401" ] || fallo "GET /api/v1/me sin token no responde 401"
+[[ "$(estado "$protegida")" = "401" ]] || fallo "GET /api/v1/me sin token no responde 401"
 cabeceras="$(encabezados "$protegida")"
 printf '%s\n' "$cabeceras" | grep -qi '^content-type: *application/problem+json' || fallo "401 sin application/problem+json"
 
@@ -24,7 +24,7 @@ for h in x-content-type-options x-frame-options referrer-policy content-security
 done
 printf '%s\n' "$cabeceras" | grep -qi '^server: *kestrel' && fallo "se envía Server: Kestrel"
 
-if [ "$fallos" -ne 0 ]; then
+if [[ "$fallos" -ne 0 ]]; then
   echo "Prueba de humo: $fallos comprobación(es) fallida(s)"
   exit 1
 fi

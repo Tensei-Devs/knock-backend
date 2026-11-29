@@ -20,7 +20,7 @@ public class ProfileRulesHostileInputTests
     [InlineData("Ana\nPérez")]
     [InlineData("Ana\0")]
     [InlineData("Ana\a")]
-    [InlineData("Ana‮Pérez")]
+    [InlineData("Ana\u202EPérez")]
     [InlineData("Ana​Pérez")]
     [InlineData("Ana 123")]
     public void HostileNames_AreRejectedWithoutEchoingThem_SEC_017_21(string name)

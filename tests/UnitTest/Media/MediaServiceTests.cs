@@ -47,7 +47,7 @@ public sealed class MediaServiceTests
         ticket.Status.Should().Be(MediaOutcomeStatus.Success);
         ticket.Value.Should().NotBeNull();
         var ticketId = ticket.Value.Id;
-        string quarantine = (await harness.Files.FindAsync(ticketId, CancellationToken.None))!.File.QuarantineBlob;
+        var quarantine = (await harness.Files.FindAsync(ticketId, CancellationToken.None))!.File.QuarantineBlob;
         harness.Blobs.UploadRaw(quarantine, Jpeg(400, 300));
 
         var confirm = await harness.Service.ConfirmAsync(_ownerId, ticketId, CancellationToken.None);
@@ -70,7 +70,7 @@ public sealed class MediaServiceTests
         var ticket = await harness.Service.CreateUploadAsync(_ownerId, "perfil", "image/jpeg", 1000, CancellationToken.None);
         ticket.Value.Should().NotBeNull();
         var ticketId = ticket.Value.Id;
-        string quarantine = (await harness.Files.FindAsync(ticketId, CancellationToken.None))!.File.QuarantineBlob;
+        var quarantine = (await harness.Files.FindAsync(ticketId, CancellationToken.None))!.File.QuarantineBlob;
         harness.Blobs.UploadRaw(quarantine, Jpeg(400, 300));
 
         var confirm = await harness.Service.ConfirmAsync(_ownerId, ticketId, CancellationToken.None);
@@ -91,7 +91,7 @@ public sealed class MediaServiceTests
         var ticket = await harness.Service.CreateUploadAsync(_ownerId, "perfil", "image/jpeg", 1000, CancellationToken.None);
         ticket.Value.Should().NotBeNull();
         var ticketId = ticket.Value.Id;
-        string quarantine = (await harness.Files.FindAsync(ticketId, CancellationToken.None))!.File.QuarantineBlob;
+        var quarantine = (await harness.Files.FindAsync(ticketId, CancellationToken.None))!.File.QuarantineBlob;
         harness.Blobs.UploadRaw(quarantine, Jpeg(400, 300));
 
         var confirm = await harness.Service.ConfirmAsync(_ownerId, ticketId, CancellationToken.None);
