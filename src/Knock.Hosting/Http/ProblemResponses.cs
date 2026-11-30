@@ -59,13 +59,23 @@ public static class ProblemResponses
         await problems.WriteAsync(new ProblemDetailsContext { HttpContext = context, ProblemDetails = details });
     }
 
+    /// <summary>
+    /// Tras una excepción no queda endpoint. Solo se usa el original si su ruta lleva identificadores (spec 066, R-10): sin ellos, «instance» sigue siendo
+    /// la ruta sin consulta (spec 035, CA-07). La versión de la API no identifica nada.
+    /// </summary>
+    private static RouteEndpoint? HandledEndpointWithIdentifiers(HttpContext http) =>
+        http.Features.Get<IExceptionHandlerFeature>()?.Endpoint is RouteEndpoint endpoint
+            && endpoint.RoutePattern.Parameters.Any(parameter => parameter.Name != "version")
+                ? endpoint
+                : null;
+
     private static void Customize(ProblemDetailsContext context, KnockProblemDetailsOptions options)
     {
         var http = context.HttpContext;
         // Sin «type» propio, «about:blank»: todos los errores (401, 429, 413, 422…) tienen la misma forma.
         context.ProblemDetails.Type ??= "about:blank";
         // «instance» es la plantilla de la ruta, nunca la ruta con los identificadores de la petición.
-        var endpoint = http.GetEndpoint() ?? http.Features.Get<IExceptionHandlerFeature>()?.Endpoint;
+        var endpoint = http.GetEndpoint() ?? HandledEndpointWithIdentifiers(http);
         context.ProblemDetails.Instance = endpoint is RouteEndpoint { RoutePattern.RawText: { } route }
             ? "/" + route.TrimStart('/')
             : http.Request.Path;

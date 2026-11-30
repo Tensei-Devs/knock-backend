@@ -2,7 +2,7 @@
 
 ## 2026-11-29 — KNOCK-266 · Bloqueo desde el chat (066)
 - Identidad reutiliza la transacción y el índice único de la 043. Separa las listas por origen y conserva la etiqueta que vio quien bloqueó. Mensajería comprueba la participación con el claim firmado y su permiso exclusivo.
-- La verificación de privacidad captura registros y spans reales de Identidad, además de respuestas de éxito y error. La redacción cubre los ObjectId que registran el enrutador y MVC en modo detallado. ProblemDetails y la traza del cliente interno conservan la plantilla de ruta.
+- La verificación de privacidad captura registros y spans reales de Identidad, además de respuestas de éxito y error. La redacción cubre los ObjectId que aparecen como segmento de una ruta, como los que registra el enrutador en modo detallado; un identificador suelto de diagnóstico se conserva (spec 020, CA-09). Tras una excepción, ProblemDetails usa la plantilla solo en las rutas con identificadores y las demás conservan la ruta sin consulta (spec 035, CA-07). La traza del cliente interno conserva la plantilla de ruta.
 - Se regeneraron los OpenAPI de Identidad, Mensajería y público con el exportador oficial. La spec y la enmienda firmadas están en sprint-05 (PR #445). La implementación se reaplica sobre sprint-05 con puntos-identity-3 y puntos-messaging-3. Se conserva la rama publicada para mantener su historial. La redacción de identificadores recorre el texto en tiempo lineal y conserva los delimitadores.
 
 ## 2026-11-27 — KNOCK-272 · Evidencia histórica de la spec 007
