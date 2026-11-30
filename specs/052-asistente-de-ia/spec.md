@@ -276,8 +276,25 @@ Las pruebas citan el caso como `CA_052_NN` en el nombre (para `python scripts/sd
 - **CA-29** se lee: «cualquier ruta del asistente que use IA».
 - No cambia el código ni el contrato.
 
+## Nota de enmienda (2026-11-30, texto de la conversación para el resumen y el borrador)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-30 (texto de la conversación)» de la sección Aprobación. Hasta entonces no se escribe código. La aprobación original y las enmiendas ya firmadas se conservan. Origen: KNOCK-99, revisión antes de encender el asistente.
+- **Hueco que cierra:** ASI-02 y ASI-03 necesitan el texto de una conversación (R-20), que vive en Mensajería (spec 030). Ni esta spec ni la 030 ni la 056 definen cómo lo obtiene Mercado, así que el puerto `IConversacionesAsistente` solo tiene un respaldo que falla cerrado y las dos rutas responden 503 `ai_unavailable` aun con el asistente encendido. Mercado no puede leer la base de Mensajería (constitución §4).
+- **R-E01 (ruta interna):** Mensajería expone `GET /api/v1/interno/conversaciones/{conversacionId}/texto`. No se publica en el gateway ni en el OpenAPI público (spec 056, R-07).
+- **R-E02 (credencial):** credencial de servicio de la spec 056 con `iss` `knock-market`, `aud` `knock-notifications`, permiso `conversacion_texto` y el claim `usuarioId` con el `sub` del técnico que pide (como la ruta de contraparte de la spec 066). La persona no viaja en la ruta ni en la consulta. Sin credencial válida, 401; otro emisor o sin permiso, 403 `service_not_allowed`.
+- **R-E03 (autorización):** solo responde si `usuarioId` es el técnico de esa conversación. Conversación inexistente, ajena o con `usuarioId` en el lado del cliente: 404 uniforme.
+- **R-E04 (respuesta):** 200 `{ mensajes: [{ autor, texto }] }`, `autor` `cliente` o `tecnico`, del más antiguo al más reciente, solo los más recientes que quepan en 4 000 caracteres (spec 024, R-06). Sin nombres, identificadores, fotos, fechas, teléfono ni dirección; los datos de contacto se ocultan antes de responder, también si el técnico ya fue elegido. Respuesta `Cache-Control: private, no-store`; ni el texto ni `usuarioId` se registran.
+- **R-E05 (Mercado):** 200 da el texto al asistente; 404 responde 403 en ASI-02 y ASI-03 (CA-33); sin respuesta en 3 s, otro estado o sin clave configurada, 503 `ai_unavailable` y no se llama al proveedor. El texto no se guarda ni se pone en caché. El adaptador solo se registra con `Asistente:Habilitado`.
+- **CA-E01:** dado el técnico de la conversación, cuando Mercado pide el texto con su credencial, entonces recibe los mensajes sin datos de contacto, nombres ni identificadores.
+- **CA-E02:** dado otro técnico, el cliente de la conversación o un identificador inexistente, entonces 404 y ASI-02 y ASI-03 responden 403.
+- **CA-E03:** dada una petición sin credencial, con un JWT de usuario, de otro emisor o sin el permiso, entonces 401 o 403 y no se lee ningún mensaje; el gateway no enruta la ruta.
+- **CA-E04:** dada Mensajería caída o lenta, entonces ASI-02 y ASI-03 responden 503 y no se llama al proveedor.
+- **Decisiones que toma quien firma:** (a) clave de la credencial: se propone reutilizar la que Mercado ya tiene hacia Mensajería (`avisos-key-market`, sin cambios de infraestructura), aunque la decisión P-06 de la spec 056 reserva `interno-key-*` para rutas internas nuevas; usar `interno-key-market` exige un cambio de Terraform; (b) se propone permitir también las conversaciones de solo lectura (cerradas o bloqueadas quedan fuera: 404); (c) el texto del chat sale hacia Azure OpenAI censurado (R-18): conviene confirmar que el aviso de privacidad vigente lo cubre.
+- **ASI-04 (para constancia):** sin las 10 cotizaciones ni en el oficio completo no hay rango y la ruta responde 503 `price_reference_unavailable`, como ya documenta `docs/endpoints.md`; la tabla de §5 no lo lista.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
+- [ ] Enmienda 2026-11-30 (texto de la conversación) — nombre: ______ fecha: ______
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
