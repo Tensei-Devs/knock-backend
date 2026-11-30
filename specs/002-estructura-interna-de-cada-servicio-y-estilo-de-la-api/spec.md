@@ -109,5 +109,5 @@ Fija el formato común de la API: rutas bajo `/api/v1`, errores en ProblemDetail
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
-- [ ] Enmienda 2026-11-29 (identificador mal formado) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-11-29 (identificador mal formado) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
