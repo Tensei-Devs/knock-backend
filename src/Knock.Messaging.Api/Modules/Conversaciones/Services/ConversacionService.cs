@@ -1,3 +1,4 @@
+using System.Text;
 using Knock.Contracts.Conversations;
 using Knock.Messaging.Api.Common.Errors;
 using Knock.Messaging.Api.Modules.Bloqueos;
@@ -5,6 +6,7 @@ using Knock.Messaging.Api.Modules.Conversaciones.Data;
 using Knock.Messaging.Api.Modules.Conversaciones.Domain;
 using Knock.Messaging.Api.Modules.Conversaciones.Dtos;
 using Microsoft.Extensions.Options;
+using MongoDB.Bson;
 
 namespace Knock.Messaging.Api.Modules.Conversaciones.Services;
 
@@ -99,6 +101,23 @@ internal sealed class ConversacionService(
         return ToView(conversation, RoleFor(conversation, subject));
     }
 
+    /// <summary>Devuelve a Identidad el identificador de la otra parte y la etiqueta que verá quien bloquea (spec 066, R-02 y R-03).</summary>
+    public async Task<ContraparteInterna> GetCounterpartAsync(string subject, string id, CancellationToken cancellationToken)
+    {
+        var conversation = id.Length == 24 && ObjectId.TryParse(id, out var parsed)
+            ? await store.FindForParticipantAsync(parsed, subject, cancellationToken)
+            : null;
+        if (conversation is null)
+        {
+            throw new DomainException(DomainErrorKind.NotFound, "The conversation was not found.", "conversation_not_found");
+        }
+
+        var role = RoleFor(conversation, subject);
+        var counterpart = role == ConversacionRoles.Cliente ? conversation.TecnicoUsuarioId : conversation.ClienteId;
+        var label = $"{CounterpartOf(conversation, role).Nombre} · {conversation.Servicio}";
+        return new ContraparteInterna(counterpart, BuildBlockLabel(label));
+    }
+
     /// <summary>Las conversaciones de la persona, de la más reciente a la más antigua, con el total de no leídos (R-17).</summary>
     public async Task<ConversacionPage> ListAsync(string subject, ConversacionesQuery query, CancellationToken cancellationToken)
     {
@@ -130,7 +149,7 @@ internal sealed class ConversacionService(
         // MongoDB guarda milisegundos: se trunca aquí para que lo devuelto coincida con lo guardado.
         var now = new DateTime(nowUtc.Ticks - (nowUtc.Ticks % TimeSpan.TicksPerMillisecond), DateTimeKind.Utc);
         return new StoredConversation(
-            MongoDB.Bson.ObjectId.GenerateNewId(),
+            ObjectId.GenerateNewId(),
             permission.SolicitudId,
             permission.TecnicoId,
             permission.ClienteId,
@@ -157,6 +176,30 @@ internal sealed class ConversacionService(
         role == ConversacionRoles.Cliente
             ? new Contraparte(conversation.TecnicoNombre, conversation.TecnicoFotoUrl)
             : new Contraparte($"Cliente de {conversation.ColoniaNombre}", null);
+
+    private static string BuildBlockLabel(string label)
+    {
+        const int maxLength = 80;
+        var result = new StringBuilder(maxLength);
+        Span<char> utf16 = stackalloc char[2];
+        foreach (var character in label.EnumerateRunes())
+        {
+            if (Rune.IsControl(character))
+            {
+                continue;
+            }
+
+            if (result.Length + character.Utf16SequenceLength > maxLength)
+            {
+                break;
+            }
+
+            var written = character.EncodeToUtf16(utf16);
+            result.Append(utf16[..written]);
+        }
+
+        return result.ToString();
+    }
 
     private ConversacionView ToView(StoredConversation c, string role) => new(
         c.Id.ToString(),

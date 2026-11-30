@@ -1,4 +1,5 @@
 using Knock.Contracts.Moderation;
+using Knock.Identity.Api.Hosting.Procesos.Outbox;
 using Knock.Identity.Api.Hosting.Procesos.TareasProgramadas;
 using Knock.Identity.Api.Modules.HomeAndCar.Services;
 using Knock.Identity.Api.Modules.Safety.Data;
@@ -6,6 +7,7 @@ using Knock.Identity.Api.Modules.Safety.Domain;
 using Knock.Identity.Api.Modules.Safety.Services;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using OpenTelemetry.Trace;
 
 namespace Knock.Identity.Api.Modules.Safety;
 
@@ -18,6 +20,23 @@ public static class SafetyModuleExtensions
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<BloqueosStore>();
         services.AddSingleton<BlockService>();
+        services.AddOptions<EntregaInternaOptions>().BindConfiguration(EntregaInternaOptions.SectionName);
+        services.AddSingleton<MessagingBlockClient>();
+        services.AddOpenTelemetry().WithTracing(tracing => tracing.AddProcessor(new MessagingBlockTraceRedactor()));
+        services.AddHttpClient(MessagingBlockClient.ClientName, (provider, client) =>
+        {
+            var endpoint = provider.GetRequiredService<IOptions<EntregaInternaOptions>>().Value.Messaging.BaseUrl;
+            if (Uri.TryCreate(endpoint, UriKind.Absolute, out var address) && address.Scheme is "http" or "https")
+            {
+                client.BaseAddress = address;
+            }
+
+            client.Timeout = TimeSpan.FromSeconds(3);
+            client.MaxResponseContentBufferSize = 4096;
+        })
+        .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+        .RemoveAllLoggers();
+
         services.AddSingleton<ReportesStore>();
         services.AddSingleton<IWarningCounter>(provider => provider.GetRequiredService<ReportesStore>());
         // Hasta que exista la moderación de la spec 031 en Identidad, un reporte no se guarda sin revisión (falla cerrado). Las pruebas la sustituyen.

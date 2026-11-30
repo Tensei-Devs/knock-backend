@@ -87,7 +87,7 @@ public sealed partial class Spec025VerificacionTests : IAsyncLifetime
     }
 
     private static object Body(string level = "basica", bool? consent = true, string curp = _curp) =>
-        new { nivel = level, aceptaBiometria = consent, versionAviso = "1.0", curp };
+        new { nivel = level, aceptaBiometria = consent, versionAviso = "1.1", curp };
 
     private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string? token, object? body = null, string? raw = null, string? route = null)
     {
@@ -139,7 +139,7 @@ public sealed partial class Spec025VerificacionTests : IAsyncLifetime
         var consent = await Consents.Find(FilterDefinition<BsonDocument>.Empty).SingleAsync();
         consent["usuarioId"].AsString.Should().Be(ana.Sub);
         consent["tipo"].AsString.Should().Be("biometria");
-        consent["version"].AsString.Should().Be("1.0");
+        consent["version"].AsString.Should().Be("1.1");
         consent["texto"].AsString.Should().NotBeNullOrWhiteSpace();
         consent["dispositivoId"].AsString.Should().Be(ana.DeviceId);
         consent["verificacionId"].AsObjectId.ToString().Should().Be(id);

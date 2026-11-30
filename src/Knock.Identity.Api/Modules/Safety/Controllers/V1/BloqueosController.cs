@@ -1,11 +1,12 @@
 using Asp.Versioning;
+using Knock.Hosting.Mvc;
 using Knock.Identity.Api.Hosting;
 using Knock.Identity.Api.Modules.Safety.Dtos;
 using Knock.Identity.Api.Modules.Safety.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.AspNetCore.WebUtilities;
+using MongoDB.Bson;
 
 namespace Knock.Identity.Api.Modules.Safety.Controllers.V1;
 
@@ -68,6 +69,63 @@ internal sealed class BloqueosController(BlockService service) : ControllerBase
         Response.Headers.CacheControl = "private, no-store";
         return await service.ListAsync(Subject(), query, cancellationToken);
     }
+
+    /// <summary>Crea un bloqueo para la contraparte de la conversación (spec 066).</summary>
+    [HttpPost("api/v{version:apiVersion}/me/bloqueos/conversaciones/{conversacionId}")]
+    [EnableRateLimiting(IdentityRateLimits.BlockPolicy)]
+    [PrivateNoStore(Order = int.MinValue)]
+    [ProducesResponseType<ChatBlockCreated>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, _problemJson)]
+    public async Task<IActionResult> BlockFromChat(string conversacionId, CancellationToken cancellationToken)
+    {
+        if (!ObjectId.TryParse(conversacionId, out var id))
+        {
+            return await InvalidIdAsync(nameof(conversacionId));
+        }
+
+        var result = await service.BlockFromChatAsync(Subject(), id, cancellationToken);
+        return Created(new Uri($"/api/v1/me/bloqueos/{result.BloqueoId}", UriKind.Relative), result);
+    }
+
+    /// <summary>Quita un bloqueo propio por su identificador opaco (spec 066).</summary>
+    [HttpDelete("api/v{version:apiVersion}/me/bloqueos/{bloqueoId}")]
+    [EnableRateLimiting(IdentityRateLimits.BlockPolicy)]
+    [PrivateNoStore(Order = int.MinValue)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, _problemJson)]
+    public async Task<IActionResult> UnblockById(string bloqueoId, CancellationToken cancellationToken)
+    {
+        if (!ObjectId.TryParse(bloqueoId, out var id))
+        {
+            return await InvalidIdAsync(nameof(bloqueoId));
+        }
+
+        await service.UnblockByIdAsync(Subject(), id, cancellationToken);
+        return NoContent();
+    }
+
+    /// <summary>Lista los bloqueos de chat propios sin datos de la contraparte (spec 066).</summary>
+    [HttpGet("api/v{version:apiVersion}/me/bloqueos/conversaciones")]
+    [EnableRateLimiting(IdentityRateLimits.SafetyReadPolicy)]
+    [PrivateNoStore(Order = int.MinValue)]
+    [ProducesResponseType<ChatBlockedPage>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, _problemJson)]
+    public Task<ChatBlockedPage> ListChat([FromQuery] BlocksQuery query, CancellationToken cancellationToken) =>
+        service.ListChatAsync(Subject(), query, cancellationToken);
+
+    private Task<IActionResult> InvalidIdAsync(string field) =>
+        ValidationFilter.WriteErrorsAsync(HttpContext, new Dictionary<string, string[]> { [field] = [ValidationFilter.GenericReason] });
 
     private string Subject() => User.FindFirst("sub")?.Value ?? string.Empty;
 }

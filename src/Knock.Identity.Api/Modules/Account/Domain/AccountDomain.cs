@@ -88,7 +88,7 @@ internal sealed class OptionalConsentOptions
 {
     public const string SectionName = "Consentimientos";
 
-    public string Opcionales { get; set; } = "1.0";
+    public string Opcionales { get; set; } = "1.1";
 }
 
 /// <summary>Resultado de cambiar el celular (spec 039, R-20): el índice único de <c>celularHash</c> decide si otra cuenta ya lo tiene.</summary>
