@@ -1,7 +1,11 @@
 using System.Globalization;
 using System.Text;
 
+#if KNOCK_MESSAGING
+namespace Knock.Messaging.Api.Modules.Moderation.Services;
+#else
 namespace Knock.Market.Api.Modules.Moderation.Services;
+#endif
 
 /// <summary>
 /// Normalizador de la lista local (spec 031, R-03). Función pura y sin estado: minúsculas, sin acentos, sustituciones comunes («4» por «a», «0» por «o»…) y sin letras ni signos repetidos
