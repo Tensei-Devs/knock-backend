@@ -39,6 +39,10 @@ public sealed class Spec052PuertosRealesTests
             Task.FromResult<IReadOnlyDictionary<string, DateTime>>(access.ClosedAtUtc is { } at ? solicitudIds.ToDictionary(x => x, _ => at, StringComparer.Ordinal) : []);
 
         public Task<IReadOnlySet<string>> BlockedWithAsync(string person, IEnumerable<string> others, CancellationToken cancellationToken) => Task.FromResult<IReadOnlySet<string>>(new HashSet<string>());
+
+        public Task<(string Origen, int P25, int P75, int Muestras)?> GetPriceRangeAsync(string oficio, string? tipoTrabajo, CancellationToken cancellationToken) => Task.FromResult<(string, int, int, int)?>(null);
+
+        public long PriceReferenceVersion => 0;
     }
 
     private static IServiceScopeFactory Scopes(Action<IServiceCollection>? register = null)

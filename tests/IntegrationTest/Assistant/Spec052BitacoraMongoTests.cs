@@ -62,7 +62,7 @@ public sealed class Spec052BitacoraMongoTests
             new BsonDocument { { "_id", open }, { "estado", "cotizando" }, { "actualizadoEn", savedAt } },
         ]);
         await using var services = new ServiceCollection()
-            .AddScoped<IRequestsApi>(_ => new RequestsApi(new TechnicianAccessStore(database), null!))
+            .AddScoped<IRequestsApi>(_ => new RequestsApi(new TechnicianAccessStore(database), null!, null!))
             .BuildServiceProvider();
 
         await new FechadoDeBitacoras(new AsistenteSolicitudesReal(services.GetRequiredService<IServiceScopeFactory>()), store).RunAsync(CancellationToken.None);
