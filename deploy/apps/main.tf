@@ -55,6 +55,12 @@ locals {
     Asistente__AzureOpenAI__ModeloDespliegue = local.infra.azure_openai_deployment
   } : {}
 
+  # Almacenamiento de las fotos de verificación (spec 025, R-08; ADR-007: cuenta privada, distinta de la pública): solo con `enable_verification_storage`; apagado no se define nada y las rutas fallan cerrado (503). La credencial es la identidad administrada (roles abajo).
+  verification_storage_env = var.enable_verification_storage ? {
+    Verificacion__Blob__Habilitado = "true"
+    Verificacion__Blob__CuentaUrl  = trimsuffix(local.infra.storage_account_blob_endpoint, "/")
+  } : {}
+
   # App Check en observación (spec 065, R-12): solo con `enable_app_check_observe`; apagado no se define nada y rige `off`. Nunca otro modo.
   app_check_env = var.enable_app_check_observe ? merge(
     {
@@ -63,6 +69,12 @@ locals {
     },
     { for i, id in var.app_check_allowed_app_ids : "AppCheck__AppsPermitidas__${i}" => id }
   ) : {}
+
+  # Almacenamiento de las exportaciones de datos (spec 039, R-22): solo con `enable_export_storage`; apagado no se define nada y la tarea falla cerrado. La credencial es la identidad administrada (roles abajo).
+  export_storage_env = var.enable_export_storage ? {
+    Exportaciones__Blob__Habilitado = "true"
+    Exportaciones__Blob__CuentaUrl  = trimsuffix(local.infra.storage_account_blob_endpoint, "/")
+  } : {}
 
   # Imágenes públicas (spec 032, R-03): la dirección base sale de la infraestructura compartida; el host se pasa a las specs consumidoras (017: Perfil:HostsFoto).
   images_base_url = local.infra.public_images_base_url
@@ -102,7 +114,7 @@ locals {
       external = false
       # Identity lee la sección Identity:PhoneProtection (PhoneProtectionOptions): llaves numeradas y su versión vigente.
       # Firebase:ProjectId ya trae su valor en appsettings.json (knock-0).
-      env = merge(local.runtime, local.forwarded, local.panel_origin, local.seed_demo, {
+      env = merge(local.runtime, local.forwarded, local.panel_origin, local.seed_demo, local.export_storage_env, {
         Identity__PhoneProtection__EncryptionKeyVersion = "1"
         # Cifrado del secreto TOTP del panel (spec 033, R-26): la versión vigente no es secreta y la llave sí.
         PanelTotp__KeyVersion                     = "1"
@@ -122,7 +134,7 @@ locals {
         Verificacion__KeyVault__KekVersion = var.curp_kek_version
         # Entrega de la bandeja de salida a Mensajería (spec 037 R-11 y spec 043 R-23): dirección interna del servicio; la clave va en `secret_env`.
         Services__Messaging__BaseUrl = local.cluster_address.messaging
-      })
+      }, local.verification_storage_env)
       secret_env = merge(local.redis_secret, {
         ConnectionStrings__KnockMongo                = "mongo-identity"
         Jwt__SigningKey                              = "jwt-signing-key"
@@ -282,7 +294,6 @@ resource "azurerm_role_assignment" "market_quarantine" {
   principal_id         = module.service["market"].identity_principal_id
 }
 
-# Identidad escribe las exportaciones de datos (spec 039, R-22) solo en `exportaciones` y firma el enlace de 24 horas con `Storage Blob Delegator`.
 # Flujo privado de fotos de solicitud (specs 058 y 062): Mercado escribe y lee solo en `cuarentena` y `archivos` (sin llaves; los enlaces de subida y de lectura son SAS de delegación de usuario).
 resource "azurerm_role_assignment" "market_media" {
   for_each             = { cuarentena = local.infra.media_quarantine_container_id, archivos = local.infra.media_files_container_id }
@@ -300,6 +311,7 @@ resource "azurerm_role_assignment" "identity_curp_kek" {
   principal_id         = module.service["identity"].identity_principal_id
 }
 
+# Identidad escribe las exportaciones de datos (spec 039, R-22) solo en `exportaciones` y firma el enlace de 24 horas con `Storage Blob Delegator`.
 resource "azurerm_role_assignment" "identity_exports" {
   scope                = local.infra.exports_container_id
   role_definition_name = "Storage Blob Data Contributor"
@@ -309,6 +321,17 @@ resource "azurerm_role_assignment" "identity_exports" {
 resource "azurerm_role_assignment" "identity_exports_delegator" {
   scope                = local.infra.storage_account_id
   role_definition_name = "Storage Blob Delegator"
+  principal_id         = module.service["identity"].identity_principal_id
+}
+
+# Identidad sube, lee y borra las fotos de verificación solo en sus dos contenedores (spec 025, R-08 y R-10); los enlaces de 5 minutos los firma con `Storage Blob Delegator` (`identity_exports_delegator`, sobre la misma cuenta privada).
+resource "azurerm_role_assignment" "identity_verification" {
+  for_each = var.enable_verification_storage ? {
+    cuarentena = local.infra.verification_quarantine_container_id
+    definitivo = local.infra.verification_files_container_id
+  } : {}
+  scope                = each.value
+  role_definition_name = "Storage Blob Data Contributor"
   principal_id         = module.service["identity"].identity_principal_id
 }
 

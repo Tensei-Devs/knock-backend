@@ -2,7 +2,7 @@ using Knock.Market.Api.Modules.Requests.Data;
 
 namespace Knock.Market.Api.Modules.Requests.Services;
 
-internal sealed class RequestsApi(TechnicianAccessStore access, IBlockLookup blocks) : IRequestsApi
+internal sealed class RequestsApi(TechnicianAccessStore access, IBlockLookup blocks, MarketReferenceService reference) : IRequestsApi
 {
     public string ModuleName => RequestsModuleExtensions.ModuleKey;
 
@@ -17,4 +17,12 @@ internal sealed class RequestsApi(TechnicianAccessStore access, IBlockLookup blo
 
     public Task<IReadOnlySet<string>> BlockedWithAsync(string person, IEnumerable<string> others, CancellationToken cancellationToken) =>
         blocks.BlockedWithAsync(person, others, cancellationToken);
+
+    public async Task<(string Origen, int P25, int P75, int Muestras)?> GetPriceRangeAsync(string oficio, string? tipoTrabajo, CancellationToken cancellationToken)
+    {
+        var (summary, samples) = await reference.ComputeAsync(oficio, tipoTrabajo, cancellationToken);
+        return summary is { P25: { } low, P75: { } high } ? (summary.Origen, low, high, samples) : null;
+    }
+
+    public long PriceReferenceVersion => reference.Version;
 }

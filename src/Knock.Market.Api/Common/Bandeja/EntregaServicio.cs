@@ -34,14 +34,20 @@ internal static class EntregaServicio
         }
     }
 
-    public static string IssueToken(byte[] key, string audience, string permission, TimeProvider clock)
+    public static string IssueToken(byte[] key, string audience, string permission, TimeProvider clock, IReadOnlyDictionary<string, string>? extra = null)
     {
         var now = clock.GetUtcNow().UtcDateTime;
+        var claims = new Dictionary<string, object> { ["jti"] = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16)), ["permisos"] = new[] { permission } };
+        foreach (var (name, value) in extra ?? new Dictionary<string, string>())
+        {
+            claims.Add(name, value);
+        }
+
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
             Issuer = Issuer,
             Audience = audience,
-            Claims = new Dictionary<string, object> { ["jti"] = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16)), ["permisos"] = new[] { permission } },
+            Claims = claims,
             IssuedAt = now,
             NotBefore = now,
             Expires = now + TokenLifetime,

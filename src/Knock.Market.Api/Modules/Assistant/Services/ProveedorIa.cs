@@ -23,7 +23,7 @@ internal interface IAiImageSource
     Task<byte[]?> GetReducedImageAsync(Guid fileId, string ownerId, CancellationToken cancellationToken);
 }
 
-/// <summary>Mientras <c>IMediaApi</c> no exponga el uso y la versión reducida (spec 020, T-01) toda imagen se rechaza y se responde con la plantilla.</summary>
+/// <summary>Con el asistente apagado toda imagen se rechaza y se responde con la plantilla; encendido se usa <c>AsistenteFotosReal</c>.</summary>
 internal sealed class UnavailableAiImageSource : IAiImageSource
 {
     public Task<byte[]?> GetReducedImageAsync(Guid fileId, string ownerId, CancellationToken cancellationToken) => Task.FromResult<byte[]?>(null);
