@@ -1,3 +1,4 @@
+using Knock.Market.Api.Common.Bandeja;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -19,7 +20,7 @@ internal sealed record OutboxMessage(string Id, string Type, string AggregateId,
 
 /// <summary>
 /// Escribe en el buzón de salida dentro de la misma transacción que el cambio de negocio (versión mínima de Mercado, KNOCK-50). El despachador y el transporte
-/// los cubre la spec 037; aquí solo se deja el mensaje en estado <c>pendiente</c>.
+/// los cubre la spec 037; aquí solo se deja el mensaje en estado <c>pendiente</c>, o <c>sin_destino</c> si su tipo no tiene entrega (spec 054, enmienda 2026-11-29).
 /// </summary>
 internal interface IOutbox
 {
@@ -30,22 +31,14 @@ internal sealed class MongoOutbox([FromKeyedServices(RequestsModuleExtensions.Mo
 {
     public const string CollectionName = "outbox";
 
-    public Task AddAsync(IClientSessionHandle session, OutboxMessage message, CancellationToken cancellationToken)
+    public async Task AddAsync(IClientSessionHandle session, OutboxMessage message, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(message);
-        return database.GetCollection<BsonDocument>(CollectionName).InsertOneAsync(
+        await database.GetCollection<BsonDocument>(CollectionName).InsertOneAsync(
             session,
-            new BsonDocument
-            {
-                { "_id", message.Id },
-                { "tipo", message.Type },
-                { "agregadoId", message.AggregateId },
-                { "datos", message.Payload },
-                { "estado", "pendiente" },
-                { "intentos", 0 },
-                { "creadoEn", message.CreatedAtUtc },
-            },
+            DocumentoDeBandeja.Nuevo(message.Id, message.Type, message.AggregateId, message.Payload, message.CreatedAtUtc),
             cancellationToken: cancellationToken);
+        DocumentoDeBandeja.Escrito(message.Type);
     }
 }

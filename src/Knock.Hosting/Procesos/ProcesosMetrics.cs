@@ -16,6 +16,7 @@ public static partial class ProcesosMetrics
     public const string MeterName = "Knock.Procesos";
     public const string AttemptsInstrument = "knock.procesos.intentos";
     public const string AlertsInstrument = "knock.procesos.alertas";
+    public const string NoDestinationInstrument = "knock.procesos.sin_destino";
 
     public const string Outbox = "outbox";
     public const string Tareas = "tareas_programadas";
@@ -28,9 +29,13 @@ public static partial class ProcesosMetrics
     public const string ReservaPerdida = "reserva_perdida";
     public const string Atrasado = "atrasado";
 
+    /// <summary>Estado terminal de un evento sin entrega que lo atienda (spec 054, enmienda 2026-11-29): no es un fallo ni se reintenta.</summary>
+    public const string SinDestino = "sin_destino";
+
     private static readonly Meter _meter = new(MeterName);
     private static readonly Counter<long> _attempts = _meter.CreateCounter<long>(AttemptsInstrument);
     private static readonly Counter<long> _alerts = _meter.CreateCounter<long>(AlertsInstrument);
+    private static readonly Counter<long> _noDestination = _meter.CreateCounter<long>(NoDestinationInstrument);
 
     /// <summary>
     /// El identificador que se puede registrar y etiquetar. Un ObjectId (24 hexadecimales, el <c>_id</c> de una tarea) sale igual; cualquier
@@ -68,6 +73,13 @@ public static partial class ProcesosMetrics
         _attempts.Add(1, Tags(proceso, tipo, published, intento, resultado));
         Attempt(logger, proceso, tipo, published, intento, resultado);
     }
+
+    /// <summary>
+    /// Cuenta un evento escrito como <see cref="SinDestino"/> (spec 054, enmienda 2026-11-29, CA-32). Solo lleva el proceso y el tipo: nunca
+    /// el identificador, la carga ni datos personales. No tiene alerta; sirve para ver el volumen.
+    /// </summary>
+    public static void RecordNoDestination(string proceso, string tipo) =>
+        _noDestination.Add(1, new TagList { { "proceso", proceso }, { "tipo", tipo } });
 
     /// <summary>Cuenta una observación de un evento o tarea en alerta (<c>fallido</c>, <c>fallida</c> o <c>atrasado</c>).</summary>
     internal static void RecordAlert(AlertaDeProceso alerta) =>

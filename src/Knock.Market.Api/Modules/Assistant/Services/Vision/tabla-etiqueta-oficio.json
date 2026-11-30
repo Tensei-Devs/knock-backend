@@ -1,0 +1,29 @@
+{
+  "version": "1-provisional",
+  "filas": [
+    { "etiqueta": "plumbing", "oficioClave": "plo", "peso": 1.0 },
+    { "etiqueta": "plumbing fixture", "oficioClave": "plo", "peso": 1.0 },
+    { "etiqueta": "tap", "oficioClave": "plo", "peso": 0.9 },
+    { "etiqueta": "toilet", "oficioClave": "plo", "peso": 0.9 },
+    { "etiqueta": "water heater", "oficioClave": "plo", "peso": 0.9 },
+    { "etiqueta": "pipe", "oficioClave": "plo", "peso": 0.8 },
+    { "etiqueta": "drain", "oficioClave": "plo", "peso": 0.8 },
+    { "etiqueta": "sink", "oficioClave": "plo", "peso": 0.8 },
+    { "etiqueta": "electrical wiring", "oficioClave": "ele", "peso": 1.0 },
+    { "etiqueta": "circuit breaker", "oficioClave": "ele", "peso": 1.0 },
+    { "etiqueta": "electrical supply", "oficioClave": "ele", "peso": 0.9 },
+    { "etiqueta": "electricity", "oficioClave": "ele", "peso": 0.9 },
+    { "etiqueta": "light switch", "oficioClave": "ele", "peso": 0.9 },
+    { "etiqueta": "wire", "oficioClave": "ele", "peso": 0.7 },
+    { "etiqueta": "cable", "oficioClave": "ele", "peso": 0.7 },
+    { "etiqueta": "light fixture", "oficioClave": "ele", "peso": 0.7 },
+    { "etiqueta": "lamp", "oficioClave": "ele", "peso": 0.6 },
+    { "etiqueta": "engine", "oficioClave": "mec", "peso": 1.0 },
+    { "etiqueta": "auto part", "oficioClave": "mec", "peso": 0.9 },
+    { "etiqueta": "tire", "oficioClave": "mec", "peso": 0.9 },
+    { "etiqueta": "wheel", "oficioClave": "mec", "peso": 0.8 },
+    { "etiqueta": "car", "oficioClave": "mec", "peso": 0.7 },
+    { "etiqueta": "vehicle", "oficioClave": "mec", "peso": 0.65 },
+    { "etiqueta": "land vehicle", "oficioClave": "mec", "peso": 0.65 }
+  ]
+}

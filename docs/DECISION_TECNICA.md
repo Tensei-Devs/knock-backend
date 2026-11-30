@@ -28,7 +28,7 @@
 | Panel interno | **Angular + Angular Material** | Framework completo para apps administrativas: formularios, tablas, rutas por permiso y TypeScript tipado |
 | Repositorios | **knock-backend** y **knock-frontend** | Cada equipo trabaja en su stack; el contrato OpenAPI es la frontera |
 | Nube | **Azure** (con equivalencias AWS documentadas) | Coherente con .NET y Azure OpenAI |
-| IA en el producto | **Azure OpenAI** + **ML.NET** | La IA propone; una persona o una regla decide |
+| IA en el producto | **Azure OpenAI** + **ML.NET** + **Azure AI Vision** (etiquetas para sugerir el oficio, spec 067; apagado por omisión) | La IA propone; una persona o una regla decide |
 | Forma de desarrollar | **Spec-Driven Development con agentes de IA** | Constitución + specs + skills + agentes revisores |
 | DevSecOps | Pipeline de seguridad en cada PR | SAST, dependencias, secretos, contenedores, DAST |
 
