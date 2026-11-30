@@ -1,3 +1,4 @@
+using Knock.Market.Api.Common.Accounts;
 using Knock.Market.Api.Modules.Requests.Data;
 using Knock.Market.Api.Modules.Requests.Domain;
 using Knock.Market.Api.Modules.Requests.Dtos;
@@ -17,6 +18,15 @@ internal interface IOpinionAnonymizer
 }
 
 /// <summary>
+/// Puerto del borrado de la lista de técnicos de confianza de una persona (spec 039, R-25). Lo implementa el módulo Trust. Sin sustituto vacío, como
+/// <see cref="IOpinionAnonymizer"/>: si falta el registro, la eliminación falla y se reintenta.
+/// </summary>
+internal interface ITrustedTechniciansEraser
+{
+    Task EraseAsync(string sub, CancellationToken cancellationToken);
+}
+
+/// <summary>
 /// Operaciones de Mercado sobre la cuenta de una persona (spec 039): pendientes (R-24), cancelación al programar la baja (R-25), exportación (R-22) y el consumo de
 /// <c>CuentaEliminada</c>. Todas son idempotentes. Los registros no llevan identificadores de la persona ni texto de sus datos.
 /// </summary>
@@ -26,6 +36,9 @@ internal sealed class AccountDataService(
     VisitScheduleStore visits,
     ITecnicosApi technicians,
     IOpinionAnonymizer opinions,
+    ITrustedTechniciansEraser trusted,
+    IDeletedAccountStore deletedAccounts,
+    IEnumerable<IAccountEraser> erasers,
     TimeProvider clock)
 {
     public Task<AccountPendingResponse> PendingAsync(string sub, CancellationToken cancellationToken) => store.PendingAsync(sub, cancellationToken);
@@ -55,11 +68,13 @@ internal sealed class AccountDataService(
     }
 
     /// <summary>
-    /// Consume <c>CuentaEliminada</c>: cancela como tardías las visitas <c>confirmada</c> que queden, cierra lo abierto, borra lo personal de Mercado y anonimiza las opiniones (R-25).
+    /// Consume <c>CuentaEliminada</c>: cancela como tardías las visitas <c>confirmada</c> que queden, cierra lo abierto, borra lo personal de Mercado (incluida la lista de técnicos de confianza) y anonimiza las opiniones (R-25).
     /// </summary>
     public async Task AccountDeletedAsync(string sub, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow().UtcDateTime;
+        // La cuenta se anota antes de borrar: si algo falla, el barrido lo reintenta aunque el evento ya no se entregue (enmienda 2026-11-29 de la spec 020).
+        await deletedAccounts.RegisterAsync(sub, now, cancellationToken);
         foreach (var visit in await store.ConfirmedVisitsAsync(sub, cancellationToken))
         {
             var by = string.Equals(visit.ClientId, sub, StringComparison.Ordinal) ? VisitScheduleRules.ProposedByClient : VisitScheduleRules.ProposedByTechnician;
@@ -70,5 +85,12 @@ internal sealed class AccountDataService(
         await store.AnonymizeAsync(sub, now, cancellationToken);
         await technicians.AnonymizeProfileAsync(sub, cancellationToken);
         await opinions.AnonymizeAsync(sub, cancellationToken);
+        await trusted.EraseAsync(sub, cancellationToken);
+        foreach (var eraser in erasers)
+        {
+            await eraser.EraseAsync(sub, cancellationToken);
+        }
+
+        await deletedAccounts.MarkErasedAsync(sub, now, cancellationToken);
     }
 }

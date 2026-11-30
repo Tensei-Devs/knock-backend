@@ -2,6 +2,7 @@ using Azure.Core;
 using Azure.Identity;
 using Knock.Hosting.Data;
 using Knock.Hosting.Redis;
+using Knock.Market.Api.Common.Accounts;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Assistant.Data;
 using Knock.Market.Api.Modules.Assistant.Services;
@@ -31,6 +32,7 @@ public static class AssistantModuleExtensions
         services.AddSingleton(_ => PlantillaIa.Load());
         services.AddSingleton<IAiClient, AiClient>();
         services.AddKnockMongoDatabase(MongoModule);
+        services.AddSingleton<IAccountEraser>(provider => new AssistantAccountEraser(provider.GetRequiredKeyedService<IMongoDatabase>(MongoModule)));
         services.AddMemoryCache();
         services.TryAddSingleton<IAsistenteCuentas, AsistenteCuentasReal>();
         services.TryAddSingleton<IConversacionesAsistente, UnavailableConversaciones>();

@@ -1,6 +1,7 @@
 using Azure.Storage.Blobs;
 using Knock.Contracts.Moderation;
 using Knock.Hosting.Data;
+using Knock.Market.Api.Common.Accounts;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Media.Data;
 using Knock.Market.Api.Modules.Media.Options;
@@ -40,6 +41,12 @@ public static class MediaModuleExtensions
         services.AddSingleton<MediaService>();
         services.AddSingleton<IMediaApi, MediaApi>();
         services.AddImagenesPublicas();
+        // Los almacenes de blobs se resuelven al usarlos: una cuenta sin archivos no necesita el almacenamiento configurado.
+        services.AddSingleton<IAccountEraser>(provider => new MediaAccountEraser(
+            provider.GetRequiredService<IMediaFileStore>(),
+            provider.GetRequiredService<IMediaBlobStore>,
+            provider.GetRequiredService<ISubidasImagenStore>(),
+            provider.GetRequiredService<IAlmacenBlob>));
         return services;
     }
 

@@ -1,4 +1,5 @@
 using Knock.Hosting.Data;
+using Knock.Market.Api.Common.Accounts;
 using Knock.Market.Api.Common.Crypto;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Tecnicos.Data;
@@ -47,6 +48,7 @@ public static class TecnicosModuleExtensions
         services.AddScoped<TechnicianWorkPhotoService>();
         services.AddScoped<ServiceService>();
         services.AddScoped<TechnicianAccountStore>();
+        services.AddScoped<IAccountEraser, TecnicosAccountEraser>();
         services.AddScoped<ITecnicosApi, TecnicosApi>();
         services.AddScoped<ITechnicianModerationStore, TechnicianModerationStore>();
         services.AddScoped<TechnicianHideService>();
