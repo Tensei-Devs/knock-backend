@@ -141,19 +141,25 @@ public static class LoggingExtensions
 /// <summary>
 /// El scope «Hosting» de ASP.NET Core agrega <c>RequestPath</c> con la ruta CON sus valores (coordenadas, ids) a cada log de la petición.
 /// Se quita; el único <c>RequestPath</c> que se conserva es el del log de petición, que lleva la plantilla de la ruta.
+/// Se redactan también los valores enlazados por MVC antes de que los exportadores rendericen el mensaje (spec 066, R-15).
 /// </summary>
 internal sealed class ScopeRequestPathEnricher : ILogEventEnricher
 {
     private const string _requestLoggingSource = "Serilog.AspNetCore.RequestLoggingMiddleware";
+    private const string _actionInvokerSource = "Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker";
 
     public void Enrich(LogEvent logEvent, ILogEventPropertyFactory propertyFactory)
     {
         ArgumentNullException.ThrowIfNull(logEvent);
-        var fromRequestLogging = logEvent.Properties.TryGetValue("SourceContext", out var source)
-            && source is ScalarValue { Value: _requestLoggingSource };
-        if (!fromRequestLogging)
+        logEvent.Properties.TryGetValue("SourceContext", out var source);
+        if (source is not ScalarValue { Value: _requestLoggingSource })
         {
             logEvent.RemovePropertyIfPresent("RequestPath");
+        }
+
+        if (source is ScalarValue { Value: _actionInvokerSource } && logEvent.Properties.ContainsKey("Arguments"))
+        {
+            logEvent.AddOrUpdateProperty(new LogEventProperty("Arguments", new ScalarValue(TelemetryRedactor.Placeholder)));
         }
     }
 }

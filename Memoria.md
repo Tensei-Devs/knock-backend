@@ -1,5 +1,8 @@
 # Memoria — knock-backend
 
+## KNOCK-266 · Redacción de argumentos de MVC en Back 066
+- El job de integración del PR #466 detectó el identificador de conversación en el evento de argumentos enlazados por MVC. El enriquecedor sustituye esa propiedad antes del formateo en consola y OpenTelemetry. La plantilla de ruta y los identificadores de diagnóstico de otros eventos se conservan.
+
 ## 2026-11-29 — KNOCK-266 · Bloqueo desde el chat (066)
 - Identidad reutiliza la transacción y el índice único de la 043. Separa las listas por origen y conserva la etiqueta que vio quien bloqueó. Mensajería comprueba la participación con el claim firmado y su permiso exclusivo.
 - La verificación de privacidad captura registros y spans reales de Identidad, además de respuestas de éxito y error. La redacción cubre los ObjectId que aparecen como segmento de una ruta, como los que registra el enrutador en modo detallado; un identificador suelto de diagnóstico se conserva (spec 020, CA-09). Tras una excepción, ProblemDetails usa la plantilla solo en las rutas con identificadores y las demás conservan la ruta sin consulta (spec 035, CA-07). La traza del cliente interno conserva la plantilla de ruta.
