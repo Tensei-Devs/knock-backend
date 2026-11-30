@@ -1,9 +1,4 @@
 using Knock.Contracts.Moderation;
-#if KNOCK_MESSAGING
-using Knock.Messaging.Api.Modules.Moderation.Data;
-#else
-using Knock.Market.Api.Modules.Moderation.Data;
-#endif
 using Microsoft.Extensions.Options;
 
 #if KNOCK_MESSAGING
