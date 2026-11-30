@@ -51,6 +51,14 @@ output "exports_container_id" {
   value = azurerm_storage_container.private["exportaciones"].id
 }
 
+output "verification_quarantine_container_id" {
+  value = azurerm_storage_container.private["verificaciones-cuarentena"].id
+}
+
+output "verification_files_container_id" {
+  value = azurerm_storage_container.private["verificaciones"].id
+}
+
 output "public_images_account_name" {
   value = azurerm_storage_account.public_images.name
 }

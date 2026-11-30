@@ -150,6 +150,12 @@ variable "enable_push" {
   default     = false
 }
 
+variable "enable_verification_storage" {
+  description = "Enciende el almacenamiento de las fotos de verificación (`Verificacion:Blob:Habilitado`, spec 025 R-08 y ADR-007) y da a Identidad `Storage Blob Data Contributor` solo sobre `verificaciones-cuarentena` y `verificaciones`. Requiere esos contenedores aplicados en `deploy/infra`. Apagado por omisión: Identidad falla cerrado (503)."
+  type        = bool
+  default     = false
+}
+
 variable "enable_content_safety" {
   description = "Enciende la moderación con Content Safety en Market y Mensajería (`Moderacion:Habilitado`, spec 031): da el endpoint del recurso y el rol `Cognitive Services User`. Debe valer lo mismo que `enable_content_safety` de `deploy/infra` (que crea el recurso). Apagado por omisión."
   type        = bool

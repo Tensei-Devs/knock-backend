@@ -123,3 +123,28 @@ run "imagenes_publicas_CA_23" {
     error_message = "Ninguna de las dos cuentas lleva reglas de CORS."
   }
 }
+
+# Spec 025, R-08 y ADR-007: las fotos de verificación viven en dos contenedores privados de la cuenta privada y la cuarentena (sin cifrar) se borra al día.
+run "verificaciones_privadas_ADR_007" {
+  command = plan
+  variables {
+    location = "westus"
+  }
+
+  assert {
+    condition     = alltrue([for name in ["verificaciones-cuarentena", "verificaciones"] : azurerm_storage_container.private[name].container_access_type == "private"])
+    error_message = "Los dos contenedores de verificación deben ser privados."
+  }
+
+  assert {
+    condition = length([for r in azurerm_storage_management_policy.quarantine.rule : r if r.enabled
+      && contains(r.filters[0].prefix_match, "verificaciones-cuarentena/")
+    && r.actions[0].base_blob[0].delete_after_days_since_creation_greater_than == 1]) == 1
+    error_message = "La cuarentena de verificación se borra al día."
+  }
+
+  assert {
+    condition     = length([for r in azurerm_storage_management_policy.quarantine.rule : r if contains(r.filters[0].prefix_match, "verificaciones/")]) == 0
+    error_message = "El contenido definitivo no tiene regla de ciclo de vida: lo borra la purga (spec 057)."
+  }
+}
