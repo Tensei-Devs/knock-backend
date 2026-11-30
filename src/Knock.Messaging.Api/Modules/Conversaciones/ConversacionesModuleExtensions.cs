@@ -47,6 +47,7 @@ public static class ConversacionesModuleExtensions
         services.AddScoped<AccesoAConversacionService>();
         services.AddSingleton<INotificadorEnVivo, NotificadorEnVivo>();
         services.AddScoped<ConversacionService>();
+        services.AddScoped<TextoParaAsistenteService>();
         services.AddScoped<LecturaService>();
         services.AddScoped<CierrePorEleccionService>();
         return services;

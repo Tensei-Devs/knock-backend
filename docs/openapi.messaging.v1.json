@@ -1662,6 +1662,116 @@
         }
       }
     },
+    "/api/v{version}/interno/conversaciones/{conversacionId}/texto": {
+      "get": {
+        "tags": [
+          "InternoTexto"
+        ],
+        "summary": "200 con los mensajes; 401 sin credencial válida; 403 `service_not_allowed` si el emisor no es Mercado, falta el permiso o la persona; 404 uniforme.",
+        "parameters": [
+          {
+            "name": "conversacionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TextoDeConversacionInterno"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TextoDeConversacionInterno"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TextoDeConversacionInterno"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/conversaciones/{id}/mensajes": {
       "get": {
         "tags": [
@@ -3242,6 +3352,22 @@
         },
         "description": "Cuerpo de `POST /conversaciones/{id}/leido` (spec 030, R-19): la fecha UTC del último mensaje que la app mostró."
       },
+      "MensajeParaAsistente": {
+        "required": [
+          "autor",
+          "texto"
+        ],
+        "type": "object",
+        "properties": {
+          "autor": {
+            "type": "string"
+          },
+          "texto": {
+            "type": "string"
+          }
+        },
+        "description": "Un mensaje como lo recibe el asistente: solo quién (`cliente` o `tecnico`) y el texto ya limpio (spec 052, enmienda 2026-11-30, R-E04)."
+      },
       "MensajePropioExportado": {
         "required": [
           "mensajeId",
@@ -3540,6 +3666,21 @@
           }
         }
       },
+      "TextoDeConversacionInterno": {
+        "required": [
+          "mensajes"
+        ],
+        "type": "object",
+        "properties": {
+          "mensajes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MensajeParaAsistente"
+            }
+          }
+        },
+        "description": "Texto de una conversación para el asistente (spec 052, enmienda 2026-11-30): del más antiguo al más reciente, sin nombres, identificadores, fotos ni fechas."
+      },
       "UltimoMensajeView": {
         "required": [
           "texto",
@@ -3626,6 +3767,9 @@
     },
     {
       "name": "InternoExportacion"
+    },
+    {
+      "name": "InternoTexto"
     },
     {
       "name": "Knock.Messaging.Api"

@@ -231,7 +231,8 @@ resource "azurerm_storage_container" "private" {
   # `exportaciones` (spec 039, R-22): el ZIP con los datos de una persona; solo se entrega con un enlace firmado de 24 horas y se borra a los 7 días.
   # `cuarentena` y `archivos` (specs 058 y 062): el flujo privado de fotos de solicitud. Las subidas llegan a `cuarentena`, se limpian y se mueven a `archivos`; la identidad de Mercado
   # no puede crear contenedores, así que los crea Terraform.
-  for_each              = toset(["imagenes", "respaldos", "imagenes-cuarentena", "exportaciones", "cuarentena", "archivos"])
+  # `verificaciones-cuarentena` y `verificaciones` (spec 025, R-08; ADR-007): fotos de la INE y la selfie, solo en la cuenta privada. La cuarentena recibe el archivo sin cifrar; el definitivo, cifrado.
+  for_each              = toset(["imagenes", "respaldos", "imagenes-cuarentena", "exportaciones", "cuarentena", "archivos", "verificaciones-cuarentena", "verificaciones"])
   name                  = each.value
   storage_account_id    = azurerm_storage_account.files.id
   container_access_type = "private"
@@ -265,6 +266,23 @@ resource "azurerm_storage_management_policy" "quarantine" {
     filters {
       blob_types   = ["blockBlob"]
       prefix_match = ["cuarentena/"]
+    }
+
+    actions {
+      base_blob {
+        delete_after_days_since_creation_greater_than = 1
+      }
+    }
+  }
+
+  # Cuarentena de las fotos de verificación (spec 025, R-08): son datos biométricos sin cifrar; una captura sin confirmar no pasa de un día. El contenedor `verificaciones` no tiene regla: lo borra la purga (spec 057).
+  rule {
+    name    = "borrar-cuarentena-de-verificaciones"
+    enabled = true
+
+    filters {
+      blob_types   = ["blockBlob"]
+      prefix_match = ["verificaciones-cuarentena/"]
     }
 
     actions {

@@ -83,9 +83,11 @@ Se cambian en la variable de Terraform de `deploy/apps` y se aplican como en el 
 |---|---|---|---|
 | Asistente con Azure OpenAI | `enable_azure_openai` | `Asistente:Habilitado` | El asistente responde con la plantilla |
 | Moderación con Content Safety | `enable_content_safety` | `Moderacion:Habilitado` | Mercado falla cerrado. Debe valer lo mismo en `deploy/infra`, donde `false` afecta al recurso: revisar ese plan aparte |
+| Fotos de verificación | `enable_verification_storage` | `Verificacion:Blob:Habilitado` | Las rutas que usan las fotos responden 503; el borrado de blobs queda pendiente hasta encenderlo; los enlaces ya emitidos vencen en 5 minutos |
 | Avisos push | `enable_push` | `Notificaciones:PushHabilitado` | No se envían avisos push |
 | Reparto por oleadas (encendido por omisión) | `enable_oleadas` | `Oleadas:Habilitado` | El reparto no corre |
 | Verificación de CURP con Key Vault | `enable_curp_keyvault` | `Verificacion:KeyVault:Habilitado` | Guardar verificaciones responde 503 |
+| Descarga de datos propios | `enable_export_storage` | `Exportaciones:Blob:Habilitado` | La exportación no se completa y una ya lista responde 503; los enlaces ya emitidos siguen valiendo hasta que vencen (24 horas) |
 
 No se enciende `Moderacion:PermitirSinModeracion` para salir de un incidente.
 

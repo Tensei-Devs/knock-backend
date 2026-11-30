@@ -88,6 +88,7 @@ def main() -> int:
     parser.add_argument("--messaging", type=Path, default=None)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
+    output = ruta_segura(args.output)  # antes de leer nada: fuera del repositorio no se escribe
     market = json.loads(ruta_segura(args.market).read_text(encoding="utf-8"))
     identity = json.loads(ruta_segura(args.identity).read_text(encoding="utf-8"))
     try:
@@ -97,8 +98,8 @@ def main() -> int:
         for line in str(error).splitlines():
             print(f"::error::{line}")
         return 1
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(render(document), encoding="utf-8", newline="\n")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(render(document), encoding="utf-8", newline="\n")
     print(f"Contrato combinado: {len(document['paths'])} rutas, {len(document['components']['schemas'])} esquemas → {args.output}")
     return 0
 
