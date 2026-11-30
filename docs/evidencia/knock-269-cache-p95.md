@@ -40,3 +40,9 @@ Se ejecutó el mismo script, contra Market Release en `127.0.0.1:5234` con el pr
 El p95 con caché caliente fue de 8.093 ms para HTTP 200 y de 7.695 ms para HTTP 304. En la misma corrida, la caché fría dio 18.601 ms y 26.768 ms respectivamente. Estos tiempos corresponden a la prueba local secuencial.
 
 ![Captura del informe renderizado con la salida de la medición local](catalogo-2026-11-30.png)
+
+## Conclusión (2026-11-30)
+
+La repetición con el mismo script confirmó el comportamiento esperado: las cuatro combinaciones devolvieron solo su estado (200 o 304) y la ETag vigente, y la clave `catalog:oficios` volvió a existir en Redis tras cada petición. Con caché caliente el p95 quedó en 8.093 ms (200) y 7.695 ms (304); con caché fría subió a 18.601 ms y 26.768 ms, el mismo orden que la medición del 14 de noviembre y consistente con el costo de repoblar la clave.
+
+Son mediciones locales y secuenciales de 100 peticiones por combinación, con tres oficios de ejemplo y una sola instancia de Market. Sirven para comparar caché fría contra caliente y para detectar regresiones del script, no como capacidad ni latencia de producción. No se cambió código de producción, configuración del entorno ni el script de medición.
