@@ -51,7 +51,7 @@ variable "alert_failed_requests_threshold" {
 }
 
 variable "enable_content_safety" {
-  description = "Crea el recurso de Azure AI Content Safety de la moderación (spec 031) en el SKU gratuito F0. **Apagado por omisión.** Cableado de Market: `enable_content_safety` en `deploy/apps` (debe valer lo mismo)."
+  description = "Crea el recurso de Azure AI Content Safety de la moderación (spec 031) en el SKU gratuito F0. **Apagado por omisión.** Cableado de Market y Mensajería: `enable_content_safety` en `deploy/apps` (debe valer lo mismo)."
   type        = bool
   default     = false
 }

@@ -13,7 +13,7 @@ module "shared" {
   key_vault_purge_protection      = var.key_vault_purge_protection
 }
 
-# Azure AI Content Safety de la moderación (spec 031): SKU F0 (gratis, 5 000 textos y 5 000 imágenes al mes), detrás de `enable_content_safety` (apagado). Sin llaves: Market entra con su identidad
+# Azure AI Content Safety de la moderación (spec 031): SKU F0 (gratis, 5 000 textos y 5 000 imágenes al mes), detrás de `enable_content_safety` (apagado). Sin llaves: Market y Mensajería entran con su identidad
 # administrada (`Cognitive Services User`) y el cliente `ContentSafetyClient` ya existe. Cifrado en reposo administrado por Microsoft (EXC-034).
 resource "azurerm_cognitive_account" "content_safety" {
   #checkov:skip=CKV2_AZURE_22: EXC-034 sin llave propia: exige protección contra purga del Key Vault, que es irreversible; se usa el cifrado administrado por Microsoft

@@ -1,11 +1,21 @@
 using System.Diagnostics.Metrics;
 using System.Security.Cryptography;
 using Knock.Contracts.Moderation;
+#if !KNOCK_MESSAGING
 using Knock.Market.Api.Modules.Assistant.Services;
+#endif
+#if KNOCK_MESSAGING
+using Knock.Messaging.Api.Modules.Moderation.Data;
+#else
 using Knock.Market.Api.Modules.Moderation.Data;
+#endif
 using Microsoft.Extensions.Options;
 
+#if KNOCK_MESSAGING
+namespace Knock.Messaging.Api.Modules.Moderation.Services;
+#else
 namespace Knock.Market.Api.Modules.Moderation.Services;
+#endif
 
 /// <summary>
 /// Coordina los pasos de la moderación (spec 031, R-03 a R-12 y R-17): longitud, lista local, filtro de datos personales, caché, topes en Redis, Azure y registro de uso. Falla cerrado: nunca devuelve

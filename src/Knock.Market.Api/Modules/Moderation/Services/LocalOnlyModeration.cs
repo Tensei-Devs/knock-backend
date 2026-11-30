@@ -1,8 +1,16 @@
 using Knock.Contracts.Moderation;
+#if KNOCK_MESSAGING
+using Knock.Messaging.Api.Modules.Moderation.Data;
+#else
 using Knock.Market.Api.Modules.Moderation.Data;
+#endif
 using Microsoft.Extensions.Options;
 
+#if KNOCK_MESSAGING
+namespace Knock.Messaging.Api.Modules.Moderation.Services;
+#else
 namespace Knock.Market.Api.Modules.Moderation.Services;
+#endif
 
 /// <summary>
 /// Moderador sin Azure: se usa con <c>Moderacion:Habilitado</c> apagado (por omisión) o con el modo de desarrollo <c>solo_local</c>. Reutiliza <see cref="ContentSafetyModerator"/>, que en esos modos

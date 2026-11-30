@@ -1,6 +1,10 @@
 using System.Reflection;
 
+#if KNOCK_MESSAGING
+namespace Knock.Messaging.Api.Modules.Moderation.Services;
+#else
 namespace Knock.Market.Api.Modules.Moderation.Services;
+#endif
 
 
 /// <summary>
