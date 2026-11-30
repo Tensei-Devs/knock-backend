@@ -18,7 +18,8 @@ public static class ModerationModuleExtensions
         services.AddSingleton<IVerificationReviewStore>(provider => provider.GetRequiredService<VerificationReviewStore>());
         services.AddSingleton<ReportReviewStore>();
         services.AddSingleton<IReportReviewStore>(provider => provider.GetRequiredService<ReportReviewStore>());
-        services.TryAddSingleton<IVerificationPhotoLinks, UnavailableVerificationPhotoLinks>();
+        services.TryAddSingleton<IVerificationPhotoReader, UnavailableVerificationPhotoReader>();
+        services.AddSingleton<PhotoTicketSigner>();
         services.TryAddSingleton<IVerificationBlobPurger, NoVerificationBlobs>();
         services.TryAddSingleton<IRecoverySessionClosures, NoRecoverySessionClosures>();
         services.AddSingleton<IAccessRecoveryReviews, AccessRecoveryReviewStore>();

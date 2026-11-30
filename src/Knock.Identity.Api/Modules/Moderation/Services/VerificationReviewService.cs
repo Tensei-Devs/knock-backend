@@ -14,21 +14,19 @@ internal sealed record ReviewActor(string Sub, string? Sid);
 /// <summary>
 /// Cola, apertura y decisión de verificaciones y recuperaciones (spec 053, VER-03 a VER-05). SEGURIDAD: maneja fotos de identidad. Abrir escribe primero la auditoría y, si falla, no entrega
 /// enlaces (R-17, R-22); los enlaces no se guardan ni se registran; decidir destruye la llave y deja el registro de auditoría en la misma transacción; quien decide nunca es la persona
-/// verificada (D-05). No toca MongoDB: eso es de los almacenes.
+/// verificada (D-05). Las fotos se ven con VER-06: enlace firmado de 5 minutos, auditoría antes de descifrar y bytes solo en memoria. No toca MongoDB: eso es de los almacenes.
 /// </summary>
 internal sealed partial class VerificationReviewService(
     IVerificationReviewStore store,
     IAccessRecoveryReviews recoveries,
-    IVerificationPhotoLinks links,
+    IVerificationPhotoReader photos,
+    PhotoTicketSigner tickets,
     IVerificationBlobPurger blobs,
     IPanelApi panel,
     ITrustApi trust,
     TimeProvider clock,
     ILogger<VerificationReviewService> logger)
 {
-    /// <summary>Los enlaces de las fotos duran 5 minutos (R-17, D-04).</summary>
-    public static readonly TimeSpan PhotoLinkLifetime = TimeSpan.FromMinutes(5);
-
     /// <summary>VER-03: la cola, de la más antigua a la más reciente, con el estado <c>en_revision</c> por omisión y los últimos 30 días (R-16).</summary>
     public async Task<VerificationQueuePage> ListAsync(VerificationQueueQuery query, CancellationToken cancellationToken)
     {
@@ -50,17 +48,47 @@ internal sealed partial class VerificationReviewService(
     public async Task<VerificationDetail> OpenAsync(ReviewActor actor, string id, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(actor);
-        var verification = await FindOrThrowAsync(id, cancellationToken);
-        EnsureNotSelf(actor, verification);
-        if (verification.PhotosDestroyed || verification.State != ReviewStates.UnderReview)
-        {
-            throw new DomainException(DomainErrorKind.Gone, "The photos were already destroyed.", ModerationErrorCodes.PhotosDestroyedCode);
-        }
+        var verification = await FindViewableAsync(actor, id, cancellationToken);
 
         // La auditoría va antes que los enlaces: si no se puede registrar quién los abrió, nadie los recibe (R-17 y R-22).
         await panel.RecordActionAsync(ModerationAuditEvents.VerificationOpened, PanelApiAuditValues.ResultAllowed, actor.Sub, actor.Sid, PanelApiPermissions.VerificationReview, id, cancellationToken);
-        var issued = await links.IssueAsync(id, verification.PhotoTypes, PhotoLinkLifetime, cancellationToken);
+        IReadOnlyList<VerificationPhotoLink> issued = [.. verification.PhotoTypes.Select(type => tickets.Issue(actor.Sub, id, type))];
         return new VerificationDetail(id, ReviewKinds.Identity, verification.Level, verification.State, verification.SentAt, issued);
+    }
+
+    /// <summary>
+    /// VER-06: entrega una foto descifrada con el enlace firmado de VER-04. Revisa el enlace (firma y vencimiento) y el estado ANTES de tocar la foto, escribe la auditoría de quién la ve ANTES de
+    /// descifrarla (si no se puede registrar, nadie la ve) y devuelve los bytes en memoria. 403 <c>photo_link_invalid</c>, 410 <c>photo_link_expired</c> o <c>photos_destroyed</c>, 404 <c>photo_not_found</c>.
+    /// </summary>
+    public async Task<VerificationPhotoContent> ReadPhotoAsync(ReviewActor actor, string id, string type, long expires, string signature, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        switch (tickets.Check(actor.Sub, id, type, expires, signature))
+        {
+            case PhotoTicketCheck.Invalid:
+                throw new DomainException(DomainErrorKind.Forbidden, "The photo link is not valid.", ModerationErrorCodes.PhotoLinkInvalidCode);
+            case PhotoTicketCheck.Expired:
+                throw new DomainException(DomainErrorKind.Gone, "The photo link has expired.", ModerationErrorCodes.PhotoLinkExpiredCode);
+        }
+
+        var verification = await FindViewableAsync(actor, id, cancellationToken);
+        if (!verification.PhotoTypes.Contains(type, StringComparer.Ordinal))
+        {
+            throw PhotoNotFound();
+        }
+
+        await panel.RecordActionAsync(ModerationAuditEvents.VerificationPhotoViewed, PanelApiAuditValues.ResultAllowed, actor.Sub, actor.Sid, PanelApiPermissions.VerificationReview, $"{id}:{type}", cancellationToken);
+        return await photos.ReadAsync(id, type, cancellationToken) ?? throw PhotoNotFound();
+    }
+
+    /// <summary>La verificación abierta a revisión: 404 si no existe, 403 si es de quien actúa (D-05) y 410 <c>photos_destroyed</c> si ya se decidió o las fotos se destruyeron.</summary>
+    private async Task<ReviewedVerification> FindViewableAsync(ReviewActor actor, string id, CancellationToken cancellationToken)
+    {
+        var verification = await FindOrThrowAsync(id, cancellationToken);
+        EnsureNotSelf(actor, verification);
+        return verification.PhotosDestroyed || verification.State != ReviewStates.UnderReview
+            ? throw new DomainException(DomainErrorKind.Gone, "The photos were already destroyed.", ModerationErrorCodes.PhotosDestroyedCode)
+            : verification;
     }
 
     /// <summary>
@@ -147,6 +175,8 @@ internal sealed partial class VerificationReviewService(
             throw new DomainException(DomainErrorKind.Forbidden, "A person cannot review their own verification.", CommonErrorCodes.SelfReview);
         }
     }
+
+    private static DomainException PhotoNotFound() => new(DomainErrorKind.NotFound, "The photo does not exist.", ModerationErrorCodes.PhotoNotFoundCode);
 
     private static DomainException NotFound() => new(DomainErrorKind.NotFound, "The verification does not exist.", ModerationErrorCodes.VerificationNotFoundCode);
 

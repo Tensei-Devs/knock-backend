@@ -111,12 +111,16 @@ internal static class ModerationErrorCodes
     public const string InvalidCursorCode = "invalid_review_cursor";
     public const string PhotosUnavailableCode = "photos_unavailable";
     public const string PhoneTakenCode = "phone_already_registered";
+    public const string PhotoNotFoundCode = "photo_not_found";
+    public const string PhotoLinkInvalidCode = "photo_link_invalid";
+    public const string PhotoLinkExpiredCode = "photo_link_expired";
 }
 
 /// <summary>Nombres de los eventos de auditoría de esta spec (R-17 y R-22): sin celular, motivo ni datos de la persona.</summary>
 internal static class ModerationAuditEvents
 {
     public const string VerificationOpened = "verificacion_abierta";
+    public const string VerificationPhotoViewed = "verificacion_foto_vista";
     public const string VerificationDecided = "verificacion_decidida";
     public const string RecoveryDecided = "recuperacion_decidida";
     public const string ReportDecided = "reporte_decidido";

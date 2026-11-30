@@ -53,6 +53,28 @@ internal sealed class AdminVerificacionesController(VerificationReviewService se
         return await service.OpenAsync(Actor(), route.Id!, cancellationToken);
     }
 
+    /// <summary>
+    /// VER-06: una foto descifrada, con el enlace firmado de VER-04. Responde la imagen (<c>image/jpeg</c> o <c>image/png</c>) solo en memoria, sin caché ni cabeceras que la dejen en disco, y registra quién la vio
+    /// antes de descifrarla. 403 <c>photo_link_invalid</c>; 404 <c>verification_not_found</c> o <c>photo_not_found</c>; 410 <c>photo_link_expired</c> o <c>photos_destroyed</c>; 503 <c>audit_unavailable</c> o <c>photos_unavailable</c>.
+    /// </summary>
+    [HttpGet("{id}/fotos/{tipo}")]
+    [EnableRateLimiting(IdentityRateLimits.PanelDecisionPolicy)]
+    [ProducesResponseType(typeof(byte[]), StatusCodes.Status200OK, "image/jpeg", "image/png")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status410Gone, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, _problemJson)]
+    public async Task<IActionResult> Photo([FromRoute] PhotoRoute route, CancellationToken cancellationToken)
+    {
+        Response.Headers.CacheControl = "private, no-store";
+        Response.Headers.XContentTypeOptions = "nosniff";
+        var photo = await service.ReadPhotoAsync(Actor(), route.Id!, route.Tipo!, route.Vence, route.Firma!, cancellationToken);
+        return File(photo.Bytes, photo.ContentType);
+    }
+
     /// <summary>VER-05: aprueba o rechaza con motivo; destruye la llave de las fotos (identidad) o cambia el número (recuperación). 404, 409 <c>verification_already_decided</c>, 503 <c>audit_unavailable</c>.</summary>
     [HttpPost("{id}/decision")]
     [EnableRateLimiting(IdentityRateLimits.PanelDecisionPolicy)]
