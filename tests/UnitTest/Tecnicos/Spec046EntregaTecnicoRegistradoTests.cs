@@ -6,6 +6,8 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using MongoDB.Bson;
 using Xunit;
+using Capture = Knock.UnitTest.Catalog.Spec045CambioDeOficioEntregaTests.Capture;
+using Factory = Knock.UnitTest.Catalog.Spec045CambioDeOficioEntregaTests.Factory;
 
 namespace Knock.UnitTest.Tecnicos;
 
@@ -61,24 +63,5 @@ public sealed class Spec046EntregaTecnicoRegistradoTests
         (await Delivery(handler, configured: false).DeliverAsync(Message(), CancellationToken.None)).Should().Be(ResultadoDeEntrega.Reintentable);
         (await Delivery(handler).DeliverAsync(Message(complete: false), CancellationToken.None)).Should().Be(ResultadoDeEntrega.Rechazado);
         handler.Sent.Should().BeEmpty();
-    }
-
-    private sealed record Posted(string Path, string Body, string Token);
-
-    private sealed class Capture(HttpStatusCode answer) : HttpMessageHandler
-    {
-        public List<Posted> Sent { get; } = [];
-
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            var body = await request.Content!.ReadAsStringAsync(cancellationToken);
-            Sent.Add(new Posted(request.RequestUri!.AbsolutePath, body, request.Headers.Authorization!.Parameter!));
-            return new HttpResponseMessage(answer);
-        }
-    }
-
-    private sealed class Factory(HttpMessageHandler handler) : IHttpClientFactory
-    {
-        public HttpClient CreateClient(string name) => new(handler, disposeHandler: false) { BaseAddress = new Uri("http://identity.test") };
     }
 }
