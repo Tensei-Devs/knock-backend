@@ -23,7 +23,7 @@ public sealed class Spec066BloqueosConversacionTests
     private const string _people = "/api/v1/me/bloqueos";
 
     [Fact]
-    public async Task Block_StoresTheChatLabelAndOneBlockUnderConcurrency_CA_066_01_CA_066_03_CA_066_13()
+    public async Task Block_StoresTheChatLabelAndOneBlockUnderConcurrency_CA_066_01_CA_066_03_CA_066_13_CA_043_E01()
     {
         var counterpart = Guid.NewGuid().ToString("D");
         using var messaging = new MessagingHandler(HttpStatusCode.OK, counterpart);
@@ -239,7 +239,7 @@ public sealed class Spec066BloqueosConversacionTests
     }
 
     [Fact]
-    public async Task BothListsPageIndependentlyWithoutExposingTheOtherOrigin_CA_066_13()
+    public async Task BothListsPageIndependentlyWithoutExposingTheOtherOrigin_CA_066_13_CA_043_E01()
     {
         await using var host = await SafetyHost.StartAsync();
         var documents = new List<BsonDocument>();

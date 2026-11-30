@@ -45,7 +45,7 @@ public class PhoneProtectorTests
     }
 
     [Fact]
-    public void ProtectedValueNeverContainsThePlainPhone_TC_HU_001_13()
+    public void ProtectedValueNeverContainsThePlainPhone_TC_HU_001_13_CA_009_05()
     {
         var protector = new PhoneProtector(PhoneProtectionTestKeys.Keys());
         var phoneBytes = Encoding.UTF8.GetBytes(_phone);
