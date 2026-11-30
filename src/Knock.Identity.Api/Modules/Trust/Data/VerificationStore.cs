@@ -132,6 +132,7 @@ internal sealed class VerificationStore(
             [
                 new CreateIndexModel<BsonDocument>(keys.Ascending(_userIdField).Descending(_createdAtField), new CreateIndexOptions { Name = "usuarioId_1_creadoEn_-1" }),
                 new CreateIndexModel<BsonDocument>(keys.Ascending(_stateField).Ascending("expiraEn"), new CreateIndexOptions { Name = "estado_1_expiraEn_1" }),
+                new CreateIndexModel<BsonDocument>(keys.Ascending(VerificationRetentionStore.RetainUntilField), new CreateIndexOptions { Name = "conservarHasta_1_ttl", ExpireAfter = TimeSpan.Zero }),
                 new CreateIndexModel<BsonDocument>(keys.Ascending("curpHmac"), new CreateIndexOptions<BsonDocument>
                 {
                     Name = "curpHmac_1_vigente",
@@ -144,6 +145,7 @@ internal sealed class VerificationStore(
             [
                 new CreateIndexModel<BsonDocument>(keys.Ascending(_userIdField).Descending("aceptadoEn"), new CreateIndexOptions { Name = "usuarioId_1_aceptadoEn_-1" }),
                 new CreateIndexModel<BsonDocument>(keys.Ascending("verificacionId"), new CreateIndexOptions { Name = "verificacionId_1", Unique = true }),
+                new CreateIndexModel<BsonDocument>(keys.Ascending(VerificationRetentionStore.RetainUntilField), new CreateIndexOptions { Name = "conservarHasta_1_ttl", ExpireAfter = TimeSpan.Zero }),
             ],
             cancellationToken);
     }

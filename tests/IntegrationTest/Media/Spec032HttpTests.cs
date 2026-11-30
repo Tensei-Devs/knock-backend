@@ -172,5 +172,7 @@ public sealed class Spec032HttpTests
         public Task<bool> PublicarAsync(string ruta, byte[] bytes, CancellationToken cancellationToken) => Task.FromResult(true);
 
         public Task BorrarCuarentenaAsync(string nombreBlob, CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task BorrarPublicadaAsync(string ruta, CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }

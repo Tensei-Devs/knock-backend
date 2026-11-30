@@ -116,6 +116,12 @@ internal sealed class AzureMediaBlobStore(BlobServiceClient blobs, IEnlaceSubida
         await _quarantine.GetBlobClient(quarantineBlob).DeleteIfExistsAsync(cancellationToken: cancellationToken);
     }
 
+    public async Task DeleteFileAsync(string fileBlob, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(fileBlob);
+        await _files.GetBlobClient(fileBlob).DeleteIfExistsAsync(cancellationToken: cancellationToken);
+    }
+
     /// <summary>Reads up to <paramref name="capacity"/> bytes; more content than that fills the buffer and the caller sees it.</summary>
     private static async Task<byte[]> ReadAtMostAsync(Stream content, int capacity, CancellationToken cancellationToken)
     {

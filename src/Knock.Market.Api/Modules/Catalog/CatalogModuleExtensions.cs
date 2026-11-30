@@ -1,6 +1,7 @@
 using Knock.Contracts.Catalog;
 using Knock.Hosting.Data;
 using Knock.Hosting.Redis;
+using Knock.Market.Api.Common.Accounts;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Catalog.Data;
 using Knock.Market.Api.Modules.Catalog.Services;
@@ -38,6 +39,7 @@ public static class CatalogModuleExtensions
             services.AddSingleton<ISearchResponseCache>(sp => sp.GetRequiredService<RedisCatalogCache>());
         }
         services.AddSingleton<CatalogStore>();
+        services.AddSingleton<IAccountEraser, CatalogAccountEraser>();
         services.AddSingleton<IActiveOficios>(sp => sp.GetRequiredService<CatalogStore>());
         services.AddOptions<SearchCursorOptions>().BindConfiguration(SearchCursorOptions.SectionName).ValidateOnStart();
         services.AddSingleton<IPostConfigureOptions<SearchCursorOptions>, DevelopmentSearchCursorKey>();

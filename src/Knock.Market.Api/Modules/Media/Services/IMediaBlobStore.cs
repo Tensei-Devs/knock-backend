@@ -34,4 +34,7 @@ internal interface IMediaBlobStore
 
     /// <summary>Removes the quarantine blob (confirmed, rejected, or expired upload).</summary>
     Task DeleteQuarantineAsync(string quarantineBlob, CancellationToken cancellationToken);
+
+    /// <summary>Removes a blob of the final container (account deletion); a missing blob is not an error.</summary>
+    Task DeleteFileAsync(string fileBlob, CancellationToken cancellationToken);
 }

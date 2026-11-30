@@ -1,14 +1,14 @@
 # Tareas 013 — Almacenamiento de archivos, entrega con caché y moderación
 
 > **Estado:** OI-1 y OI-2 implementadas · OI-3 pendiente.
-> **Estado (resumen de la tabla, 2026-11-29):** 1 hecha (T-06); 3 parciales (T-03, T-04, T-05); 2 pendientes (T-01, T-02). El detalle y la evidencia de cada una están en su fila.
+> **Estado (resumen de la tabla, 2026-11-29):** 5 hechas (T-01, T-02, T-03, T-04, T-06); 1 parcial (T-05). El detalle y la evidencia de cada una están en su fila.
 
 | Tarea | Qué se hace | Cubre | Estado |
 |---|---|---|---|
-| T-01 | Crear las dos cuentas de almacenamiento y sus contenedores en Terraform, sin CDN | R-01, R-04 | pendiente |
-| T-02 | Implementar el servicio de enlaces firmados | R-02 · CA-02 | pendiente |
-| T-03 | Implementar la validación (5 MB, JPEG/PNG/WebP), la limpieza de metadatos y la reducción de tamaño | R-03 · CA-01, CA-06 | parcial: OI-2 procesa JPEG/PNG/WebP a JPEG sin metadatos, con fondo blanco y reducción por uso; falta el flujo HTTP de OI-3 |
-| T-04 | Implementar el cliente de moderación compartido con falla cerrada y 503 reintentable | R-05, R-06, R-07 · CA-04, CA-05 | parcial: OI-2 conserva la subida pendiente ante moderación no disponible o tiempo agotado; faltan el cliente real y la respuesta HTTP 503 con Retry-After en OI-3 |
+| T-01 | Crear las dos cuentas de almacenamiento y sus contenedores en Terraform, sin CDN | R-01, R-04 | hecha (verificado 2026-11-29, KNOCK-266): `deploy/modules/shared/main.tf` define la cuenta privada `files` (`allow_nested_items_to_be_public = false`; contenedores `cuarentena`, `archivos`, `imagenes-cuarentena` y `exportaciones`) y la cuenta pública `public_images` (contenedor `imagenes-publicas`, acceso `blob`), sin CDN (ADR-007). Falta aplicarlo y el humo en Azure (spec 032 T-10) |
+| T-02 | Implementar el servicio de enlaces firmados | R-02 · CA-02 | hecha (verificado 2026-11-29, KNOCK-266): SAS de delegación de usuario de un solo blob y de 5 minutos (`AlmacenBlob`: `VigenciaSas`, `GetUserDelegationKeyAsync`; lectura privada en `EnlacesPrivados`); `Spec032SasTests` (`..._CA_013_02`) |
+| T-03 | Implementar la validación (5 MB, JPEG/PNG/WebP), la limpieza de metadatos y la reducción de tamaño | R-03 · CA-01, CA-06 | hecha (verificado 2026-11-29, KNOCK-266): el procesamiento (JPEG/PNG/WebP a JPEG sin metadatos, fondo blanco y reducción por uso) está en `ImageProcessorTests` (`CA_013_01`) y el flujo HTTP existe en `ImagenesController` (specs 032 y 062); el rechazo de más de 5 MB o de un formato falso, con borrado del archivo, en `Spec032SubidaServiceTests` (`CA_013_06`) |
+| T-04 | Implementar el cliente de moderación compartido con falla cerrada y 503 reintentable | R-05, R-06, R-07 · CA-04, CA-05 | hecha (verificado 2026-11-29, KNOCK-266): `ContentSafetyClient` y `ContentSafetyModerator` (módulo `Moderation` de Mercado) con falla cerrada; `ImagenesController` responde 503 `moderation_unavailable` con `Retry-After` y la subida sigue pendiente (`MediaServiceTests`, `CA_013_04` y `CA_013_05`). Falta probarlo contra el recurso real de Azure (spec 031 T-10) |
 | T-05 | Escribir las pruebas de seguridad negativa (incluida la petición anónima a la cuenta privada) | R-04 · CA-03 | parcial: OI-2 cubre archivo malicioso con firma falsa y falla cerrada de moderación; falta la petición anónima a la cuenta privada (CA-03) |
 | T-06 | Crear el índice TTL de `subidas_imagen` (vence solo lo pendiente o rechazado) | R-08 · CA-07 | hecha: índice TTL `expiraEn_1` en `db/044-market-subidas-imagen.js` (`Spec032ImagesScriptTests`) y `Spec013SubidasTtlTests` (CA_013_07, solo CI): a los 7 días alcanza lo pendiente, rechazado e inválido y nunca lo publicado; la prueba no espera al proceso de limpieza de la base |
 

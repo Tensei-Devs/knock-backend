@@ -1,6 +1,7 @@
 using Knock.Contracts.Moderation;
 using Knock.Hosting.Data;
 using Knock.Hosting.Procesos;
+using Knock.Market.Api.Common.Accounts;
 using Knock.Market.Api.Common.Bandeja;
 using Knock.Market.Api.Common.Crypto;
 using Knock.Market.Api.Common.TareasProgramadas;
@@ -122,6 +123,11 @@ public static class RequestsModuleExtensions
     {
         services.AddScoped<AccountDataStore>();
         services.AddScoped<AccountDataService>();
+        services.AddScoped<IDeletedAccountStore, DeletedAccountStore>();
+        services.AddScoped<IAccountEraser, RequestsAccountEraser>();
+        services.AddScoped<EraseDeletedAccount>(provider => provider.GetRequiredService<AccountDataService>().AccountDeletedAsync);
+        services.AddScoped<DeletedAccountsSweeper>();
+        services.AddScoped<IManejadorDeTarea, BarrerCuentasEliminadas>();
         services.AddScoped<DemoTechnicianStore>();
         services.AddScoped<DemoTechnicianSeeder>();
         services.AddScoped<DemoRequestStore>();

@@ -16,7 +16,7 @@
 | T-08 | `SHARED` de `ci-pr.yml` y `ci-deploy.yml` incluye `^src/Knock\.Hosting/` y `CODEOWNERS` agrega `/src/Knock.Hosting/` | R-15 · CA-10 | hecha (2026-11-24, KNOCK-266): `SHARED` de ambos flujos incluye `^src/Knock\.Hosting(\.Data)?/` (cubre también `Knock.Hosting.Data`) y `CODEOWNERS` agrega `/src/Knock.Hosting/` y `/src/Knock.Hosting.Data/`. Revisión por par y `security-reviewer` omitidas por decisión de José (2026-11-24); autorrevisión hecha por el asistente de código con IA (no por una persona): la expresión solo amplía qué servicios se construyen, no concede permisos |
 | T-09 | `**/Knock.Hosting/**/*.cs` en `mutate` de `stryker-config.json` | R-18 · CA-14 | hecha (`stryker-config.json`) |
 | T-10 | Retirar EXC-020 y acotar EXC-007 (sin `TelemetryRedactor.cs`); regenerar `clones-baseline.json` | R-13 · CA-07, CA-08 | hecha en este cambio (`security/exceptions.yaml`: EXC-020 retirada, EXC-007 acotada); la base de clones se regenera con `python scripts/codemap.py --update-baseline` si el CI lo pide |
-| T-11 | `Memoria.md` con la decisión y `docs/arquitectura.md` con la biblioteca | §12 | parcial (la constitución la nombra; revisar `docs/arquitectura.md`) |
+| T-11 | `Memoria.md` con la decisión y `docs/arquitectura.md` con la biblioteca | §12 | parcial (verificado 2026-11-29, KNOCK-266): la constitución nombra la biblioteca y hay entradas en `docs/memoria/` por cada etapa, pero `docs/arquitectura.md` no menciona `Knock.Hosting`, `Knock.Hosting.Data` ni `Knock.Hosting.Mvc`; falta esa sección |
 
 ## Etapa 2 — KNOCK-280
 
