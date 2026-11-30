@@ -2,7 +2,7 @@
 
 ## Qué cambió
 
-`docs/manuales/cliente.md` y `docs/manuales/tecnico.md` se reescribieron para los recorridos reales: pedir servicio con fotos, comparar y elegir cotización, cancelar, cotizar, revisar visitas y cerrar. Se agregaron tres capturas de las pantallas de Flutter en `docs/manuales/capturas/`, generadas con pruebas de widget y datos ficticios. `docs/manuales/panel.md` deja de decir «Capturas pendientes» sin detalle: describe el panel de `sprint-05` y enumera las capturas que faltan y por qué.
+`docs/manuales/cliente.md` y `docs/manuales/tecnico.md` se reescribieron para los recorridos reales: pedir servicio con fotos, comparar y elegir cotización, cancelar, cotizar, revisar visitas y cerrar. Se agregaron tres capturas de las pantallas de Flutter en `docs/manuales/capturas/`, generadas con pruebas de widget y datos ficticios. `docs/manuales/panel.md` deja de decir «Capturas pendientes» sin detalle: describe el panel de `sprint-05` y enumera las capturas que faltan y por qué. `docs/manuales/tecnico-del-sistema.md` hace lo mismo con las capturas del entorno local y del CI.
 
 ## Por qué
 
