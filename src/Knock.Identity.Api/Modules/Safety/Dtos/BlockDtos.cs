@@ -5,7 +5,15 @@ using Microsoft.AspNetCore.Mvc;
 namespace Knock.Identity.Api.Modules.Safety.Dtos;
 
 /// <summary>Una persona bloqueada: su identificador público, el nombre público y cuándo se bloqueó. Nunca teléfono ni otros datos (spec 043, R-19).</summary>
-internal sealed record BlockedPerson(string UsuarioId, string Nombre, DateTime BloqueadoEn);
+internal sealed record BlockedPerson(string UsuarioId, string Nombre, DateTime BloqueadoEn, string BloqueoId);
+
+internal sealed record ChatBlockCreated(string BloqueoId);
+
+internal sealed record ChatBlockedItem(string BloqueoId, string Etiqueta, DateTime BloqueadoEn);
+
+internal sealed record ChatBlockedPage(
+    IReadOnlyList<ChatBlockedItem> Items,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? NextCursor);
 
 /// <summary>Una página de bloqueos; <c>NextCursor</c> falta en la última.</summary>
 internal sealed record BlockedPage(

@@ -88,7 +88,7 @@ internal sealed class EnvioDeMensajeService(
         }
     }
 
-    /// <summary>La moderación falla cerrada (constitución §2.13): rechazo es 422 y cualquier otra cosa que no sea «permitido» (incluida una excepción del moderador) es 503.</summary>
+    /// <summary>La moderación falla cerrada (constitución §2.13): rechazo es 422, tope diario 429 y cualquier otra cosa que no sea «permitido» (incluida una excepción del moderador) es 503.</summary>
     private async Task ModerarAsync(string texto, CancellationToken cancellationToken)
     {
         ModerationResult result;
@@ -101,14 +101,9 @@ internal sealed class EnvioDeMensajeService(
             result = new ModerationResult(ModerationOutcome.Unavailable);
         }
 
-        switch (result.Outcome)
+        if (RechazoDeModeracion.De(result) is { } rejection)
         {
-            case ModerationOutcome.Allowed:
-                return;
-            case ModerationOutcome.Rejected:
-                throw new DomainException(DomainErrorKind.Unprocessable, "The message was rejected by moderation.", CodigosDeConversacion.ContentRejectedCode);
-            default:
-                throw new DomainException(DomainErrorKind.ServiceUnavailable, "Moderation is not available.", CodigosDeConversacion.ModerationUnavailableCode);
+            throw rejection;
         }
     }
 

@@ -238,7 +238,17 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - **El nombre del perfil (spec 017, Aprobada) no se modera:** la constitución pide moderar todo texto que sube una persona; se anota para una revisión de la 017.
 - **Duplicación entre servicios:** hasta llevarla a una biblioteca técnica, un cambio en la moderación se hace dos veces; la prueba de listas idénticas solo cubre la lista.
 
+## Nota de enmienda (2026-11-29, moderación del chat, pendiente de firma)
+Cambia cómo se comparte el código de moderación entre Mercado y Mensajería (R-02, R-18, §7 y §14, decisión 2). Los criterios de aceptación no cambian.
+- **Un solo código fuente, sin copias.** El código vive en `Knock.Market.Api/Modules/Moderation/` (más el filtro de datos personales del módulo Assistant) y el proyecto de Mensajería lo compila como archivos enlazados, en su propio espacio de nombres (`Knock.Messaging.Api.Modules.Moderation`, símbolo `KNOCK_MESSAGING`). Ningún servicio referencia al otro, no se registra una excepción de duplicación y no nace una biblioteca compartida nueva, que pediría cambiar la constitución (§4) y la spec 055.
+- **R-18:** la lista local es un solo archivo incrustado en los dos servicios; son idénticas por construcción.
+- **Interruptor en Mensajería:** `Moderacion:Habilitado` (apagado por omisión), el mismo de Mercado. Encendido, gana a `Moderacion:PermitirSinModeracion`. Apagado, todo queda como antes: `moderation_unavailable`, o guardado sin revisión si ese interruptor está encendido en `Development`.
+- **Topes:** `Moderacion:Limites:LlamadasPorMes` queda en 1000 para Mensajería y 4000 para Mercado, para no pasar de las 5000 llamadas de texto del plan gratuito que comparten.
+- **Respuestas del envío (030, R-13):** el tope diario responde 429 `moderation_limit` y la falla 503 `moderation_unavailable`, ambas con `Retry-After`.
+- **Pendiente de infraestructura:** las expresiones `SHARED` de `ci-pr.yml` y `ci-deploy.yml` no incluyen hoy esas carpetas de Mercado, así que un cambio solo ahí no reconstruye Mensajería. Es un archivo protegido y su cambio va aparte.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-29 (moderación del chat) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)

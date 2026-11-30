@@ -1,3 +1,4 @@
+using System.Globalization;
 using Knock.Hosting.Http;
 using Knock.Messaging.Api.Hosting;
 using Knock.Messaging.Api.Modules.Conversaciones.Domain;
@@ -22,6 +23,11 @@ internal sealed class DomainExceptionHandler : IExceptionHandler
         }
 
         var status = DomainErrors.ToStatusCode(domain.Kind);
+        if (domain.RetryAfterSeconds is { } seconds)
+        {
+            httpContext.Response.Headers.RetryAfter = seconds.ToString(CultureInfo.InvariantCulture);
+        }
+
         await ProblemResponses.WriteAsync(httpContext, status, ReasonPhrases.GetReasonPhrase(status), domain.Code, domain.Extensions);
         return true;
     }

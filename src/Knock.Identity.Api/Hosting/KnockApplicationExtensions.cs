@@ -3,6 +3,7 @@ using Knock.Hosting.ForwardedHeaders;
 using Knock.Hosting.Health;
 using Knock.Hosting.Http;
 using Knock.Hosting.Logging;
+using Knock.Hosting.Mvc;
 using Knock.Hosting.Observability;
 using Knock.Hosting.Procesos;
 using Knock.Hosting.Security;
@@ -57,6 +58,20 @@ internal static class KnockApplicationExtensions
         }
 
         app.UseKnockCors(CorsOptions(app.Services.GetRequiredService<IOptions<SecuritySettings>>().Value.Cors));
+        // Conserva el encabezado de las rutas privadas también cuando el limitador o la autorización cortan antes del controlador.
+        app.Use((context, next) =>
+        {
+            if (context.GetEndpoint()?.Metadata.GetMetadata<PrivateNoStoreAttribute>() is not null)
+            {
+                context.Response.OnStarting(() =>
+                {
+                    context.Response.Headers.CacheControl = PrivateNoStoreAttribute.Value;
+                    return Task.CompletedTask;
+                });
+            }
+
+            return next(context);
+        });
         // La autenticación va antes del limitador para que las políticas por persona (spec 039) lean el `sub`; el 401 lo produce la autorización.
         app.UseAuthentication();
         app.UseRateLimiter();
