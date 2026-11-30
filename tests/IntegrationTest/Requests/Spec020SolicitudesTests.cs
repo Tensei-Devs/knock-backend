@@ -66,7 +66,7 @@ public sealed class Spec020SolicitudesTests
     }
 
     [Fact]
-    public async Task Id_Mal_Formado_Responde_400_R_08()
+    public async Task Id_Mal_Formado_Responde_400_R_08_CA_002_06()
     {
         await using var host = await Spec020Host.StartAsync();
 

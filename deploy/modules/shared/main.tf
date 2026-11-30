@@ -150,6 +150,10 @@ resource "azurerm_container_registry" "this" {
   sku                 = "Basic"
   admin_enabled       = false # cada servicio hace pull con su identidad administrada
   tags                = local.tags
+
+  identity {
+    type = "SystemAssigned"
+  }
 }
 
 # ---- Secretos ----
@@ -168,7 +172,7 @@ resource "azurerm_key_vault" "this" {
   rbac_authorization_enabled = true
   soft_delete_retention_days = 7
   # Se puede destruir y volver a crear en el mismo ciclo de evaluación (ADR-006, punto 6). Ver EXC-012.
-  purge_protection_enabled = false
+  purge_protection_enabled = var.key_vault_purge_protection
   tags                     = local.tags
 }
 
@@ -198,6 +202,10 @@ resource "azurerm_storage_account" "files" {
   min_tls_version                 = "TLS1_2"
   https_traffic_only_enabled      = true
   allow_nested_items_to_be_public = false
+
+  identity {
+    type = "SystemAssigned"
+  }
   # Sin llaves compartidas: todo acceso es con Entra ID y permisos mínimos (CKV2_AZURE_40).
   shared_access_key_enabled       = false
   default_to_oauth_authentication = true
@@ -323,6 +331,10 @@ resource "azurerm_storage_account" "public_images" {
 
   sas_policy {
     expiration_period = "01.00:00:00"
+  }
+
+  identity {
+    type = "SystemAssigned"
   }
 }
 

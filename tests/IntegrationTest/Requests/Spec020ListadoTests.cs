@@ -81,7 +81,7 @@ public sealed class Spec020ListadoTests
     }
 
     [Fact]
-    public async Task Cursor_Y_Limite_Invalidos_CA_020_21()
+    public async Task Cursor_Y_Limite_Invalidos_CA_020_21_CA_002_06()
     {
         await using var host = await Spec020Host.StartAsync();
         await SeedRequestsAsync(host, host.ClientSub, 3);

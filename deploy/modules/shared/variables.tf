@@ -81,3 +81,9 @@ variable "tags" {
   type    = map(string)
   default = {}
 }
+
+variable "key_vault_purge_protection" {
+  description = "Protección contra purga del Key Vault. Irreversible una vez activada (ADR-006, EXC-012)."
+  type        = bool
+  default     = false
+}

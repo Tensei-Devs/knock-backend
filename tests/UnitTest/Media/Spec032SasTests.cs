@@ -42,7 +42,7 @@ public sealed class Spec032SasTests
     }
 
     [Fact]
-    public async Task Enlace_Vencido_No_Escribe_CA_032_03()
+    public async Task Enlace_Vencido_No_Escribe_CA_032_03_CA_013_02()
     {
         using var almacen = CrearAlmacen(out _, out _);
 
