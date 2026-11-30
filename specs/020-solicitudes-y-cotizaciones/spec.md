@@ -344,6 +344,19 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - **Texto vigente:** los montos de una cotización (fijo, rango y visita) se limitan con la sección `Requests:Pricing` (`MinAmount` y `MaxAmount`), con **1** y **200000** por omisión: los valores vigentes, que no cambian. La configuración se valida al arrancar (montos positivos y `MinAmount <= MaxAmount`; también `VisitFeeMin <= VisitFeeMax`), la usan el validador y el dominio, y los motivos de error muestran los valores configurados. Las claves se declaran en `appsettings.json` de Mercado; `deploy/apps` no las sobreescribe porque no hay patrón de pasar límites de negocio por variables de entorno.
 - **Sin cambio de valores, de rutas ni del contrato OpenAPI.**
 
+## Nota de enmienda (2026-11-29, conservación tras eliminar la cuenta)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (conservación tras eliminar la cuenta)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: plazos de conservación de datos personales pedidos por el Tech Lead el 2026-11-29 (KNOCK-104). No es asesoría legal: los plazos son una decisión de producto que José firma.
+- **Decisión (D-E01):** el historial de Mercado (solicitudes, cotizaciones, visitas, ajustes y envíos) se conserva **365 días** después de eliminar la cuenta, porque la otra parte lo necesita para reclamaciones y cobros. Cumplido el plazo, el identificador de la persona se sustituye por un seudónimo al azar que no se puede volver a ligar a ella (disociación) y se quita el texto libre que escribió (motivos, descripciones del trabajo, reporte de «no terminado»); el registro `cuentas_eliminadas` se borra.
+- **R-E06:** al consumir `CuentaEliminada`, Mercado anota la cuenta en `cuentas_eliminadas` (`_id` = `sub`, `eliminadaEn`, `borradaEn`, `intentadaEn`, `seudonimo`) y borra lo que no tiene motivo para conservarse: su uso de IA, sus bitácoras, su lista de espera, sus oficios pedidos, la copia de sus bloqueos, las fotos de sus opiniones y sus respuestas como técnico, los servicios de su perfil y sus archivos (specs 058 y 032).
+- **R-E07:** la tarea recurrente `BarrerCuentasEliminadas` (cada 60 minutos, spec 054) reintenta el borrado de las cuentas con `borradaEn` vacío y, a los 365 días de `eliminadaEn`, disocia y borra el registro. Un fallo en una cuenta no detiene a las demás y se reintenta. La primera la programa `db/020-z-cuentas-eliminadas.js`; `db/relleno/cuentas-eliminadas-mercado.js` anota, a mano y con simulación previa, las cuentas ya eliminadas.
+- **CA-E06:** dada una cuenta eliminada, cuando Mercado consume el evento (aunque llegue repetido), entonces se borran sus datos de uso de IA, bitácoras, listas de espera, oficios pedidos y bloqueos, y los de otras personas no cambian.
+- **CA-E07:** dado un borrado que falló, cuando corre el barrido, entonces se reintenta hasta lograrlo y marca `borradaEn`.
+- **CA-E08:** dada una cuenta con 365 días o más, cuando corre el barrido, entonces su identificador pasa a un seudónimo que empieza con `eliminada-`, se quita el texto libre y se borra el registro; con 364 días no se toca.
+- **CA-E09:** dado un fallo a media disociación, cuando se reintenta, entonces se usa el mismo seudónimo.
+- **CA-E10:** `db/020-z-cuentas-eliminadas.js`, `db/024-z-uso-ia-retencion.js` y `db/032-subidas-imagen-url.js` son idempotentes y dejan una sola tarea de barrido.
+- **No verificado:** que el TTL de Azure DocumentDB borre en el plazo exacto; se confirma con el contenedor de pruebas.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-12
 - [x] Sin conflicto con la constitución
@@ -354,3 +367,4 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - [x] Enmienda 2026-11-29 (precios configurables) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
+- [x] Enmienda 2026-11-29 (conservación tras eliminar la cuenta) — nombre: José Julián Hernández Hernández fecha: 2026-11-29

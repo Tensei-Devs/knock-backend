@@ -100,6 +100,17 @@ internal sealed class MongoMediaFileStore(
         return result.ModifiedCount == 1;
     }
 
+    public async Task<IReadOnlyList<MediaFile>> ListByOwnerAsync(string ownerId, int limit, CancellationToken cancellationToken)
+    {
+        var documents = await Files.Find(Builders<BsonDocument>.Filter.Eq("propietarioId", ownerId), new FindOptions { MaxTime = options.Value.QueryMaxTime })
+            .Limit(limit)
+            .ToListAsync(cancellationToken);
+        return [.. documents.Select(ToDomain)];
+    }
+
+    public Task DeleteAsync(Guid id, CancellationToken cancellationToken) =>
+        Files.DeleteOneAsync(Builders<BsonDocument>.Filter.Eq("archivoId", FileId(id)), cancellationToken);
+
     /// <summary>El identificador de negocio: el <see cref="Guid"/> en 32 hexadecimales minúsculas, sin guiones.</summary>
     internal static string FileId(Guid id) => id.ToString("N", CultureInfo.InvariantCulture);
 

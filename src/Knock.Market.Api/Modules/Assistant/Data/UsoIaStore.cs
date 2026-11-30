@@ -7,6 +7,11 @@ internal sealed record UsageRecord(string UserId, string Function, string Model,
 
 internal sealed class UsoIaStore(IMongoDatabase database) : IUsoIa
 {
+    public const string CollectionName = "uso_ia";
+
+    /// <summary>Días que vive un registro de uso (enmienda 2026-11-29 de la spec 024); el índice TTL lo crea <c>db/024-z-uso-ia-retencion.js</c>.</summary>
+    public const int RetentionDays = 180;
+
     public Task SaveAsync(UsageRecord usage, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(usage);
@@ -28,6 +33,6 @@ internal sealed class UsoIaStore(IMongoDatabase database) : IUsoIa
             doc["motivoRespaldo"] = usage.FallbackReason;
         }
 
-        return database.GetCollection<BsonDocument>("uso_ia").InsertOneAsync(doc, cancellationToken: cancellationToken);
+        return database.GetCollection<BsonDocument>(CollectionName).InsertOneAsync(doc, cancellationToken: cancellationToken);
     }
 }
