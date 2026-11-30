@@ -51,9 +51,26 @@ variable "alert_failed_requests_threshold" {
 }
 
 variable "enable_content_safety" {
-  description = "Crea el recurso de Azure AI Content Safety de la moderación (spec 031) en el SKU gratuito F0. **Apagado por omisión.** Cableado de Market: `enable_content_safety` en `deploy/apps` (debe valer lo mismo)."
+  description = "Crea el recurso de Azure AI Content Safety de la moderación (spec 031) en el SKU gratuito F0. **Apagado por omisión.** Cableado de Market y Mensajería: `enable_content_safety` en `deploy/apps` (debe valer lo mismo)."
   type        = bool
   default     = false
+}
+
+variable "enable_azure_vision" {
+  description = "Crea el recurso de Azure AI Vision (`ComputerVision`, nivel gratuito F0 fijo) de la sugerencia de oficio (spec 067). **Apagado por omisión.** Crearlo requiere la autorización de la persona dueña de la suscripción. Cableado de Market: `enable_azure_vision` en `deploy/apps` (debe valer lo mismo)."
+  type        = bool
+  default     = false
+}
+
+variable "azure_vision_location" {
+  description = "Región del recurso de Azure AI Vision (spec 067, D-01): `westus` admite el análisis de imágenes y F0; está fuera de México y el aviso de privacidad lo dice."
+  type        = string
+  default     = "westus"
+
+  validation {
+    condition     = contains(["westus", "francecentral"], var.azure_vision_location)
+    error_message = "azure_vision_location debe ser una región permitida con análisis de imágenes: westus o francecentral."
+  }
 }
 
 variable "enable_azure_openai" {

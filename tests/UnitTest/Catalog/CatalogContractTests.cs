@@ -24,7 +24,9 @@ public class CatalogContractTests
             "FindActiveTradeAsync(String, CancellationToken) : Task<Nullable<Nullable<ValueTuple`2>>>",
             "FindNeighborhoodAsync(String, CancellationToken) : Task<Nullable<Nullable<ValueTuple`2>>>",
             // Spec 046 (KNOCK-55): oficios activos para el autocompletado de técnicos; solo lectura y devuelve tuplas.
-            "ListActiveTradesAsync(CancellationToken) : Task<IReadOnlyList<ValueTuple`2>>");
+            "ListActiveTradesAsync(CancellationToken) : Task<IReadOnlyList<ValueTuple`2>>",
+            // Spec 067 (KNOCK-266): detección por sinónimos de la spec 027 como respaldo de la sugerencia de oficio; solo lectura y devuelve tuplas.
+            "DetectTradesByTextAsync(String, CancellationToken) : Task<IReadOnlyList<ValueTuple`2>>");
         typeof(NeighborhoodLocator).IsPublic.Should().BeFalse("la consulta interna no es contrato entre módulos");
         typeof(ICatalogApi).GetMethods().Should().NotContain(method => method.ReturnType.ToString().Contains("Colonia", StringComparison.Ordinal));
     }

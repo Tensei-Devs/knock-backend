@@ -97,8 +97,17 @@ Decisiones tomadas en la revisión del 2026-11-04. Quien aprueba la spec las ace
 - **Motivo:** la nota del 2026-11-12 pide emitir `sesion_revocada { sid }` al expulsar la sesión más antigua (R-10). No tiene línea de firma.
 - **Texto vigente:** el requisito de emitir `sesion_revocada` en todas las vías en que una sesión termina lo fija la spec 037 (R-13 y CA-18, nota firmada el 2026-11-24). Esta spec no agrega ni cambia nada: la nota del 2026-11-12 es informativa y su alcance lo cubre esa firma.
 
+## Nota de enmienda (2026-11-29, versión 1.1 del aviso)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (versión 1.1 del aviso)» de la sección Aprobación. Mientras esté sin marcar no se fusiona el cambio de configuración. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** §9 fija las versiones como la constante `1.0` hasta que el texto legal esté vigente y pide una spec para cambiarla. El aviso de privacidad publicado pasa a la versión 1.1 (frontend, landing): suma CURP, mensajes del chat, asistente de IA, sugerencia de oficio con foto y la comprobación de integridad (inactiva).
+- **E-01:** `Consentimientos:AvisoPrivacidad`, `Consentimientos:Opcionales` (spec 039, R-23) y `Verificacion:AvisoVersion` (spec 025, R-09) valen `1.1`. `Consentimientos:Terminos` sigue en `1.0`: los términos no cambian.
+- **E-02:** Los registros ya guardados no se reescriben: conservan la versión que la persona aceptó. No se vuelve a pedir la aceptación a las cuentas existentes; esta spec no lo define. Las cuentas nuevas registran `1.1` y un cambio posterior de un consentimiento opcional guarda `1.1`.
+- **E-03:** Desde el despliegue, `POST /api/v1/me/verificacion` con `versionAviso` `1.0` responde 422 `consent_required` (spec 025). La app que envía `1.1` se publica después del backend.
+- **CA-E01:** Dada la configuración de Identidad, cuando se leen las versiones, entonces el aviso, los opcionales y la verificación valen `1.1` y los términos `1.0`. Prueba: `tests/UnitTest/Identity/Spec015VersionDelAvisoTests.cs` → `Version_Configurada_CA_015_E01`.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
+- [x] Enmienda 2026-11-29 (versión 1.1 del aviso) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

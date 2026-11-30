@@ -2,9 +2,11 @@ using Azure.Core;
 using Azure.Identity;
 using Knock.Hosting.Data;
 using Knock.Hosting.Redis;
+using Knock.Market.Api.Common.Accounts;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Assistant.Data;
 using Knock.Market.Api.Modules.Assistant.Services;
+using Knock.Market.Api.Modules.Assistant.Services.Vision;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
@@ -12,7 +14,7 @@ using MongoDB.Driver;
 namespace Knock.Market.Api.Modules.Assistant;
 
 /// <summary>
-/// Registro del módulo Assistant (spec 024, R-15). No expone rutas ni se agrega al gateway. Con <c>Asistente:Habilitado</c> en falso (por omisión) el cliente responde siempre con la plantilla, sin
+/// Registro del módulo Assistant (specs 024, 052 y 067). Con <c>Asistente:Habilitado</c> en falso (por omisión) el cliente responde siempre con la plantilla, sin
 /// red, Redis ni MongoDB; encendido, registra Redis, MongoDB y el cliente HTTP de Azure OpenAI. Solo este módulo conoce al proveedor (una prueba de arquitectura lo verifica).
 /// </summary>
 public static class AssistantModuleExtensions
@@ -30,6 +32,7 @@ public static class AssistantModuleExtensions
         services.AddSingleton(_ => PlantillaIa.Load());
         services.AddSingleton<IAiClient, AiClient>();
         services.AddKnockMongoDatabase(MongoModule);
+        services.AddSingleton<IAccountEraser>(provider => new AssistantAccountEraser(provider.GetRequiredKeyedService<IMongoDatabase>(MongoModule)));
         services.AddMemoryCache();
         services.TryAddSingleton<IAsistenteCuentas, AsistenteCuentasReal>();
         services.TryAddSingleton<IConversacionesAsistente, UnavailableConversaciones>();
@@ -53,7 +56,38 @@ public static class AssistantModuleExtensions
             services.AddSingleton<IUsoIa, DiscardingUsage>();
         }
 
+        AddSugerenciaOficio(services, configuration);
         return services;
+    }
+
+    /// <summary>
+    /// Sugerencia de oficio (spec 067). Tiene su propio interruptor (<c>SugerenciaOficio:Habilitado</c>, apagado): apagado, la ruta responde con el respaldo y no registra Redis ni el cliente de Azure.
+    /// </summary>
+    private static void AddSugerenciaOficio(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<SugerenciaOficioOptions>().BindConfiguration(SugerenciaOficioOptions.SectionName).ValidateOnStart();
+        services.AddSingleton<IValidateOptions<SugerenciaOficioOptions>, SugerenciaOficioOptionsValidator>();
+        services.AddSingleton(_ => TablaEtiquetaOficio.Load());
+        services.AddSingleton<SugerenciaOficioMetrics>();
+        services.AddScoped<SugerenciaOficioService>();
+        services.AddSingleton<CortacircuitoDeVision>();
+        var options = configuration.GetSection(SugerenciaOficioOptions.SectionName).Get<SugerenciaOficioOptions>() ?? new SugerenciaOficioOptions();
+        if (!options.Habilitado)
+        {
+            services.AddSingleton<IClasificadorDeFoto, ClosedClassifier>();
+            services.AddSingleton<IConsumoSugerencia, ClosedSuggestionQuota>();
+            return;
+        }
+
+        services.AddKnockRedis(Knock.Market.Api.Hosting.MarketRedis.ClientName);
+        // Sin llave (la cuenta tiene `local_auth_enabled=false`): identidad administrada; un TokenCredential ya registrado (pruebas) gana.
+        services.TryAddSingleton<TokenCredential>(_ => new DefaultAzureCredential());
+        services.AddHttpClient<IClasificadorDeFoto, AzureVisionClasificador>(http =>
+        {
+            http.BaseAddress = new Uri(options.Vision.Endpoint!, UriKind.Absolute);
+            http.Timeout = Timeout.InfiniteTimeSpan;
+        });
+        services.AddSingleton<IConsumoSugerencia, ConsumoSugerenciaRedis>();
     }
 
     private static void AddAzure(IServiceCollection services, AssistantOptions options)
@@ -68,6 +102,16 @@ public static class AssistantModuleExtensions
         });
         services.AddSingleton<IConsumoIa, ConsumoIaStore>();
         services.AddSingleton<IUsoIa>(provider => new UsoIaStore(provider.GetRequiredKeyedService<IMongoDatabase>(MongoModule)));
+    }
+
+    private sealed class ClosedClassifier : IClasificadorDeFoto
+    {
+        public Task<IReadOnlyList<EtiquetaDeFoto>?> ClasificarAsync(ReadOnlyMemory<byte> jpeg, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<EtiquetaDeFoto>?>(null);
+    }
+
+    private sealed class ClosedSuggestionQuota : IConsumoSugerencia
+    {
+        public Task<ReservaDeSugerencia> ReservarAsync(string sub, CancellationToken cancellationToken) => Task.FromResult(ReservaDeSugerencia.NoDisponible);
     }
 
     private sealed class ClosedProvider : IProveedorIa

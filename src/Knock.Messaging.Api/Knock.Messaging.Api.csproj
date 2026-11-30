@@ -13,6 +13,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="11.0.0" />
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
     <PackageReference Include="Azure.Monitor.OpenTelemetry.Exporter" Version="1.10.0" />
     <PackageReference Include="MongoDB.Driver" Version="3.14.0" />
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
@@ -20,6 +21,19 @@
     <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.20.1" />
     <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
     <PackageReference Include="StackExchange.Redis" Version="2.13.23" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- El código compartido de moderación cuenta el consumo como `messaging` (spec 031, R-11 y R-17). -->
+    <DefineConstants>$(DefineConstants);KNOCK_MESSAGING</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Moderación de la spec 031: el mismo código fuente de Mercado, sin copias ni referencia entre servicios (una sola lista local y un solo cliente de Content Safety). -->
+    <Compile Include="..\Knock.Market.Api\Modules\Moderation\Data\ModerationStores.cs" Link="Shared\Moderation\ModerationStores.cs" />
+    <Compile Include="..\Knock.Market.Api\Modules\Moderation\Services\*.cs" Link="Shared\Moderation\%(Filename).cs" />
+    <Compile Include="..\Knock.Market.Api\Modules\Assistant\Services\FiltroDatosPersonales.cs" Link="Shared\Moderation\FiltroDatosPersonales.cs" />
+    <EmbeddedResource Include="..\Knock.Market.Api\Modules\Moderation\Services\lista-local.es-MX.txt" Link="Shared\Moderation\lista-local.es-MX.txt" WithCulture="false" LogicalName="lista-local.es-MX.txt" />
   </ItemGroup>
 
   <ItemGroup>

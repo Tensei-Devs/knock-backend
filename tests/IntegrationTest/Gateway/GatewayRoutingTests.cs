@@ -55,6 +55,7 @@ public sealed class GatewayRoutingTests : IAsyncLifetime, IDisposable
         { "POST", "/api/v1/asistente/conversaciones" },
         { "POST", "/api/v1/asistente/resumen-chat" },
         { "POST", "/api/v1/asistente/borrador-cotizacion" },
+        { "POST", "/api/v1/asistente/sugerencia-oficio" },
         { "GET", "/api/v1/asistente/rango-precio" },
         { "GET", "/api/v1/asistente/bitacora/507f1f77bcf86cd799439011" },
         { "PUT", "/api/v1/asistente/bitacora/507f1f77bcf86cd799439011" },
@@ -313,6 +314,15 @@ public sealed class GatewayRoutingTests : IAsyncLifetime, IDisposable
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         _correlationSeen.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task ChatCounterpart_InternalRouteIsNotPublished_CA_066_06()
+    {
+        using var response = await _client!.GetAsync(new Uri("/api/v1/interno/conversaciones/507f1f77bcf86cd799439011/contraparte", UriKind.Relative));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        _requestsSeen.Should().BeEmpty();
     }
 
     [Theory]

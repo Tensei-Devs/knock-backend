@@ -10,6 +10,8 @@ internal static class CodigosDeConversacion
     public const string ConversationClosedCode = "conversation_closed";
     public const string ContentRejectedCode = "content_rejected";
     public const string ModerationUnavailableCode = "moderation_unavailable";
+
+    public const string ModerationLimitCode = "moderation_limit";
     public const string MarketUnavailableCode = "market_unavailable";
     public const string MessageLimitCode = "message_limit";
 

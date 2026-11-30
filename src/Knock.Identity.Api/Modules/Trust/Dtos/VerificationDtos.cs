@@ -12,8 +12,9 @@ internal sealed record CreateVerificationRequest(string? Nivel, bool? AceptaBiom
 
 /// <summary>
 /// Una foto del nivel. <c>urlSubida</c> y <c>venceEn</c> son el enlace firmado de escritura de 5 minutos (R-08). El enlace no se guarda, no se cachea y no se registra.
+/// <c>encabezados</c> son los que la app envía tal cual en el <c>PUT</c> a <c>urlSubida</c>; el <c>Content-Type</c> lo pone ella según la foto.
 /// </summary>
-internal sealed record VerificationPhotoResponse(string Tipo, string Estado, string? UrlSubida, DateTime? VenceEn);
+internal sealed record VerificationPhotoResponse(string Tipo, string Estado, string? UrlSubida, DateTime? VenceEn, IReadOnlyDictionary<string, string> Encabezados);
 
 /// <summary>Respuesta 201 de la creación (R-08).</summary>
 internal sealed record VerificationCreatedResponse(string Id, string Estado, string Nivel, IReadOnlyList<VerificationPhotoResponse> Fotos, DateTime CapturaVenceEn);

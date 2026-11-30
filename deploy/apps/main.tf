@@ -36,10 +36,16 @@ locals {
   kv           = { redis = "redis-password", redis_cs = "redis-connection-string" }
   redis_secret = { ConnectionStrings__KnockRedis = local.kv.redis_cs }
 
-  # Moderación con Content Safety (spec 031): solo con `enable_content_safety`; apagado no se define nada y Market falla cerrado como hoy. La credencial es la identidad administrada (rol abajo).
+  # Moderación con Content Safety (spec 031): solo con `enable_content_safety`; apagado no se define nada y Market y Mensajería se comportan como hoy. La credencial es la identidad administrada (rol abajo).
   content_safety_env = var.enable_content_safety ? {
     Moderacion__Habilitado              = "true"
     Moderacion__ContentSafety__Endpoint = local.infra.content_safety_endpoint
+  } : {}
+
+  # Sugerencia de oficio con Azure AI Vision (spec 067): solo con `enable_azure_vision`; apagado no se define nada y la ruta responde con el respaldo. La credencial es la identidad administrada (rol abajo).
+  azure_vision_env = var.enable_azure_vision ? {
+    SugerenciaOficio__Habilitado       = "true"
+    SugerenciaOficio__Vision__Endpoint = local.infra.azure_vision_endpoint
   } : {}
 
   # Asistente con Azure OpenAI (spec 024): solo con `enable_azure_openai`; apagado no se define nada y el asistente responde con la plantilla como hoy. La credencial es la identidad administrada (rol abajo).
@@ -142,7 +148,7 @@ locals {
       external = false
       # Chat de visita (spec 026): `Chat:Habilitado` no tiene valor por omisión y sin él Mensajería no arranca (KNOCK-291).
       # `Services:Market:BaseUrl` es la dirección interna de Mercado (solo host) para consultar si una conversación está permitida.
-      env = merge(local.runtime, local.forwarded, {
+      env = merge(local.runtime, local.forwarded, local.content_safety_env, {
         Chat__Habilitado          = "true"
         Services__Market__BaseUrl = local.cluster_address.market
         # Cifrado y huella de los tokens de dispositivo (spec 037, R-03): sin versión activa y llaves, `POST /api/v1/dispositivos` responde 503.
@@ -169,7 +175,7 @@ locals {
     market = {
       external = false
       # Cifrado de campos (specs 020 y 022; FieldCipher, sección Security:FieldEncryption): la versión vigente no es secreta y la llave sí.
-      env = merge(local.runtime, local.forwarded, local.seed_demo, local.content_safety_env, local.azure_openai_env, {
+      env = merge(local.runtime, local.forwarded, local.seed_demo, local.content_safety_env, local.azure_openai_env, local.azure_vision_env, {
         Security__FieldEncryption__ActiveVersion = "1"
         # Reparto por oleadas (spec 028): sin este interruptor no corre.
         Oleadas__Habilitado = tostring(var.enable_oleadas)
@@ -310,6 +316,22 @@ resource "azurerm_role_assignment" "identity_exports_delegator" {
 resource "azurerm_role_assignment" "market_content_safety" {
   count                = var.enable_content_safety ? 1 : 0
   scope                = local.infra.content_safety_id
+  role_definition_name = "Cognitive Services User"
+  principal_id         = module.service["market"].identity_principal_id
+}
+
+# Mensajería modera el chat con el mismo recurso y su propia identidad (spec 031, R-02 y R-16): mismo rol, mismo alcance y mismo interruptor.
+resource "azurerm_role_assignment" "messaging_content_safety" {
+  count                = var.enable_content_safety ? 1 : 0
+  scope                = local.infra.content_safety_id
+  role_definition_name = "Cognitive Services User"
+  principal_id         = module.service["messaging"].identity_principal_id
+}
+
+# Mercado llama a Azure AI Vision con su identidad administrada (spec 067): `Cognitive Services User` solo sobre ese recurso y solo con el interruptor encendido.
+resource "azurerm_role_assignment" "market_azure_vision" {
+  count                = var.enable_azure_vision ? 1 : 0
+  scope                = local.infra.azure_vision_id
   role_definition_name = "Cognitive Services User"
   principal_id         = module.service["market"].identity_principal_id
 }

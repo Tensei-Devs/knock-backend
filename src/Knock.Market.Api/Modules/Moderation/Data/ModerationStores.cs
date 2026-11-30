@@ -4,7 +4,11 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 using StackExchange.Redis;
 
+#if KNOCK_MESSAGING
+namespace Knock.Messaging.Api.Modules.Moderation.Data;
+#else
 namespace Knock.Market.Api.Modules.Moderation.Data;
+#endif
 
 internal enum QuotaResult { Reserved, MonthlyExhausted, PersonExhausted, Unavailable }
 

@@ -1,5 +1,6 @@
 using Knock.Hosting.Concurrency;
 using Knock.Hosting.Data;
+using Knock.Market.Api.Common.Bandeja;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Reviews.Domain;
 using Knock.Market.Api.Modules.Reviews.Dtos;
@@ -253,8 +254,9 @@ internal sealed class ReviewStore(
 
             await database.GetCollection<BsonDocument>("outbox").InsertOneAsync(
                 transaction,
-                new BsonDocument { { _id, $"{ReviewRules.ModeratedEvent}:{id}:{nowUtc.Ticks}" }, { "tipo", ReviewRules.ModeratedEvent }, { "agregadoId", id.ToString() }, { "datos", data }, { "estado", "pendiente" }, { "intentos", 0 }, { _created, nowUtc } },
+                DocumentoDeBandeja.Nuevo($"{ReviewRules.ModeratedEvent}:{id}:{nowUtc.Ticks}", ReviewRules.ModeratedEvent, id.ToString(), data, nowUtc),
                 cancellationToken: token);
+            DocumentoDeBandeja.Escrito(ReviewRules.ModeratedEvent);
             return new ReviewModerationResult(ReviewModerationOutcome.Changed, technicianId);
         }, cancellationToken: cancellationToken);
     }
@@ -373,7 +375,7 @@ internal sealed class ReviewStore(
     }
 
     /// <summary>Buzón de salida en la misma transacción; el evento solo lleva identificadores (R-19).</summary>
-    private Task AddEventAsync(IClientSessionHandle session, string type, string aggregateId, ObjectId? visitId, ObjectId? technicianId, DateTime nowUtc, CancellationToken cancellationToken)
+    private async Task AddEventAsync(IClientSessionHandle session, string type, string aggregateId, ObjectId? visitId, ObjectId? technicianId, DateTime nowUtc, CancellationToken cancellationToken)
     {
         var data = new BsonDocument();
         if (visitId is not null)
@@ -386,9 +388,7 @@ internal sealed class ReviewStore(
             data.Add(_technician, technicianId.Value.ToString());
         }
 
-        return database.GetCollection<BsonDocument>("outbox").InsertOneAsync(
-            session,
-            new BsonDocument { { _id, $"{type}:{aggregateId}" }, { "tipo", type }, { "agregadoId", aggregateId }, { "datos", data }, { "estado", "pendiente" }, { "intentos", 0 }, { _created, nowUtc } },
-            cancellationToken: cancellationToken);
+        await database.GetCollection<BsonDocument>("outbox").InsertOneAsync(session, DocumentoDeBandeja.Nuevo($"{type}:{aggregateId}", type, aggregateId, data, nowUtc), cancellationToken: cancellationToken);
+        DocumentoDeBandeja.Escrito(type);
     }
 }

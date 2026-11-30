@@ -13,6 +13,9 @@ internal sealed record LeidoBody(DateTimeOffset? Hasta);
 /// <summary>La otra parte: nombre público y foto, nunca teléfono, correo, <c>sub</c> ni dirección (R-06). <c>fotoUrl</c> viaja siempre, en <c>null</c> cuando no hay.</summary>
 internal sealed record Contraparte(string Nombre, string? FotoUrl);
 
+/// <summary>Datos internos para el bloqueo solicitado por un participante (spec 066).</summary>
+internal sealed record ContraparteInterna(string ContraparteUsuarioId, string Etiqueta);
+
 /// <summary>Cuerpo <c>Conversacion</c> de la spec 030 (§5), visto por quien pide.</summary>
 internal sealed record ConversacionView(
     string ConversacionId,

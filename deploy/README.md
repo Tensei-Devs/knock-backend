@@ -13,6 +13,15 @@ una parte no toque las demás:
 `modules/shared` es el módulo compartido; `modules/service` es un solo módulo de servicio que se instancia una vez
 por servicio, cada una con su identidad administrada y acceso solo a sus secretos (R-05).
 
+## Sugerencia de oficio con Azure AI Vision (spec 067)
+
+Apagada por omisión. Encenderla exige la autorización de la persona dueña de la suscripción y el aviso de privacidad publicado.
+
+1. En el `tfvars` de `deploy/infra` del entorno: `enable_azure_vision = true` (región `azure_vision_location`, `westus` por omisión; el nivel F0 está fijo en el código). Revisar el plan y aplicar: una cuenta `ComputerVision`.
+2. Desplegar la imagen de Mercado que contiene la ruta y, en el `tfvars` de `deploy/apps`, `enable_azure_vision = true`: agrega `SugerenciaOficio__Habilitado`, `SugerenciaOficio__Vision__Endpoint` y el rol `Cognitive Services User` de Mercado sobre esa cuenta. Aplicar. El rol puede tardar unos minutos en valer; mientras, la ruta responde con el respaldo.
+3. Comprobar con una foto propia: `fuente = azure_vision`. Compilar la app con `--dart-define=SUGERENCIA_OFICIO=true`.
+4. Apagar: `enable_azure_vision = false` primero en `deploy/apps` y después en `deploy/infra`.
+
 ## Requisitos
 Terraform >= 1.9, Azure CLI con `az login`, y la región `westus` (las otras permitidas por la suscripción:
 `chilecentral`, `norwayeast`, `francecentral`, `northcentralus`; ADR-006).
@@ -85,7 +94,7 @@ Decisión de José: solo el entorno de dev corre con `ASPNETCORE_ENVIRONMENT=Dev
 | (c) Páginas de excepción y Swagger | Se apagan por configuración: `Errores__ExponerDetalle=false` se manda a los cuatro servicios y evita el mensaje y la traza de excepciones aun en `Development` (clave nueva de `ProblemDetails`). OpenAPI y Scalar solo existen en `Development`, pero los servicios tienen ingreso interno y el gateway solo enruta su lista cerrada de rutas: no se alcanzan desde fuera. **Hueco aceptado en dev:** con `Development` el gateway no envía HSTS. |
 | (d) CORS y URLs | Vienen de deploy (`Cors__Panel__Origen` de `panel_origin`, `Services__*__BaseUrl`, `Imagenes__*`): el `appsettings.Development.json` trae CORS de localhost, pero Azure no usa las direcciones locales porque deploy las sobrescribe con variables de entorno. |
 
-Moderación: con `Development` y `Moderacion:PermitirSinModeracion=true` el chat puede operar sin moderación en dev (la bandera se rechaza fuera de `Development`); no se enciende Content Safety (cuesta).
+Moderación: con `Development` y `Moderacion:PermitirSinModeracion=true` el chat puede operar sin moderación en dev (la bandera se rechaza fuera de `Development`); no se enciende Content Safety (cuesta). Así, hoy los mensajes del chat en dev se guardan **sin revisión**. Con `enable_content_safety=true` (en `deploy/infra` y `deploy/apps`) Mensajería usa Content Safety y ese modo deja de aplicar.
 
 ## Costo y encendido del entorno de dev
 El crédito de Azure es limitado y el gasto es sobre todo Container Apps. Por omisión: 0.25 vCPU y 0.5 GiB por servicio (`resources`), mínimo 0 y máximo 1 réplica en dev (`envs/dev.tfvars`, escala a cero sin tráfico; Redis siempre 1) y sin Front Door ni réplicas extra. Azure OpenAI no se crea (ver `PARA_JOSE.md`).

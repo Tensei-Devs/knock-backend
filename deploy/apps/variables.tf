@@ -145,7 +145,13 @@ variable "enable_push" {
 }
 
 variable "enable_content_safety" {
-  description = "Enciende la moderación con Content Safety en Market (`Moderacion:Habilitado`, spec 031): da el endpoint del recurso y el rol `Cognitive Services User`. Debe valer lo mismo que `enable_content_safety` de `deploy/infra` (que crea el recurso). Apagado por omisión."
+  description = "Enciende la moderación con Content Safety en Market y Mensajería (`Moderacion:Habilitado`, spec 031): da el endpoint del recurso y el rol `Cognitive Services User`. Debe valer lo mismo que `enable_content_safety` de `deploy/infra` (que crea el recurso). Apagado por omisión."
+  type        = bool
+  default     = false
+}
+
+variable "enable_azure_vision" {
+  description = "Enciende la sugerencia de oficio con la foto en Market (`SugerenciaOficio:Habilitado`, spec 067): da el endpoint del recurso y el rol `Cognitive Services User`. Debe valer lo mismo que `enable_azure_vision` de `deploy/infra` (que crea el recurso F0). Apagado por omisión."
   type        = bool
   default     = false
 }

@@ -2,7 +2,11 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
+#if KNOCK_MESSAGING
+namespace Knock.Messaging.Api.Modules.Moderation.Services;
+#else
 namespace Knock.Market.Api.Modules.Assistant.Services;
+#endif
 
 /// <summary>Tipo de dato personal censurado; el orden es la prioridad cuando dos hallazgos se traslapan.</summary>
 internal enum PersonalDataKind

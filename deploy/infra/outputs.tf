@@ -81,6 +81,16 @@ output "content_safety_endpoint" {
   value       = one(azurerm_cognitive_account.content_safety[*].endpoint)
 }
 
+output "azure_vision_id" {
+  description = "Id del recurso de Azure AI Vision; vacío con `enable_azure_vision = false`."
+  value       = one(azurerm_cognitive_account.vision[*].id)
+}
+
+output "azure_vision_endpoint" {
+  description = "Punto de conexión (https) de Azure AI Vision; vacío con `enable_azure_vision = false`."
+  value       = one(azurerm_cognitive_account.vision[*].endpoint)
+}
+
 output "azure_openai_id" {
   description = "Id de la cuenta de Azure OpenAI; vacío con `enable_azure_openai = false`."
   value       = one(azurerm_cognitive_account.openai[*].id)
