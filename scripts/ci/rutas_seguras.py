@@ -4,7 +4,7 @@
 - `ruta_segura`: resuelve la ruta y exige que quede dentro del repositorio (o de otra raíz permitida), para que un `..` o una
   ruta absoluta ajena no lea ni escriba fuera.
 - `rango_seguro`: acepta solo un rango de revisiones simple (`a`, `a..b`, `a...b`) que no empiece con guion, para que nunca se
-  interprete como opción de `git`. La llamada a `git` debe añadir además `--` al final.
+  interprete como opción de `git`. El valor se pasa a `git` por la entrada estándar (`--stdin`) o, si va como argumento, seguido de `--`.
 """
 from __future__ import annotations
 
