@@ -151,7 +151,13 @@ public sealed partial class Spec054SinDestinoArquitecturaTests
             foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly)
                 .Where(field => field.IsLiteral && field.FieldType == typeof(string)))
             {
-                var value = (string)field.GetRawConstantValue()!;
+                // Con la cobertura del CI (ensamblado instrumentado) algunas constantes pierden su valor en los metadatos: se omiten. Si una
+                // expresión de los puntos de escritura dependiera de una de ellas, quedaría sin resolver y la prueba falla igual.
+                if (!TryConstant(field, out var value))
+                {
+                    continue;
+                }
+
                 foreach (var key in new[] { field.Name, $"{type.Name}.{field.Name}" })
                 {
                     if (!constants.TryGetValue(key, out var values))
@@ -165,6 +171,20 @@ public sealed partial class Spec054SinDestinoArquitecturaTests
         }
 
         return constants;
+    }
+
+    private static bool TryConstant(FieldInfo field, out string value)
+    {
+        try
+        {
+            value = (string)field.GetRawConstantValue()!;
+            return value is not null;
+        }
+        catch (NotSupportedException)
+        {
+            value = string.Empty;
+            return false;
+        }
     }
 
     private static List<string> MarketSourceFiles()
