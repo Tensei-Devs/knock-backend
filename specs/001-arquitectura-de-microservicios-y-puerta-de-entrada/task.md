@@ -1,6 +1,8 @@
 # Tareas 001 — Arquitectura de microservicios y puerta de entrada
 
 > **Estado:** hechas (2026-11-04, KNOCK-196). Pendiente: revisión de pares y fusión.
+>
+> **Jira (2026-11-30):** KNOCK-161 (TT-ARQ-03) en Listo: `Knock.Contracts` la usan Identidad, Mercado y Mensajería, y los eventos salen por la bandeja de salida (spec 054); CI completo en verde en `sprint-05` (run 46363442297, commit 149b72ae).
 
 | Tarea | Qué se hace | Cubre | Estado |
 |---|---|---|---|

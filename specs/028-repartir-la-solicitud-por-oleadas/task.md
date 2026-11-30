@@ -2,6 +2,8 @@
 
 > **Estado (resumen de la tabla, 2026-11-29):** 11 hechas (T-01, T-02, T-03, T-04, T-05, T-06, T-07, T-08, T-09, T-10, T-11). El detalle y la evidencia de cada una están en su fila.
 > **Responsable sugerido de la historia:** Guillermo (KNOCK-68). Revisión de par: Alexis.
+>
+> **Jira (2026-11-30):** KNOCK-68 (HU-025) en Listo: `sdd_lint --trace 028` en OK y CI completo en verde en `sprint-05` (run 46363442297, commit 149b72ae).
 
 | Tarea | Qué se hace | Cubre | Depende de | En paralelo con | Responsable sugerido | Estado |
 |---|---|---|---|---|---|---|
