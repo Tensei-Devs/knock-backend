@@ -36,7 +36,7 @@ public sealed class Spec020SolicitudesTests
         stored["direccionCifrada"].AsString.Should().StartWith("1.", "lleva la versión de la llave");
 
         var queued = await host.Database.GetCollection<BsonDocument>("outbox").Find(new BsonDocument("_id", "SolicitudCreada:" + id)).SingleAsync();
-        queued["estado"].AsString.Should().Be("pendiente");
+        queued["estado"].AsString.Should().Be("sin_destino", "SolicitudCreada no tiene entrega (spec 054, enmienda 2026-11-29)");
         queued["datos"]["solicitudId"].AsString.Should().Be(id);
         queued.ToJson().Should().NotContain("fregadero").And.NotContain("Calle Ficticia", "el evento no lleva la descripción ni la dirección");
     }

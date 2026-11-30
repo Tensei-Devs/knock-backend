@@ -1,5 +1,6 @@
 using Knock.Hosting.Concurrency;
 using Knock.Hosting.Data;
+using Knock.Market.Api.Common.Bandeja;
 using Knock.Market.Api.Common.Text;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Catalog.Domain;
@@ -177,20 +178,15 @@ internal sealed class TradeAdminStore(
     }
 
     /// <summary>Escribe <c>CambioDeOficio</c> en la bandeja de salida (misma base y misma transacción que el oficio). Solo identificadores: quién, qué acción y la clave del oficio; nunca sus valores.</summary>
-    private Task AddAuditAsync(IClientSessionHandle transaction, string clave, TradeAuditEvent audit, CancellationToken cancellationToken) =>
-        database.GetCollection<BsonDocument>(OutboxCollection).InsertOneAsync(
+    private async Task AddAuditAsync(IClientSessionHandle transaction, string clave, TradeAuditEvent audit, CancellationToken cancellationToken)
+    {
+        var data = new BsonDocument { { "oficioClave", clave }, { "accion", audit.Created ? CreatedAction : EditedAction }, { "porId", audit.PanelSubject } };
+        await database.GetCollection<BsonDocument>(OutboxCollection).InsertOneAsync(
             transaction,
-            new BsonDocument
-            {
-                { "_id", $"{TradeChangedEvent}:{ObjectId.GenerateNewId()}" },
-                { "tipo", TradeChangedEvent },
-                { "agregadoId", clave },
-                { "datos", new BsonDocument { { "oficioClave", clave }, { "accion", audit.Created ? CreatedAction : EditedAction }, { "porId", audit.PanelSubject } } },
-                { "estado", "pendiente" },
-                { "intentos", 0 },
-                { "creadoEn", audit.AtUtc },
-            },
+            DocumentoDeBandeja.Nuevo($"{TradeChangedEvent}:{ObjectId.GenerateNewId()}", TradeChangedEvent, clave, data, audit.AtUtc),
             cancellationToken: cancellationToken);
+        DocumentoDeBandeja.Escrito(TradeChangedEvent);
+    }
 
     private static bool IsDuplicateKey(MongoException exception) =>
         exception is MongoWriteException { WriteError.Category: ServerErrorCategory.DuplicateKey }

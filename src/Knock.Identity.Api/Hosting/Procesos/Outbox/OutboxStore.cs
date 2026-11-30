@@ -1,3 +1,4 @@
+using Knock.Hosting.Procesos;
 using Knock.Identity.Api.Hosting.Procesos.Reintentos;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -12,10 +13,22 @@ internal sealed class OutboxStore(IMongoDatabase database) : IOutboxStore
     public async Task<bool> AddAsync(IClientSessionHandle session, EventoDeOutbox evento, DateTime now, CancellationToken cancellationToken)
     {
         OutboxReglas.Validate(evento);
+        var noDestination = OutboxReglas.TiposSinDestino.Contains(evento.Tipo);
         var update = Builders<BsonDocument>.Update.SetOnInsert("tipo", evento.Tipo).SetOnInsert("destino", evento.Destino).SetOnInsert("carga", evento.Carga)
-            .SetOnInsert("estado", "pendiente").SetOnInsert("programadaPara", now).SetOnInsert("intentos", 0).SetOnInsert("creadoEn", now).SetOnInsert("actualizadoEn", now);
+            .SetOnInsert("intentos", 0).SetOnInsert("creadoEn", now).SetOnInsert("actualizadoEn", now);
+
+        // Enmienda 2026-11-29: un tipo sin entrega se escribe ya terminal, sin programadaPara (la reserva no lo ve) y con la misma limpieza de 14 días que entregado.
+        update = noDestination
+            ? update.SetOnInsert("estado", ProcesosMetrics.SinDestino).SetOnInsert("limpiarEn", PoliticaDeReintentos.LimpiarEn(now, fallido: false))
+            : update.SetOnInsert("estado", "pendiente").SetOnInsert("programadaPara", now);
         var result = await _events.UpdateOneAsync(session, Builders<BsonDocument>.Filter.Eq("_id", evento.Id), update, new UpdateOptions { IsUpsert = true }, cancellationToken);
-        return result.UpsertedId is not null;
+        var created = result.UpsertedId is not null;
+        if (created && noDestination)
+        {
+            ProcesosMetrics.RecordNoDestination(ProcesosMetrics.Outbox, evento.Tipo);
+        }
+
+        return created;
     }
 
     public async Task<OutboxReservado?> ReserveAsync(DateTime now, CancellationToken cancellationToken)
