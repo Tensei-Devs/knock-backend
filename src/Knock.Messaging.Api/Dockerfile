@@ -17,6 +17,10 @@ COPY src/Knock.Hosting/ src/Knock.Hosting/
 COPY src/Knock.Hosting.Mvc/ src/Knock.Hosting.Mvc/
 COPY src/Knock.Hosting.Data/ src/Knock.Hosting.Data/
 COPY src/Knock.Messaging.Api/ src/Knock.Messaging.Api/
+# Código fuente de moderación compartido con Mercado (spec 031): se compila dentro de Mensajería.
+COPY src/Knock.Market.Api/Modules/Moderation/Data/ModerationStores.cs src/Knock.Market.Api/Modules/Moderation/Data/
+COPY src/Knock.Market.Api/Modules/Moderation/Services/ src/Knock.Market.Api/Modules/Moderation/Services/
+COPY src/Knock.Market.Api/Modules/Assistant/Services/FiltroDatosPersonales.cs src/Knock.Market.Api/Modules/Assistant/Services/
 RUN dotnet publish src/Knock.Messaging.Api/Knock.Messaging.Api.csproj -c Release --no-restore -o /app/publish /p:UseAppHost=false
 
 # ---- Ejecución ----
