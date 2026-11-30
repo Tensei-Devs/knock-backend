@@ -70,6 +70,12 @@ locals {
     { for i, id in var.app_check_allowed_app_ids : "AppCheck__AppsPermitidas__${i}" => id }
   ) : {}
 
+  # Almacenamiento de las exportaciones de datos (spec 039, R-22): solo con `enable_export_storage`; apagado no se define nada y la tarea falla cerrado. La credencial es la identidad administrada (roles abajo).
+  export_storage_env = var.enable_export_storage ? {
+    Exportaciones__Blob__Habilitado = "true"
+    Exportaciones__Blob__CuentaUrl  = trimsuffix(local.infra.storage_account_blob_endpoint, "/")
+  } : {}
+
   # Imágenes públicas (spec 032, R-03): la dirección base sale de la infraestructura compartida; el host se pasa a las specs consumidoras (017: Perfil:HostsFoto).
   images_base_url = local.infra.public_images_base_url
   images_host     = split("/", local.infra.public_images_base_url)[2]
@@ -108,7 +114,7 @@ locals {
       external = false
       # Identity lee la sección Identity:PhoneProtection (PhoneProtectionOptions): llaves numeradas y su versión vigente.
       # Firebase:ProjectId ya trae su valor en appsettings.json (knock-0).
-      env = merge(local.runtime, local.forwarded, local.panel_origin, local.seed_demo, {
+      env = merge(local.runtime, local.forwarded, local.panel_origin, local.seed_demo, local.export_storage_env, {
         Identity__PhoneProtection__EncryptionKeyVersion = "1"
         # Cifrado del secreto TOTP del panel (spec 033, R-26): la versión vigente no es secreta y la llave sí.
         PanelTotp__KeyVersion                     = "1"
@@ -288,7 +294,6 @@ resource "azurerm_role_assignment" "market_quarantine" {
   principal_id         = module.service["market"].identity_principal_id
 }
 
-# Identidad escribe las exportaciones de datos (spec 039, R-22) solo en `exportaciones` y firma el enlace de 24 horas con `Storage Blob Delegator`.
 # Flujo privado de fotos de solicitud (specs 058 y 062): Mercado escribe y lee solo en `cuarentena` y `archivos` (sin llaves; los enlaces de subida y de lectura son SAS de delegación de usuario).
 resource "azurerm_role_assignment" "market_media" {
   for_each             = { cuarentena = local.infra.media_quarantine_container_id, archivos = local.infra.media_files_container_id }
@@ -306,6 +311,7 @@ resource "azurerm_role_assignment" "identity_curp_kek" {
   principal_id         = module.service["identity"].identity_principal_id
 }
 
+# Identidad escribe las exportaciones de datos (spec 039, R-22) solo en `exportaciones` y firma el enlace de 24 horas con `Storage Blob Delegator`.
 resource "azurerm_role_assignment" "identity_exports" {
   scope                = local.infra.exports_container_id
   role_definition_name = "Storage Blob Data Contributor"

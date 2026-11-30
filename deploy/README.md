@@ -22,6 +22,15 @@ Apagada por omisión. Encenderla exige la autorización de la persona dueña de 
 3. Comprobar con una foto propia: `fuente = azure_vision`. Compilar la app con `--dart-define=SUGERENCIA_OFICIO=true`.
 4. Apagar: `enable_azure_vision = false` primero en `deploy/apps` y después en `deploy/infra`.
 
+## Descarga de datos propios (spec 039)
+
+Apagada por omisión. El contenedor privado `exportaciones`, su borrado a los 7 días y los dos roles de Identidad ya están descritos en `infra` y `apps`; encenderla exige la autorización de la persona dueña de la suscripción.
+
+1. Comprobar que `infra` y `apps` están aplicados con ese contenedor y esos roles.
+2. Desplegar la imagen de Identidad que contiene el almacén y, en el `tfvars` de `deploy/apps`, `enable_export_storage = true`: agrega `Exportaciones__Blob__Habilitado` y `Exportaciones__Blob__CuentaUrl`. Revisar el plan y aplicar. Los roles pueden tardar unos minutos en valer; mientras, la tarea se reintenta.
+3. Comprobar con una cuenta de prueba propia: pedir la exportación, recibir el aviso y descargar el ZIP con el enlace de `GET /api/v1/me/exportaciones/ultima`.
+4. Apagar: `enable_export_storage = false`.
+
 ## Requisitos
 Terraform >= 1.9, Azure CLI con `az login`, y la región `westus` (las otras permitidas por la suscripción:
 `chilecentral`, `norwayeast`, `francecentral`, `northcentralus`; ADR-006).

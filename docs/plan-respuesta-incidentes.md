@@ -87,6 +87,7 @@ Se cambian en la variable de Terraform de `deploy/apps` y se aplican como en el 
 | Avisos push | `enable_push` | `Notificaciones:PushHabilitado` | No se envían avisos push |
 | Reparto por oleadas (encendido por omisión) | `enable_oleadas` | `Oleadas:Habilitado` | El reparto no corre |
 | Verificación de CURP con Key Vault | `enable_curp_keyvault` | `Verificacion:KeyVault:Habilitado` | Guardar verificaciones responde 503 |
+| Descarga de datos propios | `enable_export_storage` | `Exportaciones:Blob:Habilitado` | La exportación no se completa y una ya lista responde 503; los enlaces ya emitidos siguen valiendo hasta que vencen (24 horas) |
 
 No se enciende `Moderacion:PermitirSinModeracion` para salir de un incidente.
 
