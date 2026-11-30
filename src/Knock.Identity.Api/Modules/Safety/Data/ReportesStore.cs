@@ -34,6 +34,10 @@ internal sealed class ReportesStore(
     IOptions<KnockMongoOptions> mongoOptions) : IWarningCounter
 {
     public const string ReportsCollection = "reportes";
+
+    /// <summary>Días que se conserva un reporte decidido (enmienda 2026-11-29 de la spec 043); coincide con <c>db/043-z-reportes-retencion.js</c>.</summary>
+    public const int RetentionDays = 730;
+
     private const string _reporterField = "reportaId";
     private const string _reportedField = "reportadoId";
     private const string _stateField = "estado";
@@ -51,6 +55,10 @@ internal sealed class ReportesStore(
         Reports.Indexes.CreateManyAsync(
             [
                 new CreateIndexModel<BsonDocument>(Builders<BsonDocument>.IndexKeys.Ascending("gravedad").Ascending(_stateField).Ascending(_createdField), new CreateIndexOptions { Name = "gravedad_1_estado_1_creadoEn_1" }),
+                // Retención (enmienda 2026-11-29 de la spec 043): un reporte decidido se borra a los 730 días de la decisión; los abiertos y en apelación no vencen.
+                new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending("decision.decididoEn"),
+                    new CreateIndexOptions<BsonDocument> { Name = "decision_decididoEn_1_ttl", ExpireAfter = TimeSpan.FromDays(RetentionDays), PartialFilterExpression = Builders<BsonDocument>.Filter.Eq(_stateField, "decidido") }),
                 new CreateIndexModel<BsonDocument>(Builders<BsonDocument>.IndexKeys.Ascending(_reportedField), new CreateIndexOptions { Name = "reportadoId_1" }),
                 new CreateIndexModel<BsonDocument>(Builders<BsonDocument>.IndexKeys.Ascending(_reporterField), new CreateIndexOptions { Name = "reportaId_1" }),
                 new CreateIndexModel<BsonDocument>(

@@ -2,20 +2,23 @@ using FluentValidation;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Requests.Domain;
 using Knock.Market.Api.Modules.Requests.Dtos;
+using Microsoft.Extensions.Options;
 
 namespace Knock.Market.Api.Modules.Requests.Validators;
 
-/// <summary>Formato de <c>POST /visitas/{id}/cotizacion-final</c> (spec 049, R-13): precio entero positivo y descripción de 8 a 500 caracteres. Nunca repite el valor.</summary>
+/// <summary>Formato de <c>POST /visitas/{id}/cotizacion-final</c> (spec 049, R-13): precio dentro de los límites configurados y descripción de 8 a 500 caracteres. Nunca repite el valor.</summary>
 internal sealed class FinalQuoteBodyValidator : AbstractValidator<FinalQuoteBody>
 {
     public const string RequiredReason = "Required.";
     public const string FormatReason = "The value is not valid.";
 
-    public FinalQuoteBodyValidator()
+    public FinalQuoteBodyValidator(IOptions<FinalQuoteOptions> pricing)
     {
+        var options = pricing.Value;
         RuleFor(x => x.Precio).Cascade(CascadeMode.Stop)
             .NotNull().WithMessage(RequiredReason)
-            .InclusiveBetween(FinalQuoteRules.MinPrice, FinalQuoteRules.MaxPrice).WithMessage(FormatReason);
+            .InclusiveBetween(options.MinPrice, options.MaxPrice)
+            .WithMessage($"The price must be a whole number of pesos between {options.MinPrice} and {options.MaxPrice}.");
         RuleFor(x => x.Descripcion).Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(RequiredReason)
             .Must(value => value!.Trim().Length is >= FinalQuoteRules.MinDescription and <= FinalQuoteRules.MaxDescription).WithMessage(FormatReason);
@@ -34,17 +37,19 @@ internal sealed class DecisionBodyValidator : AbstractValidator<DecisionBody>
             .Must(FinalQuoteRules.IsDecision).WithMessage(FormatReason);
 }
 
-/// <summary>Formato de <c>POST /cotizaciones/{id}/ajuste-precio</c> (spec 049, R-08): el mínimo sobre el tope se comprueba en el servicio, que conoce el tope.</summary>
+/// <summary>Formato de <c>POST /cotizaciones/{id}/ajuste-precio</c> (spec 049, R-08): el monto dentro de los límites configurados; el mínimo sobre el tope lo comprueba el servicio, que conoce el tope.</summary>
 internal sealed class AdjustmentBodyValidator : AbstractValidator<AdjustmentBody>
 {
     public const string RequiredReason = "Required.";
     public const string FormatReason = "The value is not valid.";
 
-    public AdjustmentBodyValidator()
+    public AdjustmentBodyValidator(IOptions<FinalQuoteOptions> pricing)
     {
+        var options = pricing.Value;
         RuleFor(x => x.MontoNuevo).Cascade(CascadeMode.Stop)
             .NotNull().WithMessage(RequiredReason)
-            .InclusiveBetween(FinalQuoteRules.MinPrice, FinalQuoteRules.MaxPrice).WithMessage(FormatReason);
+            .InclusiveBetween(options.MinPrice, options.MaxPrice)
+            .WithMessage($"The amount must be a whole number of pesos between {options.MinPrice} and {options.MaxPrice}.");
         RuleFor(x => x.Motivo).Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(RequiredReason)
             .Must(value => value!.Trim().Length is >= FinalQuoteRules.MinReason and <= FinalQuoteRules.MaxReason).WithMessage(FormatReason);

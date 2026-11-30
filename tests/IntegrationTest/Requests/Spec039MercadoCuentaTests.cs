@@ -179,6 +179,8 @@ public sealed class Spec039MercadoCuentaTests
         var openRequest = await SeedRequestAsync(host, person, "enviada");
         var quote = await SeedQuoteAsync(host, await SeedRequestAsync(host, other, "cotizando"), person, "aceptada");
         var otherRequest = await SeedRequestAsync(host, other, "terminada");
+        await Collection(host, "tecnicos_confianza").InsertManyAsync(
+            [new BsonDocument { { "clienteId", person }, { "tecnicoId", ObjectId.GenerateNewId() } }, new BsonDocument { { "clienteId", other }, { "tecnicoId", ObjectId.GenerateNewId() } }]);
 
         using var first = await SendAsync(host, HttpMethod.Post, person, "eliminada", Token(person));
         using var second = await SendAsync(host, HttpMethod.Post, person, "eliminada", Token(person));
@@ -197,6 +199,8 @@ public sealed class Spec039MercadoCuentaTests
         (await Collection(host, "solicitudes").Find(Builders<BsonDocument>.Filter.Eq("_id", openRequest)).SingleAsync())["estado"].AsString.Should().Be("cancelada");
         (await Collection(host, "cotizaciones").Find(Builders<BsonDocument>.Filter.Eq("_id", quote)).SingleAsync()).Contains("nota").Should().BeFalse();
         (await Collection(host, "solicitudes").Find(Builders<BsonDocument>.Filter.Eq("_id", otherRequest)).SingleAsync())["descripcion"].AsString.Should().NotBeEmpty();
+        var trusted = await Collection(host, "tecnicos_confianza").Find(Builders<BsonDocument>.Filter.Empty).ToListAsync();
+        trusted.Should().ContainSingle().Which["clienteId"].AsString.Should().Be(other);
     }
 
     [Fact]

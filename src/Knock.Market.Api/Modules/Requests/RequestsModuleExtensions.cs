@@ -1,6 +1,7 @@
 using Knock.Contracts.Moderation;
 using Knock.Hosting.Data;
 using Knock.Hosting.Procesos;
+using Knock.Market.Api.Common.Accounts;
 using Knock.Market.Api.Common.Bandeja;
 using Knock.Market.Api.Common.Crypto;
 using Knock.Market.Api.Common.TareasProgramadas;
@@ -23,22 +24,14 @@ public static class RequestsModuleExtensions
     public static IServiceCollection AddRequestsModule(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
-        services.AddOptions<OleadasOptions>()
-            .BindConfiguration(OleadasOptions.SectionName)
-            .Validate(options => options.IsValid(), "Oleadas values must be positive and MejorOrdenados + 2 must not exceed TamanoOleada.")
-            .ValidateOnStart();
-        services.AddOptions<SolicitudesOptions>()
-            .BindConfiguration(SolicitudesOptions.SectionName)
-            .Validate(options => options.IsValid(), "Solicitudes:HorasVencimiento must be 1 to 168 and Solicitudes:MinutosBarrido 1 to 1440.")
-            .ValidateOnStart();
-        services.AddOptions<QuotePricingOptions>().BindConfiguration(QuotePricingOptions.SectionName);
+        AddRequestsOptions(services);
         services.AddKnockMongoDatabase(ModuleKey);
         services.AddScoped<ITareasProgramadasStore>(provider => new TareasProgramadasStore(provider.GetRequiredKeyedService<IMongoDatabase>(ModuleKey)));
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<ITechnicianDirectory, MongoTechnicianDirectory>();
         services.AddScoped<IQuoteRequestReader, MongoQuoteRequestReader>();
         services.AddScoped<QuoteValidator>();
-        services.AddScoped<INoteModerator, UnavailableNoteModerator>();
+        services.AddScoped<INoteModerator, ContentNoteModerator>();
         services.AddScoped<IQuoteWriter, QuoteStore>();
         services.AddScoped<QuoteStore>();
         services.AddScoped<MyQuotesService>();
@@ -105,10 +98,36 @@ public static class RequestsModuleExtensions
         return services.AddAccountDataAndDemoServices();
     }
 
+    /// <summary>Opciones del módulo: cada sección se valida al arrancar (valores históricos por omisión) para que una configuración inválida no llegue a una petición.</summary>
+    private static void AddRequestsOptions(IServiceCollection services)
+    {
+        services.AddOptions<OleadasOptions>()
+            .BindConfiguration(OleadasOptions.SectionName)
+            .Validate(options => options.IsValid(), "Oleadas values must be positive and MejorOrdenados + 2 must not exceed TamanoOleada.")
+            .ValidateOnStart();
+        services.AddOptions<SolicitudesOptions>()
+            .BindConfiguration(SolicitudesOptions.SectionName)
+            .Validate(options => options.IsValid(), "Solicitudes:HorasVencimiento must be 1 to 168 and Solicitudes:MinutosBarrido 1 to 1440.")
+            .ValidateOnStart();
+        services.AddOptions<QuotePricingOptions>()
+            .BindConfiguration(QuotePricingOptions.SectionName)
+            .Validate(options => options.IsValid(), "Requests:Pricing amounts must be positive with MinAmount <= MaxAmount and VisitFeeMin <= VisitFeeMax.")
+            .ValidateOnStart();
+        services.AddOptions<FinalQuoteOptions>()
+            .BindConfiguration(FinalQuoteOptions.SectionName)
+            .Validate(options => options.IsValid(), "Requests:FinalQuote values must be positive with MinPrice <= MaxPrice and a positive MinRaise.")
+            .ValidateOnStart();
+    }
+
     private static IServiceCollection AddAccountDataAndDemoServices(this IServiceCollection services)
     {
         services.AddScoped<AccountDataStore>();
         services.AddScoped<AccountDataService>();
+        services.AddScoped<IDeletedAccountStore, DeletedAccountStore>();
+        services.AddScoped<IAccountEraser, RequestsAccountEraser>();
+        services.AddScoped<EraseDeletedAccount>(provider => provider.GetRequiredService<AccountDataService>().AccountDeletedAsync);
+        services.AddScoped<DeletedAccountsSweeper>();
+        services.AddScoped<IManejadorDeTarea, BarrerCuentasEliminadas>();
         services.AddScoped<DemoTechnicianStore>();
         services.AddScoped<DemoTechnicianSeeder>();
         services.AddScoped<DemoRequestStore>();

@@ -57,9 +57,23 @@ internal sealed class InMemoryMediaBlobStore : IMediaBlobStore
         return Task.CompletedTask;
     }
 
-    public Task DeleteQuarantineAsync(string quarantineBlob, CancellationToken cancellationToken)
+    public Task<byte[]?> DownloadFileAsync(string fileBlob, CancellationToken cancellationToken) => Task.FromResult(GetBlob(fileBlob));
+
+    /// <summary>Simula un almacenamiento caído en los borrados.</summary>
+    public bool FailDeletes { get; set; }
+
+    public Task DeleteQuarantineAsync(string quarantineBlob, CancellationToken cancellationToken) => Delete(quarantineBlob);
+
+    public Task DeleteFileAsync(string fileBlob, CancellationToken cancellationToken) => Delete(fileBlob);
+
+    private Task Delete(string blob)
     {
-        _blobs.TryRemove(quarantineBlob, out _);
+        if (FailDeletes)
+        {
+            throw new IOException("Blob storage is unavailable.");
+        }
+
+        _blobs.TryRemove(blob, out _);
         return Task.CompletedTask;
     }
 

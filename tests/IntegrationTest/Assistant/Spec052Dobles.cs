@@ -32,10 +32,10 @@ internal sealed class DobleCuentas(bool technician) : IAsistenteCuentas
     public Task<bool> IsTechnicianAsync(string sub, CancellationToken cancellationToken) => Task.FromResult(technician);
 }
 
-internal sealed class DobleConversaciones : IConversacionesAsistente
+internal sealed class DobleConversaciones(string? transcript = null) : IConversacionesAsistente
 {
     public Task<ConversationAccess> GetForTechnicianAsync(string conversationId, string sub, CancellationToken cancellationToken) =>
-        Task.FromResult(new ConversationAccess(ConversationAccessStatus.Ok, "Cliente: se rompió el grifo"));
+        Task.FromResult(new ConversationAccess(ConversationAccessStatus.Ok, transcript ?? "Cliente: se rompió el grifo"));
 }
 
 internal sealed class DobleSolicitudes : ISolicitudesAsistente

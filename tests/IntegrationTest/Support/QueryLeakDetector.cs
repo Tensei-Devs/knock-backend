@@ -64,6 +64,12 @@ internal sealed class QueryTraceCapture
         services.ConfigureOpenTelemetryTracerProvider(tracing =>
             tracing.AddProcessor(new SimpleActivityExportProcessor(new TraceExporter(_traces, _exported))));
 
+    public async Task<IReadOnlyList<Dictionary<string, object?>>> ReadServerSpansAsync()
+    {
+        await _exported.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        return _traces.ToArray();
+    }
+
     public async Task AssertNoQueryAsync()
     {
         await _exported.Task.WaitAsync(TimeSpan.FromSeconds(10));

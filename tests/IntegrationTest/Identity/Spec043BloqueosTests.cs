@@ -29,7 +29,7 @@ public sealed class Spec043BloqueosTests
         items[0].GetProperty("usuarioId").GetString().Should().Be(target);
         items[0].GetProperty("nombre").GetString().Should().Be("Demo Bloqueada");
         items[0].GetProperty("bloqueadoEn").GetDateTimeOffset().Should().BeCloseTo(DateTimeOffset.UtcNow, TimeSpan.FromMinutes(1));
-        items[0].EnumerateObject().Select(p => p.Name).Should().BeEquivalentTo(["usuarioId", "nombre", "bloqueadoEn"], "solo identificador, nombre público y fecha (R-19)");
+        items[0].EnumerateObject().Select(p => p.Name).Should().BeEquivalentTo(["usuarioId", "nombre", "bloqueadoEn", "bloqueoId"], "BLO-03 agrega el identificador opaco conforme a la enmienda de la 043");
     }
 
     [Fact]

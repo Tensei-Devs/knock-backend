@@ -131,18 +131,6 @@ excepciones:
     creada: 2026-11-04
     vence: 2027-01-31
     plan: agregar un NSG con las reglas que exige Container Apps cuando la spec 006 defina la política de red.
-  - id: EXC-016
-    herramienta: jscpd
-    regla: duplicación textual (y huella estructural de codemap)
-    alcance: src/Knock.Gateway/Hosting/CorsExtensions.cs (ProblemResponses.cs salió a Knock.Hosting en KNOCK-266; marcadores jscpd:ignore-start/end con EXC-016; los parámetros de validación del JWT pasaron a Knock.Hosting en KNOCK-281)
-    justificacion: >-
-      El gateway necesita la misma respuesta ProblemDetails de error, la misma lectura de los proxies de confianza y los mismos parámetros de validación del JWT que Market (spec 009); cada servicio es
-      desplegable por separado (spec 001) y no comparten código técnico todavía. La duplicación es intencional y temporal. Evidencia: PR de KNOCK-204 y la lista
-      de duplicados de `codemap.py --check`.
-    responsable: José Guillermo Rangel Hernández
-    creada: 2026-11-04
-    vence: 2027-01-15
-    plan: renovada el 2026-11-24 hasta 2027-01-15 (KNOCK-266). Los parámetros de validación del JWT y los proxies de confianza ya están en Knock.Hosting; faltan `ProblemResponses` y `CorsExtensions` del gateway (spec 055 T-17). Cada PR que mueve una pieza quita sus marcadores; al mover ambas se retira la excepción.
   - id: EXC-017
     herramienta: revisión de arquitectura (modelo de amenazas, KNOCK-78)
     regla: acceso de red público del clúster de MongoDB (DB-5 y H-04 del modelo de amenazas)
@@ -320,7 +308,7 @@ excepciones:
   - id: EXC-034
     herramienta: checkov
     regla: CKV2_AZURE_22
-    alcance: deploy/infra/main.tf (cuentas de Content Safety y Azure OpenAI; solo existen con enable_content_safety o enable_azure_openai)
+    alcance: deploy/infra/main.tf (cuentas de Content Safety, Azure OpenAI y Azure AI Vision; solo existen con enable_content_safety, enable_azure_openai o enable_azure_vision)
     justificacion: >-
       La llave propia (CMK) de Azure AI exige que el Key Vault tenga borrado temporal y protección contra purga. El Key Vault de Knock tiene la protección apagada; activarla es irreversible e impide destruir y recrear el ambiente (ADR-006).
       Las cuentas quedan con el cifrado en reposo administrado por Microsoft, sin llaves compartidas (local_auth_enabled = false) y con identidad administrada.
@@ -329,3 +317,16 @@ excepciones:
     creada: 2026-11-27
     vence: 2026-12-25
     plan: antes de vencer, decidir si el ambiente se conserva; si se conserva y se activa la protección contra purga, restaurar la llave propia; si no, apagar o destruir las cuentas, o renovar solo con nueva aprobación.
+  - id: EXC-035
+    herramienta: sonarcloud
+    regla: terraform:S6329 (checks equivalentes de acceso de red público en servicios cognitivos, p. ej. CKV_AZURE_134)
+    alcance: acceso de red público de las cuentas de Azure AI en deploy/infra/main.tf (Content Safety y Azure OpenAI, variable cognitive_public_network_access en true; Azure AI Vision de la spec 067); solo existen con su interruptor enable_* encendido
+    justificacion: >-
+      Sin Private Endpoint, cerrar el acceso público deja a Mercado sin los servicios de IA, y el endpoint privado tiene costo.
+      Las cuentas no tienen llaves locales (local_auth_enabled = false): solo entra una identidad de Entra ID con rol asignado sobre la cuenta.
+      Evidencia: deploy/infra/main.tf (local_auth_enabled = false en cada cuenta) y deploy/apps/main.tf (asignaciones de rol de la identidad de Mercado). No se ejecutó ningún apply.
+      Autorizada por José el 2026-11-29 junto con las excepciones recomendadas.
+    responsable: José Julián Hernández Hernández
+    creada: 2026-11-29
+    vence: 2027-01-31
+    plan: revisar al terminar la evaluación; apagar o destruir las cuentas, o poner cognitive_public_network_access en false con un endpoint privado y retirar esta excepción; renovar solo con nueva aprobación.

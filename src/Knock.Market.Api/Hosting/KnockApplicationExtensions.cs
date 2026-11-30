@@ -7,6 +7,7 @@ using Knock.Hosting.Observability;
 using Knock.Hosting.Procesos;
 using Knock.Hosting.Security;
 using Knock.Market.Api.Common.Errors;
+using Knock.Market.Api.Modules.Assistant.Services.Vision;
 using Microsoft.Extensions.Options;
 using Serilog;
 
@@ -34,7 +35,7 @@ internal static class KnockApplicationExtensions
             .AddKnockHealth()
             .AddKnockMongo()
             .AddKnockModules(builder.Configuration, builder.Environment.IsDevelopment())
-            .AddKnockObservability(builder.Configuration, builder.Environment, typeof(KnockApplicationExtensions).Assembly, "knock-market", ProcesosMetrics.MeterName);
+            .AddKnockObservability(builder.Configuration, builder.Environment, typeof(KnockApplicationExtensions).Assembly, "knock-market", ProcesosMetrics.MeterName, SugerenciaOficioMetrics.MeterName);
         return builder;
     }
 

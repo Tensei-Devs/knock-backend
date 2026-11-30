@@ -34,7 +34,7 @@ internal static class ServiceContractHosts
         ["Busqueda:Cursor:Key"] = RandomKey(),
     }));
 
-    public static WebApplicationFactory<MessagingApi::Program> Messaging() => new MessagingHost(Settings(new()));
+    public static WebApplicationFactory<MessagingApi::Program> Messaging() => new MessagingHost(Settings([]));
 
     private static Dictionary<string, string?> Settings(Dictionary<string, string?> extra)
     {

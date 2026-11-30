@@ -55,6 +55,7 @@ public sealed class GatewayRoutingTests : IAsyncLifetime, IDisposable
         { "POST", "/api/v1/asistente/conversaciones" },
         { "POST", "/api/v1/asistente/resumen-chat" },
         { "POST", "/api/v1/asistente/borrador-cotizacion" },
+        { "POST", "/api/v1/asistente/sugerencia-oficio" },
         { "GET", "/api/v1/asistente/rango-precio" },
         { "GET", "/api/v1/asistente/bitacora/507f1f77bcf86cd799439011" },
         { "PUT", "/api/v1/asistente/bitacora/507f1f77bcf86cd799439011" },
@@ -276,7 +277,7 @@ public sealed class GatewayRoutingTests : IAsyncLifetime, IDisposable
     [InlineData("/api/v1/conversaciones/507f1f77bcf86cd799439011/mensajes", "mensajeria")]
     [InlineData("/api/v1/dispositivos", "mensajeria")]
     [InlineData("/api/v1/me/preferencias-avisos", "mensajeria")]
-    public async Task Request_IsRoutedToTheRightService_CA_02(string path, string expectedService)
+    public async Task Request_IsRoutedToTheRightService_CA_02_CA_001_02(string path, string expectedService)
     {
         var response = await _client!.GetAsync(new Uri(path, UriKind.Relative));
 
@@ -285,7 +286,7 @@ public sealed class GatewayRoutingTests : IAsyncLifetime, IDisposable
     }
 
     [Fact]
-    public async Task Request_WithoutCorrelationId_GetsOneAndTheServiceSeesIt_CA_02()
+    public async Task Request_WithoutCorrelationId_GetsOneAndTheServiceSeesIt_CA_02_CA_001_02()
     {
         var response = await _client!.GetAsync(new Uri("/api/v1/oficios", UriKind.Relative));
 
@@ -295,7 +296,7 @@ public sealed class GatewayRoutingTests : IAsyncLifetime, IDisposable
     }
 
     [Fact]
-    public async Task Request_WithAValidCorrelationId_KeepsItEndToEnd_CA_02()
+    public async Task Request_WithAValidCorrelationId_KeepsItEndToEnd_CA_02_CA_001_02()
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri("/api/v1/oficios", UriKind.Relative));
         request.Headers.Add(CorrelationId.HeaderName, "cliente-abc-123");
@@ -313,6 +314,15 @@ public sealed class GatewayRoutingTests : IAsyncLifetime, IDisposable
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         _correlationSeen.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task ChatCounterpart_InternalRouteIsNotPublished_CA_066_06()
+    {
+        using var response = await _client!.GetAsync(new Uri("/api/v1/interno/conversaciones/507f1f77bcf86cd799439011/contraparte", UriKind.Relative));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        _requestsSeen.Should().BeEmpty();
     }
 
     [Theory]

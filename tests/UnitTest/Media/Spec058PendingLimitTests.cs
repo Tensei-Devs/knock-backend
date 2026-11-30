@@ -187,6 +187,10 @@ public sealed class Spec058PendingLimitTests
         public Task<StoredMediaFile?> FindAsync(Guid id, CancellationToken cancellationToken) => _inner.FindAsync(id, cancellationToken);
 
         public Task<bool> TryReplaceAsync(MediaFile file, string expectedVersion, CancellationToken cancellationToken) => _inner.TryReplaceAsync(file, expectedVersion, cancellationToken);
+
+        public Task<IReadOnlyList<MediaFile>> ListByOwnerAsync(string ownerId, int limit, CancellationToken cancellationToken) => _inner.ListByOwnerAsync(ownerId, limit, cancellationToken);
+
+        public Task DeleteAsync(Guid id, CancellationToken cancellationToken) => _inner.DeleteAsync(id, cancellationToken);
     }
 
     private sealed class ManualClock(DateTimeOffset start) : TimeProvider

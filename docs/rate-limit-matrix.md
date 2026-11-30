@@ -124,6 +124,8 @@ Políticas por `sub` del JWT (ventana fija, por proceso; con dos réplicas el l�
 
 Políticas por `sub` del JWT, con 429 y `Retry-After`: `POST` y `DELETE /usuarios/{id}/bloqueo` **30 por hora**, `POST /reportes` y `POST /reportes/{id}/apelacion` **10 por hora**, `GET /me/bloqueos` y `GET /reportes/me` **120 por minuto**. Son valores propuestos porque la spec 043 (R-26) no los fija: pendientes de validación de José. Cuerpos: 4 KiB en crear reporte y en apelar (413).
 
+La spec 066 incorpora `POST /me/bloqueos/conversaciones/{conversacionId}` y `DELETE /me/bloqueos/{bloqueoId}` al cupo compartido `bloqueos` de **30 por hora por persona**. `GET /me/bloqueos/conversaciones` usa el cupo `seguridad-leer` de **120 por minuto por persona**, compartido con las demás lecturas de Seguridad. El límite se aplica antes de consultar a Mensajería.
+
 ## Verificación de identidad en Identidad (spec 025, KNOCK-79)
 
 `POST /api/v1/me/verificacion` tiene una política por `sub` de **3 creaciones por hora** (`RateLimitingExtensions.VerificationCreatePolicy`, con `SubjectPolicy` y partición compartida); la respuesta 429 incluye `Retry-After`. Frena el uso de la creación como oráculo de CURP (§9). `GET /api/v1/me/verificacion` usa los límites globales. El cuerpo se limita a 8 KB (413).
@@ -163,6 +165,8 @@ Políticas por `sub` del JWT (ventana fija; el contador vive en Redis compartido
 ## Opiniones en Mercado (spec 051)
 
 Las tres rutas de opiniones (`GET /api/v1/tecnicos/{id}/opiniones`, `POST /api/v1/visitas/{id}/opinion` y `POST /api/v1/opiniones/{id}/respuesta`) comparten la política `opiniones`: **30 peticiones por minuto por `sub`**. Está en sprint-05.
+
+`POST /api/v1/asistente/sugerencia-oficio` (spec 067) usa `asistente-ia`. Antes de llamar a Azure AI Vision reserva la llamada en Redis de forma atómica: `SugerenciaOficio:Limites` `LlamadasPorMes` 4 000 (global), `LlamadasPorMinuto` 15 (global) y `LlamadasPorPersonaPorDia` 5, siempre dentro del nivel gratuito F0 (5 000 al mes y 20 por minuto). Con el tope agotado o Redis caído no responde 429: usa el respaldo (`motivoRespaldo` `limit` o `unavailable`). `SugerenciaOficio:Habilitado` viene en `false`.
 
 ## Asistente en Mercado (spec 052)
 
@@ -244,7 +248,7 @@ Todas las políticas con nombre usan el contador compartido en Redis con respald
 | `tecnicos-registro` | `TecnicosController` y `TradeRequestsController` | 5 por hora | `sub` |
 | `tecnicos-mapa` | `MapaController` | 60 por minuto | IP |
 | `tecnicos-explorar` | `ExplorarController` | 60 por minuto | IP |
-| `asistente-ia` | `AsistenteController` (rutas que llaman al modelo) | 10 por minuto | `sub` |
+| `asistente-ia` | `AsistenteController` (rutas que llaman al modelo) y `SugerenciaOficioController` | 10 por minuto | `sub` |
 | `asistente-consulta` | `AsistenteController` (consultas) | 60 por minuto | `sub` |
 
 **Mensajería** (`MessagingRateLimits`)

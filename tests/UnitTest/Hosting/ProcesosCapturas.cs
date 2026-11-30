@@ -28,6 +28,10 @@ internal sealed class ProcesosMedidas : IDisposable
     public List<Dictionary<string, object?>> Of(string instrument, string id) =>
         [.. _measurements.Where(x => x.Instrument == instrument && Equals(x.Tags["id"], id)).Select(x => x.Tags)];
 
+    /// <summary>Las mediciones de un instrumento con un <c>tipo</c> dado, para los instrumentos que no llevan identificador (<c>knock.procesos.sin_destino</c>).</summary>
+    public List<Dictionary<string, object?>> OfType(string instrument, string tipo) =>
+        [.. _measurements.Where(x => x.Instrument == instrument && Equals(x.Tags.GetValueOrDefault("tipo"), tipo)).Select(x => x.Tags)];
+
     public void Dispose() => _listener.Dispose();
 }
 

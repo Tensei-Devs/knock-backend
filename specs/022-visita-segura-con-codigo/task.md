@@ -1,6 +1,6 @@
 # Tareas 022 — Visita segura con código de 4 dígitos
 
-> **Estado:** pendientes. En esta etapa **no se ejecutan**: se activan cuando la spec esté Aprobada y una persona lo indique.
+> **Estado (resumen de la tabla, 2026-11-29):** 7 hechas (T-01, T-02, T-03, T-04, T-05, T-06, T-07); 1 parcial (T-08). El detalle y la evidencia de cada una están en su fila.
 > «Depende de» = tareas que deben estar fusionadas antes; «Paralelo con» = tareas que se pueden trabajar a la vez.
 
 | Tarea | Qué se hace | Cubre | Depende de | Paralelo con | Responsable sugerido | Estado |

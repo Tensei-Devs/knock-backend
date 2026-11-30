@@ -4,7 +4,11 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Options;
 
+#if KNOCK_MESSAGING
+namespace Knock.Messaging.Api.Modules.Moderation.Services;
+#else
 namespace Knock.Market.Api.Modules.Moderation.Services;
+#endif
 
 /// <summary>Modo de operación (spec 031, R-15): <c>azure</c> llama a Content Safety; <c>solo_local</c> aprueba lo que pasa la lista local y solo existe en desarrollo.</summary>
 internal static class ModerationModes
@@ -17,7 +21,11 @@ internal static class ModerationModes
 internal sealed class ModerationOptions
 {
     public const string SectionName = "Moderacion";
+#if KNOCK_MESSAGING
+    public const string ServiceName = "messaging";
+#else
     public const string ServiceName = "market";
+#endif
 
     /// <summary>
     /// Interruptor del gasto en Azure. Apagado por omisión: la decisión de gasto es de una persona (spec 031, §15). Apagado, el moderador solo puede rechazar con la lista local y lo
