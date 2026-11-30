@@ -10,7 +10,6 @@ using Knock.IntegrationTest.Support;
 using MarketApi::Knock.Market.Api.Modules.Assistant.Data;
 using MarketApi::Knock.Market.Api.Modules.Assistant.Services;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Xunit;
 
 namespace Knock.IntegrationTest.Assistant;
@@ -45,7 +44,18 @@ public sealed class Spec052HttpTests
         { "GET", _bitacoraRoute, null },
     };
 
-    private static MarketApiFactory Crear(bool technician = true, DobleIa? ia = null, CapturingLoggerProvider? logs = null, bool realAi = false) => MarketApiFactory.CreateOffline(
+    /// <summary>
+    /// Datos personales ficticios de CA-37 (R-18 y R-24: teléfono, correo, dirección, coordenadas, nombre y texto escrito por la persona). Son ASCII a propósito: el registro JSON escapa lo demás
+    /// (<c>\u00ED</c>) y una búsqueda de texto con acentos pasaría sin ver la fuga.
+    /// </summary>
+    private const string _datosPersonales = "Soy Zacarias Quintanar, tel 55 5555 1234, correo zacarias.quintanar@example.com, Calle Hidalgo 123, 20.054321 -99.341234, tinacoazul roto";
+
+    /// <summary>Trozos que delatan cada dato, también si saliera recortado, sin espacios o codificado en una URL.</summary>
+    private static readonly string[] _rastros =
+        ["Zacarias", "Quintanar", "5555 1234", "55551234", "5555%201234", "@example.com", "%40example.com", "Hidalgo", "20.054321", "99.341234", "tinacoazul"];
+
+    private static MarketApiFactory Crear(
+        bool technician = true, DobleIa? ia = null, bool realAi = false, IReadOnlyDictionary<string, string?>? settings = null, string? transcript = null) => MarketApiFactory.CreateOffline(
         services =>
         {
             if (!realAi)
@@ -54,16 +64,12 @@ public sealed class Spec052HttpTests
             }
 
             services.AddSingleton<IAsistenteCuentas>(new DobleCuentas(technician));
-            services.AddSingleton<IConversacionesAsistente>(new DobleConversaciones());
+            services.AddSingleton<IConversacionesAsistente>(new DobleConversaciones(transcript));
             services.AddSingleton<ISolicitudesAsistente>(new DobleSolicitudes());
             services.AddSingleton<IReferenciaMercado>(new DobleReferencia());
             services.AddSingleton<IBitacoraStore>(new DobleBitacoras());
-            if (logs is not null)
-            {
-                services.AddLogging(builder => builder.AddProvider(logs));
-            }
         },
-        new Dictionary<string, string?> { ["Mongo:Databases:Assistant"] = "market_offline" });
+        new Dictionary<string, string?>(settings ?? new Dictionary<string, string?>()) { ["Mongo:Databases:Assistant"] = "market_offline" });
 
     private static HttpClient Autenticado(MarketApiFactory factory, string? sub = null)
     {
@@ -261,17 +267,111 @@ public sealed class Spec052HttpTests
     [Fact]
     public async Task Registros_Sin_Datos_Personales_CA_052_37()
     {
-        using var logs = new CapturingLoggerProvider();
-        using var factory = Crear(logs: logs);
-        using var client = Autenticado(factory);
+        const string turnos = "/api/v1/asistente/conversaciones";
+        const string resumen = "/api/v1/asistente/resumen-chat";
+        const string borrador = "/api/v1/asistente/borrador-cotizacion";
+        const string rango = "/api/v1/asistente/rango-precio";
+        var turno = $$"""{"mensaje":"{{_datosPersonales}}","contexto":"{{_datosPersonales}}"}""";
+        var bitacora = $$"""{"sabe":["{{_datosPersonales}}"],"porConfirmar":["b"],"queLlevar":["c"]}""";
+        var idInvalido = $$"""{"conversacionId":"{{_datosPersonales}}"}""";
+        var exitos = new List<HttpStatusCode>();
+        var errores = new List<(HttpStatusCode Estado, string Cuerpo)>();
 
-        using var ok = await Enviar(client, HttpMethod.Post, "/api/v1/asistente/conversaciones", """{"mensaje":"Llámame al 55 5555 1234 en Calle Hidalgo 123"}""");
-        using var invalid = await Enviar(client, HttpMethod.Put, _bitacoraRoute, """{"sabe":["Hidalgo 123 55 5555 1234\u0001"],"porConfirmar":["b"],"queLlevar":["c"]}""");
+        // Lo que se inspecciona es la salida real de Serilog. Un host a la vez y creado dentro de la captura: AddSerilog fija el logger estático y, con dos hosts vivos, los registros
+        // que se crean durante una petición saldrían con el nivel del último host construido.
+        var registros = await ConsoleCapture.RunAsync(async () =>
+        {
+            async Task Probar(MarketApiFactory factory, params (HttpMethod Metodo, string Ruta, string? Json)[] pruebas)
+            {
+                using (factory)
+                {
+                    using var client = Autenticado(factory);
+                    foreach (var (metodo, ruta, json) in pruebas)
+                    {
+                        using var response = await Enviar(client, metodo, ruta, json);
+                        if (response.IsSuccessStatusCode)
+                        {
+                            exitos.Add(response.StatusCode);
+                        }
+                        else
+                        {
+                            errores.Add((response.StatusCode, await response.Content.ReadAsStringAsync()));
+                        }
+                    }
+                }
+            }
 
-        ok.StatusCode.Should().Be(HttpStatusCode.OK);
-        invalid.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
-        logs.AllMessages().Should().NotContain("5555").And.NotContain("Hidalgo");
-        (await invalid.Content.ReadAsStringAsync()).Should().NotContain("Hidalgo");
+            await Probar(
+                Crear(settings: QueryLeakDetector.VerboseSettings, transcript: "Cliente: " + _datosPersonales),
+                (HttpMethod.Post, turnos, turno),
+                (HttpMethod.Post, resumen, _conversationBody),
+                (HttpMethod.Post, borrador, _conversationBody),
+                (HttpMethod.Put, _bitacoraRoute, bitacora),
+                (HttpMethod.Get, _bitacoraRoute, null),
+                (HttpMethod.Post, turnos, "{\"mensaje\":\"" + _datosPersonales),
+                (HttpMethod.Post, turnos, $$"""{"mensaje":"{{_datosPersonales}}{{new string('x', 1001)}}"}"""),
+                (HttpMethod.Post, turnos, $$"""{"mensaje":"{{_datosPersonales}}","contexto":"{{new string('x', 9000)}}"}"""),
+                (HttpMethod.Post, resumen, idInvalido),
+                (HttpMethod.Post, borrador, idInvalido),
+                (HttpMethod.Get, rango + "?oficio=" + Uri.EscapeDataString(_datosPersonales) + "&tipoTrabajo=reparacion", null),
+                (HttpMethod.Put, _bitacoraRoute, $$"""{"sabe":["{{_datosPersonales}}\u0001"],"porConfirmar":["b"],"queLlevar":["c"]}"""));
+
+            // Un dato metido en la ruta se prueba con el nivel de producción: en Debug el enrutador de ASP.NET escribe la ruta tal como llega.
+            await Probar(
+                Crear(settings: new Dictionary<string, string?> { ["Serilog:MinimumLevel:Default"] = "Information" }),
+                (HttpMethod.Get, "/api/v1/asistente/bitacora/" + Uri.EscapeDataString(_datosPersonales), null));
+
+            await Probar(Crear(realAi: true, settings: QueryLeakDetector.VerboseSettings), (HttpMethod.Post, turnos, turno));
+        });
+
+        exitos.Should().Equal(HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.Created, HttpStatusCode.OK);
+        errores.Select(e => e.Estado).Should().Equal(
+            HttpStatusCode.BadRequest,
+            HttpStatusCode.UnprocessableEntity,
+            HttpStatusCode.RequestEntityTooLarge,
+            HttpStatusCode.UnprocessableEntity,
+            HttpStatusCode.UnprocessableEntity,
+            HttpStatusCode.UnprocessableEntity,
+            HttpStatusCode.UnprocessableEntity,
+            HttpStatusCode.UnprocessableEntity,
+            HttpStatusCode.ServiceUnavailable);
+
+        // Sin esto la comprobación de ausencia pasaría con una captura vacía: cada petición tiene que haber dejado su registro.
+        var peticiones = RegistrosDePeticion(registros);
+        peticiones.Should().HaveCount(exitos.Count + errores.Count);
+        peticiones.Should().Contain(("POST", turnos, 200))
+            .And.Contain(("POST", resumen, 200))
+            .And.Contain(("POST", borrador, 200))
+            .And.Contain(("PUT", "/api/v1/asistente/bitacora/{solicitudId}", 201))
+            .And.Contain(("GET", "/api/v1/asistente/bitacora/{solicitudId}", 200))
+            .And.Contain(("GET", rango, 422))
+            .And.Contain(("POST", turnos, 503));
+
+        foreach (var rastro in _rastros)
+        {
+            registros.Should().NotContainEquivalentOf(rastro, "los registros no llevan datos personales (CA-37)");
+            foreach (var (estado, cuerpo) in errores)
+            {
+                cuerpo.Should().NotContainEquivalentOf(rastro, "la respuesta de error {0} no repite datos personales (CA-37)", (int)estado);
+            }
+        }
+    }
+
+    /// <summary>Método, plantilla de ruta y estado de cada registro de petición (<c>UseSerilogRequestLogging</c>) que salió por la consola.</summary>
+    private static List<(string Metodo, string Ruta, int Estado)> RegistrosDePeticion(string salida)
+    {
+        var peticiones = new List<(string, string, int)>();
+        foreach (var linea in salida.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(l => l is ['{', ..]))
+        {
+            using var json = JsonDocument.Parse(linea);
+            var evento = json.RootElement;
+            if (evento.TryGetProperty("SourceContext", out var origen) && origen.GetString() == "Serilog.AspNetCore.RequestLoggingMiddleware")
+            {
+                peticiones.Add((evento.GetProperty("RequestMethod").GetString()!, evento.GetProperty("RequestPath").GetString()!, evento.GetProperty("StatusCode").GetInt32()));
+            }
+        }
+
+        return peticiones;
     }
 
     [Fact]
