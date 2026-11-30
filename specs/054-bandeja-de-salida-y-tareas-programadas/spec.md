@@ -94,6 +94,13 @@ Fijar en una sola spec cómo funcionan los dos procesos de fondo que sostienen l
 | CA-20 | `Spec054ObservabilidadTests.Alerta_Sin_Datos_Personales_CA_054_20` |
 | CA-21 | `Spec054SaludTests.Salud_No_Depende_De_La_Cola_CA_054_21` |
 | CA-22 | `Spec054InternoTests.Token_Con_Permiso_Por_Ruta_CA_054_22` |
+| CA-26 | `Spec054SinDestinoMercadoTests.Cada_Tipo_De_La_Lista_Se_Confirma_Sin_Destino_Con_El_Mismo_Id_CA_054_26` y `Spec054SinDestinoMercadoTests.Si_La_Transaccion_Falla_No_Queda_Evento_Sin_Destino_CA_054_26` (Mercado); `Spec054SinDestinoTests.Each_No_Destination_Type_Is_Written_Terminal_In_The_Same_Transaction_And_Not_On_Abort_CA_054_26` (Identidad) |
+| CA-27 | `Spec054SinDestinoArquitecturaTests.Cada_Tipo_Que_Escribe_Mercado_Esta_En_Una_Sola_Lista_CA_054_27` (Mercado); `Spec054SinDestinoIdentidadTests.Each_Type_Identity_Writes_Is_In_Exactly_One_List_CA_054_27` (Identidad) |
+| CA-28 | `Spec054SinDestinoMercadoTests.El_Despachador_Solo_Entrega_El_Pendiente_Con_Entrega_Y_No_Toca_Los_Sin_Destino_CA_054_28` (Mercado); `Spec054SinDestinoTests.The_Processor_Delivers_Only_The_Pending_Event_With_Delivery_And_Leaves_No_Destination_Events_Untouched_CA_054_28` (Identidad) |
+| CA-29 | `Spec054AlertasTests.SinDestino_DoesNotAlert_ButFailedLateAndUnlistedTypesStillDo_CA_054_29` |
+| CA-30 | `Spec054SinDestinoTests.Alert_Marks_Once_And_Purge_Deletes_Photos_And_Both_Events_Stay_No_Destination_Never_Failed_CA_054_30` |
+| CA-31 | `Spec054SinDestinoScriptTests.Moves_Only_The_Origin_Events_Is_Idempotent_And_Writes_Nothing_Without_Confirmation_CA_054_31` (base de datos, MongoDB real) |
+| CA-32 | `Spec054SinDestinoMercadoTests.El_Instrumento_Suma_Uno_Con_Proceso_Y_Tipo_Sin_Id_Ni_Carga_CA_054_32` |
 
 ## 5. Contrato
 **No hay ruta pública.** El contrato es interno:
