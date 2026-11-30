@@ -307,10 +307,17 @@ Las pruebas citan el caso como `CA_049_NN` en el nombre (para `python scripts/sd
 - **Efecto en otras specs:** la «diferencia abierta» que la spec 050 menciona en su nota del 2026-11-27 (L332) sobre las rutas de las specs 049, 063 y 064 queda cerrada: las tres responden 400 con un `id` mal formado.
 - **Código:** sin cambio. La prueba `Valor_Invalido_Responde_422_Con_Errores_Sin_Repetir_El_Valor_CA_049_04` sigue válida para campos del cuerpo; si no cubre el `id` mal formado, se agrega un caso en una tarea aparte.
 
+## Nota de enmienda (2026-11-29, precios configurables)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (precios configurables)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** R-13 decía «entero positivo en pesos (sin tope de negocio)», pero el código ya limitaba `precio` de la cotización final y `montoNuevo` del ajuste a **1..2 000 000** (`FinalQuoteRules.MinPrice/MaxPrice`) y el aumento mínimo sobre el tope a **100** pesos (`MinRaise`), como constantes del código. Esta enmienda los documenta y los hace configurables.
+- **Texto vigente:** los tres límites salen de la sección `Requests:FinalQuote` de Mercado (`MinPrice`, `MaxPrice`, `MinRaise`), con **1**, **2000000** y **100** por omisión: los valores vigentes, que no cambian. `montoNuevo` sigue limitado por los mismos extremos que `precio`. La configuración se valida al arrancar (positivos, `MinPrice <= MaxPrice`), la usan los validadores y el dominio, y los motivos de error muestran los valores configurados: el 422 de un ajuste que no sube lo mínimo muestra el aumento configurado. Las claves se declaran en `appsettings.json` de Mercado; `deploy/apps` no las sobreescribe porque no hay patrón de pasar límites de negocio por variables de entorno.
+- **Sin cambio de valores, de rutas ni del contrato OpenAPI.**
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
+- [x] Enmienda 2026-11-29 (precios configurables) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

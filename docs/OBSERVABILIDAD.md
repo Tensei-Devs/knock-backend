@@ -32,6 +32,15 @@ El exportador trae por defecto un muestreo de 5 trazas por segundo. El código l
 
 **Contexto de traza:** la API ignora el `traceparent`, el `tracestate` y el `baggage` que llegan en la petición y siempre inicia una traza nueva (decisión P9, hasta que exista el gateway). Las llamadas salientes sí propagan `traceparent`.
 
+## App Check en observación (spec 065)
+
+Solo en la puerta de entrada y solo con `AppCheck:Modo=observe` (por omisión `off`: sin verificación, llamadas ni métricas). Evalúa las rutas de la app (política CORS `knock`), salvo `/hubs/chat` y `OPTIONS`, después del límite por IP: las peticiones que ese límite rechaza no se cuentan.
+
+- **Métrica** `knock.appcheck.requests` (medidor `Knock.Gateway.AppCheck`), etiquetas `resultado` y `ruta` (plantilla). Resultados: `valido`, `ausente`, `invalido`, `vencido`, `app_no_permitida`, `sin_verificador`.
+- **Registro** `appcheck_observacion` con `resultado`, `ruta`, `cantidad` y `minuto` (UTC): uno por resultado y ruta cada minuto cerrado, por réplica.
+- Ni el token ni sus reclamos se guardan, registran o reenvían a los servicios (el encabezado `X-Firebase-AppCheck` se quita en cualquier modo).
+- Si las llaves no se pueden descargar no hay un registro aparte: se ve como `sin_verificador`.
+
 ## Registros de consola sin la consulta de la petición (spec 035, KNOCK-186)
 
 Aunque alguien baje el nivel de `Microsoft.AspNetCore` a `Information` o `Verbose`, los registros de consola y de OpenTelemetry de nivel `Information` o menor de estas fuentes no dejan salir la consulta de una petición (coordenadas, texto de búsqueda, códigos postales, tokens). Los de `Warning` o más siguen pudiendo llevarla hasta que se haga la regla de redacción de consultas (T-03). En los cuatro proyectos (gateway, Identidad, Mensajería y Mercado), `LoggingExtensions.AddKnockLogging` agrega, justo después de leer la configuración, un filtro de Serilog (`IsQueryBearingBelowWarning`) que **descarta los eventos por debajo de `Warning`** de estas fuentes y sus subcategorías:

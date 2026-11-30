@@ -277,7 +277,7 @@ public sealed class GatewayRoutingTests : IAsyncLifetime, IDisposable
     [InlineData("/api/v1/conversaciones/507f1f77bcf86cd799439011/mensajes", "mensajeria")]
     [InlineData("/api/v1/dispositivos", "mensajeria")]
     [InlineData("/api/v1/me/preferencias-avisos", "mensajeria")]
-    public async Task Request_IsRoutedToTheRightService_CA_02(string path, string expectedService)
+    public async Task Request_IsRoutedToTheRightService_CA_02_CA_001_02(string path, string expectedService)
     {
         var response = await _client!.GetAsync(new Uri(path, UriKind.Relative));
 
@@ -286,7 +286,7 @@ public sealed class GatewayRoutingTests : IAsyncLifetime, IDisposable
     }
 
     [Fact]
-    public async Task Request_WithoutCorrelationId_GetsOneAndTheServiceSeesIt_CA_02()
+    public async Task Request_WithoutCorrelationId_GetsOneAndTheServiceSeesIt_CA_02_CA_001_02()
     {
         var response = await _client!.GetAsync(new Uri("/api/v1/oficios", UriKind.Relative));
 
@@ -296,7 +296,7 @@ public sealed class GatewayRoutingTests : IAsyncLifetime, IDisposable
     }
 
     [Fact]
-    public async Task Request_WithAValidCorrelationId_KeepsItEndToEnd_CA_02()
+    public async Task Request_WithAValidCorrelationId_KeepsItEndToEnd_CA_02_CA_001_02()
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri("/api/v1/oficios", UriKind.Relative));
         request.Headers.Add(CorrelationId.HeaderName, "cliente-abc-123");

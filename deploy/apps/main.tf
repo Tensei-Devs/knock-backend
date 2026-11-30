@@ -55,6 +55,15 @@ locals {
     Asistente__AzureOpenAI__ModeloDespliegue = local.infra.azure_openai_deployment
   } : {}
 
+  # App Check en observación (spec 065, R-12): solo con `enable_app_check_observe`; apagado no se define nada y rige `off`. Nunca otro modo.
+  app_check_env = var.enable_app_check_observe ? merge(
+    {
+      AppCheck__Modo             = "observe"
+      AppCheck__NumeroDeProyecto = var.app_check_project_number
+    },
+    { for i, id in var.app_check_allowed_app_ids : "AppCheck__AppsPermitidas__${i}" => id }
+  ) : {}
+
   # Imágenes públicas (spec 032, R-03): la dirección base sale de la infraestructura compartida; el host se pasa a las specs consumidoras (017: Perfil:HostsFoto).
   images_base_url = local.infra.public_images_base_url
   images_host     = split("/", local.infra.public_images_base_url)[2]
@@ -78,7 +87,7 @@ locals {
   services = {
     gateway = {
       external = true
-      env = merge(local.runtime, local.forwarded, local.panel_origin, local.dev_hsts, {
+      env = merge(local.runtime, local.forwarded, local.panel_origin, local.dev_hsts, local.app_check_env, {
         ReverseProxy__Clusters__identidad__Destinations__principal__Address  = local.cluster_address.identity
         ReverseProxy__Clusters__mercado__Destinations__principal__Address    = local.cluster_address.market
         ReverseProxy__Clusters__mensajeria__Destinations__principal__Address = local.cluster_address.messaging

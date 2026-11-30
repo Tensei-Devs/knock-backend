@@ -106,3 +106,15 @@ variable "azure_openai_capacity_k_tpm" {
     error_message = "El tope de tokens por minuto debe estar entre 1 y 10 (miles)."
   }
 }
+
+variable "cognitive_public_network_access" {
+  description = "Acceso de red pública a Content Safety y Azure OpenAI (SonarCloud S6329, EXC-035). **true por omisión**: no hay Private Endpoint y con false las aplicaciones no alcanzan el servicio. El acceso exige identidad de Entra con rol (sin llaves locales). Poner false solo junto con un endpoint privado."
+  type        = bool
+  default     = true
+}
+
+variable "key_vault_purge_protection" {
+  description = "Protección contra purga del Key Vault (SonarCloud S8847). **false por omisión** para poder destruir y recrear (ADR-006, EXC-012). Una vez en true es irreversible."
+  type        = bool
+  default     = false
+}

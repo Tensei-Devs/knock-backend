@@ -5,6 +5,7 @@ using Knock.Market.Api.Modules.Requests.Dtos;
 using Knock.Market.Api.Modules.Requests.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
 
 namespace Knock.Market.Api.Modules.Requests.Controllers.V1;
 
@@ -13,7 +14,7 @@ namespace Knock.Market.Api.Modules.Requests.Controllers.V1;
 /// no toca MongoDB. La persona es siempre la del <c>sub</c> del token. Nunca se cachea (<c>Cache-Control: private, no-store</c>).
 /// </summary>
 [Route("api/v{version:apiVersion}")]
-internal sealed class FinalQuoteController(FinalQuoteService service) : DocumentedRequestsController
+internal sealed class FinalQuoteController(FinalQuoteService service, IOptions<FinalQuoteOptions> pricing) : DocumentedRequestsController
 {
     /// <summary>COT-06: el técnico de la visita envía la cotización final (una sola por visita, con la visita en curso).</summary>
     [HttpPost("visitas/{id}/cotizacion-final")]
@@ -91,7 +92,10 @@ internal sealed class FinalQuoteController(FinalQuoteService service) : Document
     private ObjectResult AmountTooLow()
     {
         var result = Rule(StatusCodes.Status422UnprocessableEntity, ErrorCodes.ValidationFailedCode);
-        ((ProblemDetails)result.Value!).Extensions["errors"] = new Dictionary<string, string[]> { ["montoNuevo"] = ["The value is not valid."] };
+        ((ProblemDetails)result.Value!).Extensions["errors"] = new Dictionary<string, string[]>
+        {
+            ["montoNuevo"] = [FinalQuoteRules.AdjustmentTooLowReason(pricing.Value)],
+        };
         return result;
     }
 }

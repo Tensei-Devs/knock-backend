@@ -135,6 +135,17 @@ Redis usa el mismo módulo, así que Terraform tampoco actualiza su imagen. Para
 
 No necesita `Contributor` ni `Owner`, ni permisos en la suscripción, en Key Vault ni en la base: las apps leen sus secretos con su propia identidad. Se revisa con `az role assignment list --assignee <principalId de id-knock-deploy> --all -o table`.
 
+## App Check en observación (spec 065)
+La puerta de entrada puede **contar** cuántas peticiones de la app traen un token válido de Firebase App Check. No rechaza ni cambia ninguna petición y no existe un modo que exija el token. Nace apagado.
+
+| Variable de `apps/` | Por omisión | Para qué |
+|---|---|---|
+| `enable_app_check_observe` | `false` | Con `true` define `AppCheck__Modo=observe` en `knock-gateway`; con `false` no define nada y rige `off` |
+| `app_check_project_number` | `""` | Número (solo dígitos) del proyecto de Firebase |
+| `app_check_allowed_app_ids` | `[]` | Identificadores de las apps admitidas (`AppCheck__AppsPermitidas__0`, `__1`, …) |
+
+Ninguna es secreta. Encenderlo requiere antes registrar la app Android en App Check (frontend 050) y **no** activar «Aplicar» en la consola de Firebase para ningún producto. La puerta de entrada descarga las llaves públicas de `firebaseappcheck.googleapis.com`. Se comprueba sin Azure con `terraform -chdir=deploy/apps test` (`tests/appcheck.tftest.hcl`). Qué se mide: `docs/OBSERVABILIDAD.md`.
+
 ## Paso 3 — eliminar lo desplegado
 `cd deploy/apps && terraform destroy ...` (mismas variables). Deja la infraestructura y la base.
 
