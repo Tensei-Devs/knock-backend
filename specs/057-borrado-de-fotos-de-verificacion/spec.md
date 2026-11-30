@@ -168,8 +168,15 @@ Dato biométrico (INE y selfie): aplican `security-core` #7, #8, #9, #15 y la co
 - **Numeración:** la decisión D-07 (pasar a `CA-NN`) no se aplica; los casos siguen como `TC-HU-068-NN` y la trazabilidad de esta spec se lleva con la tabla de arriba, porque `--trace 057` no los ve (ver el hallazgo de la herramienta en la auditoría).
 - **Estado del código (§1):** el párrafo «Estado del código al redactar este borrador» describe el momento de la redacción: el módulo `Trust` y el panel ya existen. `task.md` T5 cita `Spec057AccesoTests` y `Spec057RegistrosTests`, que no existen; valen los nombres de esta nota.
 
+## Nota de enmienda (2026-11-29, auditoría de la purga)
+- **Estado de esta enmienda:** vale desde que se firma la línea «Enmienda 2026-11-29 (auditoría de la purga)» de la sección Aprobación; mientras esa línea esté sin marcar es solo una propuesta. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** §4 y TC-HU-068-05 piden `razon` en el registro `verificacion_purgada`, pero la spec 033 (R-23) cierra los campos de `panel_auditoria` y no la incluye. Además, al decidir queda `verificacion_decidida` (spec 053, D-02: la decisión es la purga). Solo documentación: no cambia código ni contratos; la spec 033 no cambia.
+- **E-01:** el registro de auditoría de la purga lleva solo los campos de la spec 033 R-23, sin `razon`. La razón queda en `verificaciones.razonPurga` (§5) y en el evento `FotosDeVerificacionBorradas` (§4). Reemplaza lo que dicen §4 y TC-HU-068-05 sobre `razon` en la auditoría.
+- **E-02:** cuando la purga la causa la decisión del panel, el registro es `verificacion_decidida` y no se agrega además `verificacion_purgada`. El vencimiento y la baja de cuenta registran `verificacion_purgada` con `sub` = `sistema`.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-20
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
+- [ ] Enmienda 2026-11-29 (auditoría de la purga) — nombre: ______ fecha: ______
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Firmada (tras el merge)
