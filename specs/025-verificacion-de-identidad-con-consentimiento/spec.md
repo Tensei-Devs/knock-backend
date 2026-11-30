@@ -296,5 +296,5 @@ Cambio aditivo en R-08 y en el cuerpo de la creación (§5), para que la app pue
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
-- [ ] Enmienda 2026-11-29 (encabezados de subida) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-11-29 (encabezados de subida) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
