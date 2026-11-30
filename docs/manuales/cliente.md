@@ -22,6 +22,8 @@ Guía para quien busca un técnico, solicita una cotización y da seguimiento al
 - Si la app ofrece la evaluación al terminar el servicio, abre la solicitud desde **Actividad** para calificar. Si hubo un problema, usa la opción de reporte de la visita.
 - Si una cotización deja de estar disponible, revisa el estado de la solicitud antes de elegir otra. Si falló la conexión al enviar, revisa **Actividad** antes de repetir el envío.
 
-## Pantallas del recorrido
+## Captura de la app
 
-El formulario **Pedir cotización**, el comparador de **Actividad** y la vista de la cita se verificaron contra el código de las pantallas Android. Queda capturar el recorrido con una cuenta de prueba en un emulador disponible.
+La pantalla real de Flutter se capturó en una prueba de widget con datos ficticios. La imagen muestra el último paso del formulario antes del envío.
+
+![Formulario Pedir cotización con día, horario y el botón Enviar solicitud](capturas/manual-pedir.png)

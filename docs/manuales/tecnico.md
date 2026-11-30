@@ -26,6 +26,10 @@ Guía para quien recibe solicitudes, envía cotizaciones y atiende visitas desde
 
 Si una solicitud ya no aparece en **Solicitudes nuevas**, actualiza **Trabajo** y revisa **Cotizaciones enviadas** antes de volver a actuar. Si un envío falla, comprueba primero si la cotización aparece en la lista.
 
-## Pantallas del recorrido
+## Capturas de la app
 
-La solicitud, la cotización y el formulario **Terminar servicio** se verificaron contra el código de las pantallas Android. Queda capturar el recorrido con un técnico de prueba y una visita en curso.
+Estas pantallas de Flutter se capturaron en pruebas de widget con datos ficticios. El botón **Terminar servicio** se habilita cuando el formulario está completo.
+
+![Formulario para enviar una cotización con precio, día y hora](capturas/manual-cotizar.png)
+
+![Formulario de cierre con fotos, descripción y recomendación](capturas/manual-cerrar.png)
