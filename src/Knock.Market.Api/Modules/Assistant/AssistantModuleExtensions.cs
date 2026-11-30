@@ -28,14 +28,12 @@ public static class AssistantModuleExtensions
         services.AddOptions<AssistantOptions>().BindConfiguration(AssistantOptions.SectionName).ValidateOnStart();
         services.AddSingleton<IValidateOptions<AssistantOptions>, AssistantOptionsValidator>();
         services.TryAddSingleton(TimeProvider.System);
-        services.TryAddSingleton<IAiImageSource, UnavailableAiImageSource>();
         services.AddSingleton(_ => PlantillaIa.Load());
         services.AddSingleton<IAiClient, AiClient>();
         services.AddKnockMongoDatabase(MongoModule);
         services.AddSingleton<IAccountEraser>(provider => new AssistantAccountEraser(provider.GetRequiredKeyedService<IMongoDatabase>(MongoModule)));
         services.AddMemoryCache();
         services.TryAddSingleton<IAsistenteCuentas, AsistenteCuentasReal>();
-        services.TryAddSingleton<IConversacionesAsistente, UnavailableConversaciones>();
         services.TryAddSingleton<ISolicitudesAsistente, AsistenteSolicitudesReal>();
         services.AddSingleton<IBitacoraStore>(provider => new BitacoraStore(provider.GetRequiredKeyedService<IMongoDatabase>(MongoModule)));
         services.AddSingleton<AsistenteService>();
@@ -48,10 +46,16 @@ public static class AssistantModuleExtensions
         {
             AddAzure(services, options);
             services.TryAddSingleton<IReferenciaMercado, AsistenteReferenciaReal>();
+            // El texto de la conversación viene de Mensajería (sin registros del cliente HTTP: la ruta lleva el identificador de la conversación) y las fotos, del módulo Media.
+            services.AddHttpClient(AsistenteConversacionesReal.ClientName).RemoveAllLoggers();
+            services.TryAddSingleton<IConversacionesAsistente, AsistenteConversacionesReal>();
+            services.TryAddSingleton<IAiImageSource, AsistenteFotosReal>();
         }
         else
         {
             services.TryAddSingleton<IReferenciaMercado, UnavailableReferenciaMercado>();
+            services.TryAddSingleton<IConversacionesAsistente, UnavailableConversaciones>();
+            services.TryAddSingleton<IAiImageSource, UnavailableAiImageSource>();
             services.AddSingleton<IProveedorIa, ClosedProvider>();
             services.AddSingleton<IConsumoIa, ClosedConsumption>();
             services.AddSingleton<IUsoIa, DiscardingUsage>();

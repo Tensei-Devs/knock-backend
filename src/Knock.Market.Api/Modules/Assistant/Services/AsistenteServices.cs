@@ -6,7 +6,7 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace Knock.Market.Api.Modules.Assistant.Services;
 
-/// <summary>Puertos hacia otros módulos y servicios (spec 052, §8). Cuentas, solicitudes y referencia de mercado (spec 048) tienen implementación real (<c>AsistentePuertosReales</c>); las conversaciones (spec 030, otro servicio) siguen con respaldo que falla cerrado hasta que una spec defina la ruta interna.</summary>
+/// <summary>Puertos hacia otros módulos y servicios (spec 052, §8). Cuentas, solicitudes y referencia de mercado (spec 048) tienen implementación real (<c>AsistentePuertosReales</c>), igual que las conversaciones (<c>AsistenteConversacionesReal</c>, por la ruta interna de Mensajería). Con el asistente apagado, referencia y conversaciones usan el respaldo que falla cerrado.</summary>
 internal interface IAsistenteCuentas
 {
     /// <summary>Verdadero si la cuenta del <c>sub</c> tiene perfil de técnico.</summary>

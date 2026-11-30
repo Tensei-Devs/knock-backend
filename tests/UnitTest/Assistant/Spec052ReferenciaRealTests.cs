@@ -100,10 +100,4 @@ public sealed class Spec052ReferenciaRealTests
         Registered<IReferenciaMercado>(enabled: true).Should().Be<AsistenteReferenciaReal>();
         Registered<IReferenciaMercado>(enabled: false).Should().Be<UnavailableReferenciaMercado>();
     }
-
-    [Fact]
-    public void La_Conversacion_Sigue_Cerrada_Hasta_Que_Una_Spec_Defina_La_Ruta_Interna_CA_052_29()
-    {
-        Registered<IConversacionesAsistente>(enabled: true).Should().Be<UnavailableConversaciones>();
-    }
 }
