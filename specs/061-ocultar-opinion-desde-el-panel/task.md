@@ -1,6 +1,6 @@
 # Tareas 061 — Ocultar una opinión desde el panel
 
-> **Estado (resumen de la tabla, 2026-11-29):** 8 hechas (T-01, T-02, T-03, T-04, T-05, T-05a, T-06, T-07); 1 parcial (T-08); 1 pendiente (T-09). El detalle y la evidencia de cada una están en su fila.
+> **Estado (resumen de la tabla, 2026-11-29):** 9 hechas (T-01, T-02, T-03, T-04, T-05, T-05a, T-06, T-07, T-08); 1 pendiente (T-09). El detalle y la evidencia de cada una están en su fila.
 
 | Tarea | Qué se hace | Cubre | Depende de | Estado |
 |---|---|---|---|---|
@@ -12,7 +12,7 @@
 | T-05a | Aviso al técnico: tipo `opinion_oculta` de texto fijo en el catálogo de avisos de la spec 037 (enmienda), entrega a `POST /api/v1/interno/avisos` y prueba de que no lleva motivo ni datos de la opinión | R-07a · CA-09a | T-04 | hecho (KNOCK-93): `Spec061AvisoTecnicoTests` (SecurityTest/Messaging) contra Mensajería real: acepta una vez el aviso `opinion_oculta` al técnico, no guarda opinión ni motivo, rechaza con 422 motivo, texto o rol cliente sin repetir el valor y con 403 otro permiso; la corre el CI |
 | T-06 | Rutas en el gateway dentro de `/api/v1/admin/**` y prueba de enrutamiento | §5 | T-03 | hecho (KNOCK-93): ruta `panel-admin-opiniones` en el gateway y casos en `Spec033GatewayTests`; la corre el CI |
 | T-07 | Pruebas de seguridad negativa (sin token, sin permiso, sin doble factor) | CA-05, CA-06 | T-03 | hecho (KNOCK-93): puerta real `IdentityPanelPermissionGate` y ruta interna `POST /api/v1/interno/permisos-del-panel` en Identidad; unitarias `Spec061PuertaRealTests` y `Spec061PermisoPanelServicioTests` en verde en local (sin segundo factor no hay sesión; Identidad niega, no responde o responde distinto de 200: falla cerrado); integración `Spec061PuertaRealHttpTests` (Mercado real con la puerta real: confirmado pasa, negado o sin respuesta es 403 y no cambia nada) escrita, la corre el CI. El doble factor no es un claim: Identidad solo emite el token del panel tras el TOTP |
-| T-08 | OpenAPI de Mercado regenerado, `docs/endpoints.md`, `docs/rate-limit-matrix.md`, `docs/events.md` y `Memoria.md` | §12 | T-06 | parcial (KNOCK-93): `docs/endpoints.md`, `docs/rate-limit-matrix.md`, `docs/events.md` y Memoria al día; OpenAPI de Mercado e Identidad regenerados en commit aparte |
+| T-08 | OpenAPI de Mercado regenerado, `docs/endpoints.md`, `docs/rate-limit-matrix.md`, `docs/events.md` y `Memoria.md` | §12 | T-06 | hecho (verificado 2026-11-29, KNOCK-266): `docs/openapi.v1.json` trae `/admin/opiniones/{id}/ocultar` y `/mostrar`, `docs/openapi.identity.v1.json` la ruta interna de `OpinionModerada`, `docs/endpoints.md`, `docs/rate-limit-matrix.md` (`admin-opiniones`) y `docs/events.md` (`OpinionModerada`) están al día, y la memoria está en `docs/memoria/2026-11-23-KNOCK-93-ocultar-opinion-desde-el-panel.md` |
 | T-09 | Gates de `AGENTS.md §5`, par revisor, `security-reviewer` y `python scripts/sdd_lint.py --trace 061` | §12 | todas | pendiente: par revisor y `security-reviewer` los hace una persona o el orquestador (hay código de autenticación, nivel C); `sdd_lint --trace 061` corrido en esta rama |
 
 ## Definición de terminado
