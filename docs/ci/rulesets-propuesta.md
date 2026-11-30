@@ -1,6 +1,6 @@
 # Propuesta de rulesets y comprobaciones obligatorias (KNOCK-233)
 
-> Estado: **propuesta, sin aplicar**. Decisión del líder (2026-11-09): no aplicar rulesets mientras la organización tenga plan gratuito y los repositorios sean privados (GitHub no los hace cumplir y la API responde 403). Los archivos de `.github/rulesets/` no se modifican en este PR (zona protegida).
+> Estado (2026-11-30): **parcialmente aplicada**. El ruleset `proteger-main` está activo con `deletion`, `non_fast_forward` y `gate`; la aprobación obligatoria y la revisión de Copilot siguen sin activarse. Ver «Revisión del 2026-11-30». Decisión del líder (2026-11-09): no aplicar los rulesets completos mientras la organización tenga plan gratuito y los repositorios sean privados (GitHub no los hace cumplir y la API responde 403). Los archivos de `.github/rulesets/` no se modifican en este PR (zona protegida).
 
 ## Comprobación obligatoria recomendada: solo `gate`
 
@@ -61,3 +61,20 @@ Hoy no tienen ruleset. Si se quiere la misma protección, un ruleset nuevo con `
 1. Aplicar el diff anterior a los JSON de `.github/rulesets/` en un PR del líder.
 2. GitHub: **Settings → Rules → Rulesets → Import a ruleset**, uno por archivo.
 3. Comprobar en un PR de prueba que el botón de fusionar se bloquea mientras `gate` no esté en verde.
+
+## Revisión del 2026-11-30: reglas activas frente a la propuesta
+
+Consulta a la API de GitHub (`repos/Tensei-Devs/knock-backend/rulesets`, id 27811651):
+
+| Regla de `main.json` o de esta propuesta | Activa hoy | Efecto real |
+|---|---|---|
+| `deletion` | Sí | `main` no se borra. |
+| `non_fast_forward` | Sí | Sin force push en `main`. |
+| `required_status_checks` con `gate` (integración 15368) | Sí | El merge espera `gate`. |
+| `pull_request` (1 aprobación) | **No** | GitHub no exige aprobación: un PR con `gate` en verde se puede fusionar. |
+| `copilot_code_review` | **No** | No hay revisión automática de Copilot. |
+| Bypass del rol administrador | Sí | Un administrador puede saltarse las tres reglas activas. |
+
+`develop.json` y `etiquetas-de-version.json` no están importados: no hay ruleset activo para `develop` ni para las etiquetas.
+
+**Conclusión.** Lo activo protege `main` contra borrado y force push y exige `gate`, pero **no** cumple lo que prometen `main.json` y `docs/BRANCH_PROTECTION.md` (aprobación obligatoria y revisión de Copilot). La diferencia se documenta para no dar por hecha una aprobación que el servidor no exige. No se modifica `.github/rulesets/` en este cambio: es zona protegida y la importación la hace una persona con rol de administrador.
