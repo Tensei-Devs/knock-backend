@@ -124,6 +124,8 @@ Políticas por `sub` del JWT (ventana fija, por proceso; con dos réplicas el l�
 
 Políticas por `sub` del JWT, con 429 y `Retry-After`: `POST` y `DELETE /usuarios/{id}/bloqueo` **30 por hora**, `POST /reportes` y `POST /reportes/{id}/apelacion` **10 por hora**, `GET /me/bloqueos` y `GET /reportes/me` **120 por minuto**. Son valores propuestos porque la spec 043 (R-26) no los fija: pendientes de validación de José. Cuerpos: 4 KiB en crear reporte y en apelar (413).
 
+La spec 066 incorpora `POST /me/bloqueos/conversaciones/{conversacionId}` y `DELETE /me/bloqueos/{bloqueoId}` al cupo compartido `bloqueos` de **30 por hora por persona**. `GET /me/bloqueos/conversaciones` usa el cupo `seguridad-leer` de **120 por minuto por persona**, compartido con las demás lecturas de Seguridad. El límite se aplica antes de consultar a Mensajería.
+
 ## Verificación de identidad en Identidad (spec 025, KNOCK-79)
 
 `POST /api/v1/me/verificacion` tiene una política por `sub` de **3 creaciones por hora** (`RateLimitingExtensions.VerificationCreatePolicy`, con `SubjectPolicy` y partición compartida); la respuesta 429 incluye `Retry-After`. Frena el uso de la creación como oráculo de CURP (§9). `GET /api/v1/me/verificacion` usa los límites globales. El cuerpo se limita a 8 KB (413).

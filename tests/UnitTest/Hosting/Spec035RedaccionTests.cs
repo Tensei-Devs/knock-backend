@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using AwesomeAssertions;
 using Knock.Hosting.Http;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Patterns;
@@ -59,7 +60,18 @@ public sealed class Spec035RedaccionTests
         await CheckProblemInstanceAsync(project, "api/v1/zonas/cp/{cp}", "/api/v1/zonas/cp/{cp}");
     }
 
-    private static async Task CheckProblemInstanceAsync(string project, string? template, string expected)
+    /// <summary>
+    /// Tras una excepción el endpoint queda en <see cref="IExceptionHandlerFeature"/>. Una ruta con identificadores responde con su plantilla, así el 404 de una
+    /// conversación ajena y el de una inexistente son iguales (spec 066, R-10); una que solo lleva la versión conserva la ruta sin consulta (spec 035, CA-07).
+    /// </summary>
+    [Theory]
+    [InlineData("api/v{version:apiVersion}/me/bloqueos/{bloqueoId}", "/api/v1/me/bloqueos/507f1f77bcf86cd799439011", "/api/v{version:apiVersion}/me/bloqueos/{bloqueoId}")]
+    [InlineData("api/v{version:apiVersion}/auth/refresh", "/api/v1/auth/refresh", "/api/v1/auth/refresh")]
+    [InlineData("api/v1/colonias/en-punto", "/api/v1/colonias/en-punto", "/api/v1/colonias/en-punto")]
+    public async Task ProblemDetails_Tras_Excepcion_CA_035_07_CA_066_05(string template, string path, string expected)
+        => await CheckProblemInstanceAsync("messaging", template, expected, path);
+
+    private static async Task CheckProblemInstanceAsync(string project, string? template, string expected, string? handledPath = null)
     {
         var services = new ServiceCollection();
         services.AddLogging();
@@ -75,12 +87,18 @@ public sealed class Spec035RedaccionTests
 
         using var provider = services.BuildServiceProvider();
         var context = new DefaultHttpContext { RequestServices = provider };
-        context.Request.Path = template is null ? "/error" : "/api/v1/tecnicos/no-es-un-id";
+        context.Request.Path = handledPath ?? (template is null ? "/error" : "/api/v1/tecnicos/no-es-un-id");
         context.Request.QueryString = new QueryString("?q=synthetic-secret");
-        if (template is not null)
+        var endpoint = template is null
+            ? null
+            : new RouteEndpointBuilder(_ => Task.CompletedTask, RoutePatternFactory.Parse(template), 0).Build();
+        if (handledPath is null)
         {
-            context.SetEndpoint(new RouteEndpointBuilder(
-                _ => Task.CompletedTask, RoutePatternFactory.Parse(template), 0).Build());
+            context.SetEndpoint(endpoint);
+        }
+        else
+        {
+            context.Features.Set<IExceptionHandlerFeature>(new ExceptionHandlerFeature { Endpoint = endpoint });
         }
         context.Response.Body = new MemoryStream();
         await provider.GetRequiredService<IProblemDetailsService>().WriteAsync(new ProblemDetailsContext
