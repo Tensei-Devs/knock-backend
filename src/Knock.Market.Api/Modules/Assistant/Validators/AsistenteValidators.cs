@@ -62,6 +62,21 @@ internal sealed class BitacoraBodyValidator : AbstractValidator<BitacoraBody>
     }
 }
 
+/// <summary>Spec 067, R-01 y R-03. El consentimiento se exige en cada llamada que traiga una foto; sin él no se toca.</summary>
+internal sealed class SugerenciaOficioBodyValidator : AbstractValidator<SugerenciaOficioBody>
+{
+    public SugerenciaOficioBodyValidator()
+    {
+        RuleFor(x => x.ArchivoId)
+            .Must((body, v) => v is null ? body.Texto is not null : v.Length == 32 && v.All(char.IsAsciiHexDigit))
+            .WithMessage(AsistenteRules.Invalid);
+        RuleFor(x => x.Texto)
+            .Must(v => v is null || (v.Trim().Length >= SugerenciaOficioBody.MinText && AsistenteRules.IsPlainMessage(v.Trim(), 1, SugerenciaOficioBody.MaxText)))
+            .WithMessage(AsistenteRules.Invalid);
+        RuleFor(x => x.ConsentimientoAnalisisFoto).Must((body, v) => body.ArchivoId is null || v == true).WithMessage(AsistenteRules.Invalid);
+    }
+}
+
 internal sealed class SolicitudRouteValidator : AbstractValidator<SolicitudRoute>
 {
     public SolicitudRouteValidator() => RuleFor(x => x.SolicitudId).Must(AsistenteRules.IsObjectId).WithMessage(AsistenteRules.Invalid);

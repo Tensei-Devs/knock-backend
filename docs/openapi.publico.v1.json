@@ -4099,6 +4099,188 @@
         }
       }
     },
+    "/api/v{version}/asistente/sugerencia-oficio": {
+      "post": {
+        "tags": [
+          "SugerenciaOficio"
+        ],
+        "summary": "Hasta tres oficios sugeridos: `azure_vision` (modelo preentrenado de Azure más reglas) o `sinonimos` (reglas).",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SugerenciaOficioBody"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SugerenciaOficioBody"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SugerenciaOficioBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SugerenciaOficioResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SugerenciaOficioResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SugerenciaOficioResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Segundos que el cliente debe esperar antes de reintentar.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/auth/firebase": {
       "post": {
         "tags": [
@@ -26678,6 +26860,32 @@
         },
         "description": "Oficio activo del catálogo tal como lo ve la app: solo clave, nombre y modalidad (nunca id ni activo)."
       },
+      "OficioSugeridoResponse": {
+        "required": [
+          "oficioClave",
+          "nombre",
+          "puntaje"
+        ],
+        "type": "object",
+        "properties": {
+          "oficioClave": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "puntaje": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        },
+        "description": "Un oficio sugerido. `puntaje` solo existe con `fuente = azure_vision` y no es una probabilidad de acierto (spec 067, R-06 y R-08)."
+      },
       "PanelAccesoResponse": {
         "required": [
           "accessToken",
@@ -28518,6 +28726,65 @@
           }
         },
         "description": "Respuesta 201 de la subida (R-05): `urlSubida` es una SAS de escritura de un solo blob y no debe registrarse ni cachearse."
+      },
+      "SugerenciaOficioBody": {
+        "required": [
+          "archivoId",
+          "texto",
+          "consentimientoAnalisisFoto"
+        ],
+        "type": "object",
+        "properties": {
+          "archivoId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "texto": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "consentimientoAnalisisFoto": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        },
+        "description": "Cuerpo de `POST /asistente/sugerencia-oficio` (spec 067, R-01): al menos `archivoId` o `texto`; con foto, el consentimiento de esa llamada."
+      },
+      "SugerenciaOficioResponse": {
+        "required": [
+          "estado",
+          "fuente",
+          "motivoRespaldo",
+          "sugerencias"
+        ],
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string"
+          },
+          "fuente": {
+            "type": "string"
+          },
+          "motivoRespaldo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sugerencias": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OficioSugeridoResponse"
+            }
+          }
+        },
+        "description": "Respuesta de la sugerencia de oficio (spec 067, R-08). La persona decide."
       },
       "Suggestion": {
         "required": [
@@ -30923,6 +31190,9 @@
     },
     {
       "name": "Solicitudes"
+    },
+    {
+      "name": "SugerenciaOficio"
     },
     {
       "name": "SuspensionAppeal"

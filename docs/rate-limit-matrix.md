@@ -164,6 +164,8 @@ Políticas por `sub` del JWT (ventana fija; el contador vive en Redis compartido
 
 Las tres rutas de opiniones (`GET /api/v1/tecnicos/{id}/opiniones`, `POST /api/v1/visitas/{id}/opinion` y `POST /api/v1/opiniones/{id}/respuesta`) comparten la política `opiniones`: **30 peticiones por minuto por `sub`**. Está en sprint-05.
 
+`POST /api/v1/asistente/sugerencia-oficio` (spec 067) usa `asistente-ia`. Antes de llamar a Azure AI Vision reserva la llamada en Redis de forma atómica: `SugerenciaOficio:Limites` `LlamadasPorMes` 4 000 (global), `LlamadasPorMinuto` 15 (global) y `LlamadasPorPersonaPorDia` 5, siempre dentro del nivel gratuito F0 (5 000 al mes y 20 por minuto). Con el tope agotado o Redis caído no responde 429: usa el respaldo (`motivoRespaldo` `limit` o `unavailable`). `SugerenciaOficio:Habilitado` viene en `false`.
+
 ## Asistente en Mercado (spec 052)
 
 `POST /api/v1/asistente/conversaciones`, `.../resumen-chat` y `.../borrador-cotizacion` (las que llaman al modelo) tienen la política `asistente-ia`: **10 peticiones por minuto por `sub`**. `GET /api/v1/asistente/rango-precio` y `PUT`/`GET .../bitacora/{solicitudId}` tienen `asistente-consulta`: **60 peticiones por minuto por `sub`**. Aparte, el presupuesto de la IA se frena con `Asistente:Limites` (`TokensPorUsuarioPorDia` 20 000, `TokensGlobalesPorDia` 200 000, `TiempoMaximoSegundos` 10, `TokensSalidaMaximos` 800): al agotarlo responde 429 `ai_daily_limit_reached` con `Retry-After`. `Asistente:Habilitado` viene en `false`. Está en sprint-05.
@@ -244,7 +246,7 @@ Todas las políticas con nombre usan el contador compartido en Redis con respald
 | `tecnicos-registro` | `TecnicosController` y `TradeRequestsController` | 5 por hora | `sub` |
 | `tecnicos-mapa` | `MapaController` | 60 por minuto | IP |
 | `tecnicos-explorar` | `ExplorarController` | 60 por minuto | IP |
-| `asistente-ia` | `AsistenteController` (rutas que llaman al modelo) | 10 por minuto | `sub` |
+| `asistente-ia` | `AsistenteController` (rutas que llaman al modelo) y `SugerenciaOficioController` | 10 por minuto | `sub` |
 | `asistente-consulta` | `AsistenteController` (consultas) | 60 por minuto | `sub` |
 
 **Mensajería** (`MessagingRateLimits`)

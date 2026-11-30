@@ -134,6 +134,8 @@ public sealed class Spec062FotosPrivadasHttpTests
         public Task UploadFileAsync(string fileBlob, byte[] content, ImageFormat format, CancellationToken cancellationToken) =>
             _inner.UploadFileAsync(fileBlob, content, format, cancellationToken);
 
+        public Task<byte[]?> DownloadFileAsync(string fileBlob, CancellationToken cancellationToken) => _inner.DownloadFileAsync(fileBlob, cancellationToken);
+
         public Task DeleteQuarantineAsync(string quarantineBlob, CancellationToken cancellationToken) => _inner.DeleteQuarantineAsync(quarantineBlob, cancellationToken);
     }
 }

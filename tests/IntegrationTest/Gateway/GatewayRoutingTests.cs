@@ -55,6 +55,7 @@ public sealed class GatewayRoutingTests : IAsyncLifetime, IDisposable
         { "POST", "/api/v1/asistente/conversaciones" },
         { "POST", "/api/v1/asistente/resumen-chat" },
         { "POST", "/api/v1/asistente/borrador-cotizacion" },
+        { "POST", "/api/v1/asistente/sugerencia-oficio" },
         { "GET", "/api/v1/asistente/rango-precio" },
         { "GET", "/api/v1/asistente/bitacora/507f1f77bcf86cd799439011" },
         { "PUT", "/api/v1/asistente/bitacora/507f1f77bcf86cd799439011" },

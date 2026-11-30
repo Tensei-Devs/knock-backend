@@ -107,6 +107,14 @@ internal sealed class CatalogStore(
         return oficios;
     }
 
+    /// <summary>Diccionario de sinónimos de la búsqueda (spec 027); las filas sin término u oficio se ignoran.</summary>
+    public async Task<IReadOnlyList<SearchSynonym>> FindSynonymsAsync(CancellationToken cancellationToken)
+    {
+        var documents = await database.GetCollection<BsonDocument>("sinonimos").Find(_filter.Empty, _findOptions).ToListAsync(cancellationToken);
+        return documents.Where(s => s.GetValue("termino", BsonNull.Value).IsString && s.GetValue("oficioClave", BsonNull.Value).IsString)
+            .Select(s => new SearchSynonym(s["termino"].AsString, s["oficioClave"].AsString)).ToArray();
+    }
+
     public Task InvalidateActiveOficiosAsync(CancellationToken cancellationToken) => cache.RemoveOficiosAsync(cancellationToken);
 
     /// <summary>Colonias cuyo polígono contiene o toca el punto (<c>$geoIntersects</c>), con el desempate; la primera o nada.</summary>

@@ -93,6 +93,23 @@ internal sealed class AzureMediaBlobStore(BlobServiceClient blobs, IEnlaceSubida
             cancellationToken);
     }
 
+    public async Task<byte[]?> DownloadFileAsync(string fileBlob, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(fileBlob);
+        var limit = MediaRules.MaxFileBytes + 1;
+        try
+        {
+            var result = await _files.GetBlobClient(fileBlob).DownloadStreamingAsync(new BlobDownloadOptions { Range = new HttpRange(0, limit) }, cancellationToken);
+            using var streaming = result.Value;
+            var content = await ReadAtMostAsync(streaming.Content, (int)limit, cancellationToken);
+            return content.Length < limit ? content : null;
+        }
+        catch (RequestFailedException ex) when (ex.Status is 404 or 416)
+        {
+            return null;
+        }
+    }
+
     public async Task DeleteQuarantineAsync(string quarantineBlob, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrEmpty(quarantineBlob);

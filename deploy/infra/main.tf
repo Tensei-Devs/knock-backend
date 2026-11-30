@@ -77,6 +77,26 @@ resource "azurerm_cognitive_deployment" "assistant" {
   }
 }
 
+# Sugerencia de oficio con la foto (spec 067, R-10): Azure AI Vision (análisis de imágenes, solo etiquetas), detrás de `enable_azure_vision` (apagado). El nivel F0 (gratis, 5 000 transacciones al mes y
+# 20 por minuto) está escrito aquí y no es una variable: un nivel de pago exige una enmienda de la spec. Sin llaves: Market entra con su identidad administrada (`Cognitive Services User`).
+resource "azurerm_cognitive_account" "vision" {
+  #checkov:skip=CKV2_AZURE_22: EXC-034 sin llave propia: exige protección contra purga del Key Vault, que es irreversible; se usa el cifrado administrado por Microsoft
+  count                         = var.enable_azure_vision ? 1 : 0
+  name                          = "cv-knock-${var.environment}-${var.name_suffix}"
+  location                      = var.azure_vision_location
+  resource_group_name           = var.resource_group_name
+  kind                          = "ComputerVision"
+  sku_name                      = "F0"
+  custom_subdomain_name         = "cv-knock-${var.environment}-${var.name_suffix}"
+  local_auth_enabled            = false
+  public_network_access_enabled = var.cognitive_public_network_access
+  tags                          = { proyecto = "knock", entorno = var.environment }
+
+  identity {
+    type = "SystemAssigned"
+  }
+}
+
 # Llave maestra de la verificación de identidad (spec 025, R-11): envuelve la llave de datos de cada verificación; no sale nunca del vault.
 # Detrás de `enable_curp_kek` (apagado). La llave `curp-kek` de dev ya existe, creada a mano: antes de encender esto en ese entorno impórtala
 # (`terraform import 'azurerm_key_vault_key.curp_kek[0]' <id de la llave sin versión>`) para no crear una versión nueva ni perder la KekVersion de las verificaciones guardadas.
