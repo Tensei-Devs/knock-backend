@@ -27,7 +27,7 @@ public sealed class Spec053FotosDescifradasTests
         foto.Content.Headers.ContentType!.MediaType.Should().Be("image/jpeg");
         foto.Headers.CacheControl!.NoStore.Should().BeTrue();
         (await foto.Content.ReadAsByteArrayAsync()).Should().Equal(verificacion.Fotos["selfie"], "es la foto original, no el archivo cifrado");
-        var vistas = (await mundo.AuditOfAsync(verificacion.Id)).Where(e => e["evento"] == "verificacion_foto_vista").ToList();
+        var vistas = await mundo.PhotoViewsOfAsync(verificacion.Id);
         vistas.Should().ContainSingle();
         vistas[0]["sub"].AsString.Should().Be(sub);
         vistas[0].ToJson().Should().NotContain(link, "el enlace no se registra");
@@ -56,6 +56,6 @@ public sealed class Spec053FotosDescifradasTests
         other.StatusCode.Should().Be(HttpStatusCode.Forbidden, "el enlace es de quien abrió la verificación");
         (await Spec057Mundo.CodeAsync(other)).Should().Be("photo_link_invalid");
         altered.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-        (await mundo.AuditOfAsync(verificacion.Id)).Should().NotContain(e => e["evento"] == "verificacion_foto_vista");
+        (await mundo.PhotoViewsOfAsync(verificacion.Id)).Should().BeEmpty();
     }
 }
