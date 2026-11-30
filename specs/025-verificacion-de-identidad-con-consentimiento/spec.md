@@ -287,7 +287,16 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - **La CURP es un dato de alto valor aunque se guarde como HMAC:** con la llave de Key Vault se pueden probar CURP candidatas. La llave debe rotar y el acceso a Key Vault es de solo el servicio.
 - **El límite de 3 creaciones por hora puede molestar a quien se equivoca tres veces:** se puede subir sin cambiar el código; el valor está en configuración.
 
+## Nota de enmienda (2026-11-29, conservación de la huella de la CURP)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (conservación de la huella de la CURP)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: plazos de conservación de datos personales pedidos por el Tech Lead el 2026-11-29 (KNOCK-104). No es asesoría legal: los plazos son una decisión de producto que José firma.
+- **Decisión (D-E01):** tras eliminar la cuenta, el registro de verificación (resultado, fechas, quién decidió), el consentimiento biométrico y la huella (HMAC) de la CURP se conservan **365 días** y después se borran solos (campo `conservarHasta`, índice TTL `conservarHasta_1_ttl` en `verificaciones` y `consentimientos`, `db/025-z-verificaciones-retencion.js`). Motivo antifraude: evita que la CURP de una cuenta eliminada se use en otra cuenta mientras dura el plazo, y deja la constancia del consentimiento mientras pueda haber una reclamación. Mientras la cuenta existe, no hay plazo.
+- **R-E01:** al ejecutarse la eliminación, después de purgar fotos y llaves (spec 057), se pone `conservarHasta` = fecha de eliminación + 365 días a las verificaciones y consentimientos de la persona que no lo tengan. No se lee ni se escribe la CURP ni su huella. Repetirlo no mueve la fecha.
+- **CA-E01:** `db/025-z-verificaciones-retencion.js` crea los dos índices TTL de forma idempotente (`Spec025RetencionScriptTests`).
+- **No verificado:** que 365 días sea suficiente frente a un plazo de prescripción de una reclamación; es un plazo de producto, sin respaldo legal confirmado.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
+- [ ] Enmienda 2026-11-29 (conservación de la huella de la CURP) — nombre: ________ fecha: ________

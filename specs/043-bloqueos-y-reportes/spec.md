@@ -299,9 +299,18 @@ Las pruebas citan el caso como `CA_043_NN` en el nombre (para `python scripts/sd
 - **Sin cambios:** BLO-01 (incluido `409 already_blocked`), BLO-02, los efectos de R-16 a R-18, los eventos `BloqueoCreado` y `BloqueoEliminado` (no llevan `origen` ni `etiqueta`) y la proyección de R-23. Con el contrato publicado el cambio solo agrega: la ruta y el campo `bloqueoId` son aditivos y `oasdiff breaking` no debe reportar errores.
 - **CA-E01:** Dado un bloqueo hecho por conversación y otro por identificador, cuando la persona llama `GET /api/v1/me/bloqueos`, entonces recibe solo el segundo, con su `bloqueoId`, y ninguna respuesta de las rutas de bloqueo trae el identificador ni el nombre real de quien se bloqueó por conversación.
 
+## Nota de enmienda (2026-11-29, conservación de reportes)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (conservación de reportes)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: plazos de conservación de datos personales pedidos por el Tech Lead el 2026-11-29 (KNOCK-104). No es asesoría legal: los plazos son una decisión de producto que José firma.
+- **Decisión (D-E01):** un reporte **decidido** se conserva **730 días** (dos años) desde la decisión y después se borra solo (índice TTL parcial `decision_decididoEn_1_ttl` sobre `decision.decididoEn` con `estado = decidido`, `db/043-z-reportes-retencion.js`). Los abiertos y en apelación no vencen. Motivo de seguridad: las suspensiones y advertencias (spec 059) necesitan el historial, y dos años cubren la apelación y una reclamación por daños. Eliminar la cuenta de quien reportó o fue reportado **no** borra el reporte antes de ese plazo: es evidencia de seguridad de las otras personas.
+- **R-E01:** `ReportesStore.EnsureIndexesAsync` crea el mismo índice que el script.
+- **CA-E02:** `db/043-z-reportes-retencion.js` crea el índice parcial de forma idempotente (`Spec025RetencionScriptTests`).
+- **No verificado:** el plazo de prescripción civil de dos años por responsabilidad extracontractual no se pudo confirmar en una fuente oficial en esta sesión; el plazo es de producto.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-28 — nombre: José Julián Hernández Hernández fecha: 2026-11-28
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
+- [ ] Enmienda 2026-11-29 (conservación de reportes) — nombre: ________ fecha: ________

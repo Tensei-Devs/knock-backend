@@ -253,7 +253,15 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - **La retención de `uso_ia` no está decidida:** hoy no tiene TTL; se define con el primer reporte de costos.
 - **Sin prueba contra el servicio real en el CI:** el contrato se prueba con el simulador; un cambio de formato del proveedor se detectaría en la prueba manual, no en el pipeline.
 
+## Nota de enmienda (2026-11-29, retención de uso_ia)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (retención de uso_ia)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: plazos de conservación de datos personales pedidos por el Tech Lead el 2026-11-29 (KNOCK-104). No es asesoría legal: los plazos son una decisión de producto que José firma.
+- **Decisión (D-E01):** los registros de `uso_ia` se conservan **180 días** y después se borran solos (índice TTL `creadoEn_1_ttl`, 15 552 000 s, `db/024-z-uso-ia-retencion.js`). Motivo: el registro solo sirve para el tope diario y el reporte de gasto, y seis meses cubren la conciliación de la factura de Azure. Resuelve la duda «la retención de `uso_ia` no está decidida» de §15.
+- **R-E01:** al eliminar la cuenta se borran sus registros de `uso_ia` (se usa el índice `{ usuarioId, creadoEn }` que esta spec dejó para eso).
+- **CA-E01:** dado un registro de `uso_ia` de una cuenta eliminada, cuando Mercado consume `CuentaEliminada`, entonces desaparece y los de otras personas se conservan (cubierto por `Spec020CuentaEliminadaTests`, CA-020-E06).
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
+- [ ] Enmienda 2026-11-29 (retención de uso_ia) — nombre: ________ fecha: ________

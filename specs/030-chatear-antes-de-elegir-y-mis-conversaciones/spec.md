@@ -293,7 +293,14 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - **Falsos positivos del ocultamiento:** un número largo que no es teléfono también se oculta; se acepta porque ocultar de más es más seguro que de menos.
 - **Moderación con cuota:** cada mensaje consume una llamada de la spec 031; con la cuota gratuita agotada, nadie puede escribir (falla cerrada).
 
+## Nota de enmienda (2026-11-29, mensajes tras eliminar la cuenta)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (mensajes tras eliminar la cuenta)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: plazos de conservación de datos personales pedidos por el Tech Lead el 2026-11-29 (KNOCK-104). No es asesoría legal: los plazos son una decisión de producto que José firma.
+- **Decisión (D-E01):** al eliminar una cuenta, los mensajes del chat **no se borran de inmediato**: se conservan hasta cumplir sus 180 días (índice TTL ya existente, R-21), porque la otra parte los necesita durante una reclamación. Esto resuelve el «hueco: baja de cuenta» de §15. El aviso de privacidad lo dice tal cual.
+- No cambia código ni contratos. Alternativa descartada: borrarlos al instante, que deja a la otra persona sin su conversación.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
+- [ ] Enmienda 2026-11-29 (mensajes tras eliminar la cuenta) — nombre: ________ fecha: ________

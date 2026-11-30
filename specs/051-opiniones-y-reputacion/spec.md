@@ -232,7 +232,14 @@ Las pruebas citan el caso como `CA_051_NN` en el nombre (para `python scripts/sd
 - Sin dudas abiertas: todas las decisiones de esta spec quedaron resueltas en el cierre del 2026-11-13.
 - Dependencias: moderación de la spec 031, imágenes de la 032, estado `calificada` de la 020 y el cierre a los 30 días de la 054.
 
+## Nota de enmienda (2026-11-29, datos de opiniones de una cuenta eliminada)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (datos de opiniones de una cuenta eliminada)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: plazos de conservación de datos personales pedidos por el Tech Lead el 2026-11-29 (KNOCK-104). No es asesoría legal: los plazos son una decisión de producto que José firma.
+- **Decisión (D-E01):** al eliminar la cuenta se vacían las fotos de las opiniones que escribió y se borran las respuestas que dio como técnico; la opinión (estrellas) sigue contando y queda anonimizada (R-16). A los 365 días (spec 020, D-E01) su identificador de cliente pasa al seudónimo y se quita el comentario.
+- **CA-E01:** dada una cuenta eliminada con opiniones, cuando Mercado consume `CuentaEliminada`, entonces sus fotos quedan vacías; pasado el plazo, el comentario se quita y el identificador cambia, y las estrellas siguen (`Spec020CuentaEliminadaTests`).
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
+- [ ] Enmienda 2026-11-29 (datos de opiniones de una cuenta eliminada) — nombre: ________ fecha: ________
