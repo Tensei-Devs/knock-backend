@@ -1,5 +1,6 @@
 using Knock.Hosting.Concurrency;
 using Knock.Hosting.Data;
+using Knock.Market.Api.Common.Bandeja;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Tecnicos.Domain;
 using Knock.Market.Api.Modules.Tecnicos.Services;
@@ -34,6 +35,27 @@ internal sealed class TechnicianProfileStore(
                 () => ExistsAsync(technician.Sub, cancellationToken),
                 delay => Task.Delay(delay, cancellationToken)),
             cancellationToken);
+
+    public const string OutboxCollection = "outbox";
+    public const string RegisteredEvent = "TecnicoRegistrado";
+
+    public async Task EnsureRegisteredEventAsync(string sub, DateTime atUtc, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await database.GetCollection<BsonDocument>(OutboxCollection).InsertOneAsync(ToRegisteredEvent(sub, atUtc), cancellationToken: cancellationToken);
+        }
+        catch (MongoWriteException exception) when (exception.WriteError.Category == ServerErrorCategory.DuplicateKey)
+        {
+            // El aviso de esta cuenta ya estaba escrito: su _id es determinista.
+        }
+
+        DocumentoDeBandeja.Escrito(RegisteredEvent);
+    }
+
+    /// <summary>El aviso a Identidad: solo el <c>sub</c>, con <c>_id</c> <c>TecnicoRegistrado:{sub}</c>.</summary>
+    internal static BsonDocument ToRegisteredEvent(string sub, DateTime atUtc) =>
+        DocumentoDeBandeja.Nuevo($"{RegisteredEvent}:{sub}", RegisteredEvent, sub, new BsonDocument { { "usuarioId", sub } }, atUtc);
 
     /// <summary>
     /// Causa raíz de CA-69 intermitente: varios <c>insert</c> a la vez sobre la misma llave única pueden bloquearse entre sí en documentdb-local («Could not acquire lock ... due to deadlock»)

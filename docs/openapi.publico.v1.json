@@ -31593,6 +31593,9 @@
       "name": "InternalTechnicianHidden"
     },
     {
+      "name": "InternalTechnicianRegistered"
+    },
+    {
       "name": "InternalTradeChanged"
     },
     {

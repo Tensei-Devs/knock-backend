@@ -39,6 +39,12 @@ internal interface ITechnicianProfileStore
 
     /// <summary>Guarda el perfil. Devuelve <see langword="false"/> si el índice único de <c>usuarioId</c> ya tenía uno (dos registros a la vez, CA-69).</summary>
     Task<bool> InsertAsync(NewTechnician technician, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Deja en la bandeja de salida el aviso <c>TecnicoRegistrado</c> para que Identidad marque la cuenta como técnica (R-39 y enmienda 2026-11-30). El <c>_id</c> es determinista por cuenta: repetirlo no duplica el aviso,
+    /// y se llama también cuando la persona ya tenía perfil, por si el primer aviso no llegó a escribirse.
+    /// </summary>
+    Task EnsureRegisteredEventAsync(string sub, DateTime atUtc, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -56,6 +62,7 @@ internal sealed class TechnicianRegistrationService(
     {
         if (await store.ExistsAsync(sub, cancellationToken))
         {
+            await store.EnsureRegisteredEventAsync(sub, clock.GetUtcNow().UtcDateTime, cancellationToken);
             return new RegisterTechnicianOutcome(RegisterTechnicianStatus.AlreadyTechnician);
         }
 
@@ -78,7 +85,9 @@ internal sealed class TechnicianRegistrationService(
         var radius = TechnicianRules.VisitsHomes(body.Atencion) ? body.RadioKm : null;
         var technician = new NewTechnician(id, sub, body.Nombre!.Trim(), trades, body.OtroOficio?.Trim(), body.Atencion!, workshop, radius,
             ObjectId.Parse(body.ColoniaId).ToString(), center, Trimmed(body.Perfil), now, neighborhood.Nombre);
-        if (!await store.InsertAsync(technician, cancellationToken))
+        var inserted = await store.InsertAsync(technician, cancellationToken);
+        await store.EnsureRegisteredEventAsync(sub, now, cancellationToken);
+        if (!inserted)
         {
             return new RegisterTechnicianOutcome(RegisterTechnicianStatus.AlreadyTechnician);
         }

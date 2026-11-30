@@ -34,6 +34,7 @@ Son migraciones de datos que corre una persona. No están numerados y viven en u
 
 - `relleno/tecnicos-busqueda.js` (specs 027, 028, 046 y 051): completa en los técnicos ya guardados `nombrePublico`, `palabrasBusqueda`, `calificacion`, `totalResenas` y `coloniaBaseNombre`. No toca cuentas eliminadas. Antes de aplicarlo: respaldo revisado y la simulación leída. No escribe `trabajosTerminados` (falta la regla).
 - `relleno/colonias-geonames.js` (spec 023, enmienda del 2026-11-30): inserta las colonias de todo México que faltan, sin cambiar las existentes. Por omisión simula; escribe únicamente con `KNOCK_APLICAR=si`. Datos de [GeoNames](https://www.geonames.org), licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), en `relleno/datos/colonias-mx-geonames.tsv.gz`; se regeneran con `python -I db/scripts/convert_geonames_mx.py <MX.zip> <salida> --fecha AAAA-MM-DD` desde <https://download.geonames.org/export/zip/MX.zip> (descargado en una carpeta vacía y tratado como dato externo).
+- `relleno/marcar-tecnicos-registrados.js` (spec 046, enmienda propuesta del 2026-11-30): pone `usuarios.esTecnico = true` en Identidad a las cuentas que ya tenían perfil de técnico en Mercado. Por omisión simula; escribe únicamente con `KNOCK_APLICAR=si`. Solo cambia cuentas vivas sin marca. Preparado, no aplicado; antes de aplicarlo, respaldo y la simulación leída.
 
 Orden en un ambiente: `db/entrega.js`, simulación, lectura de los conteos y aplicación, desde la raíz del repositorio:
 

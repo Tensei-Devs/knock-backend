@@ -423,6 +423,19 @@ Las pruebas citan el caso como `CA_046_NN` en el nombre (para `python scripts/sd
 - **CA-76:** Dado un técnico que acaba de guardar cambios con `PUT`, cuando consulta, entonces recibe los valores nuevos.
 - La app necesita su propia enmienda (spec de app 036) para consumir la ruta. La tarea se agrega a `task.md` en el PR que la implemente.
 
+## Nota de enmienda (2026-11-30, marca de técnico en la cuenta)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma una línea «Enmienda 2026-11-30» de la sección Aprobación (la agrega quien firma). La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** el alta (R-39) solo guardaba el perfil en `tecnicos` (Mercado) y nada ponía `usuarios.esTecnico` en verdadero en Identidad. `GET /api/v1/me` seguía diciendo `esTecnico: false` y la app, que usa ese campo, quitaba la pestaña Trabajo justo después del alta. La suspensión preventiva (spec 059, R-03) tampoco veía técnica a la cuenta. Hallazgo del recorrido real del 2026-11-30 (KNOCK-100); decisión de José Julián Hernández Hernández: el backend marca el campo.
+- **R-59:** Al registrar el perfil, Mercado escribe en su bandeja de salida el evento `TecnicoRegistrado` (`_id` `TecnicoRegistrado:{sub}`, datos `{ usuarioId }`, solo el `sub`). Si la persona ya tenía perfil (409), el evento se escribe otra vez por si el primero no llegó a escribirse; el `_id` determinista evita duplicados. Un registro rechazado (422) no deja evento.
+- **R-60:** Mercado lo entrega a `POST /api/v1/interno/tecnicos-registrados` de Identidad (token de servicio de Mercado, permiso `tecnico-registrado`, fuera del gateway; 202; 401, 403, 413, 422, 429). Identidad pone `usuarios.esTecnico = true`, sube `version` y `actualizadoEn` y borra el perfil de la caché. Es idempotente: una cuenta ya marcada no cambia ni sube `version`; una cuenta que no existe no es error.
+- **R-61:** Las cuentas que ya eran técnicas antes de esta enmienda se corrigen con `db/relleno/marcar-tecnicos-registrados.js`: idempotente, simula por omisión y solo escribe con `KNOCK_APLICAR=si`; la ejecuta una persona.
+- **Efecto en la spec 059:** desde la marca, una decisión `critica` sobre un técnico sí suspende su cuenta (R-03 de esa spec); antes no ocurría porque `esTecnico` seguía en falso. La eliminación de la cuenta sigue poniéndolo en falso.
+- **CA-77:** Dado un registro correcto, cuando se guarda el perfil, entonces queda un evento `TecnicoRegistrado` con solo el `sub`; si la persona ya tenía perfil, el evento se repite sin duplicarse; un registro con 422 no deja evento.
+- **CA-78:** Dado el evento en la bandeja, cuando Mercado lo entrega, entonces envía solo `eventoId`, `tipo` y `usuarioId` con el permiso `tecnico-registrado`; 401 y 422 son rechazo y red, 5xx y 429 son reintento.
+- **CA-79:** Dado el evento entregado a Identidad, cuando llega, entonces la cuenta queda con `esTecnico = true`, un cuerpo mal formado o con campos de más responde 422 sin repetir el valor, y repetirlo no falla.
+- La app necesita su propia enmienda (spec 026 del repositorio de la app) para dejar de consultar `GET /api/v1/tecnicos/me` cuando este cambio esté desplegado.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
