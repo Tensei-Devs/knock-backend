@@ -271,5 +271,5 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-12
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
-- [ ] Enmienda 2026-11-30 (cobertura nacional) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-11-30 (cobertura nacional) — nombre: José Julián Hernández Hernández fecha: 2026-11-30
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
