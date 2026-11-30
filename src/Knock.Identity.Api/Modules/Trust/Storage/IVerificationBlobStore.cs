@@ -31,6 +31,13 @@ internal interface IVerificationBlobStore
     Task DeleteFinalAsync(string blobName, CancellationToken cancellationToken);
 }
 
+/// <summary>Encabezados que Azure Blob exige en el <c>PUT</c> a un SAS de escritura de la cuarentena (spec 025, R-08). No son secretos.</summary>
+internal static class VerificationUploadHeaders
+{
+    public static IReadOnlyDictionary<string, string> Put { get; } =
+        new Dictionary<string, string>(StringComparer.Ordinal) { ["x-ms-blob-type"] = "BlockBlob" }.AsReadOnly();
+}
+
 /// <summary>Sin cuenta de almacenamiento de verificación configurada no hay fotos: responde 503 y no inventa ningún enlace ni guarda nada.</summary>
 internal sealed class UnavailableVerificationBlobStore : IVerificationBlobStore
 {

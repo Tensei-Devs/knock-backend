@@ -19,5 +19,6 @@ internal sealed class TrustApi(IServiceScopeFactory scopes) : ITrustApi
         // La purga es scoped (usa el almacén y el panel por petición); esta fachada es singleton.
         await using var scope = scopes.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<Services.PurgaDeVerificacion>().PurgeAccountAsync(accountSub, cancellationToken);
+        await scope.ServiceProvider.GetRequiredService<Data.VerificationRetentionStore>().ScheduleAsync(accountSub, scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime, cancellationToken);
     }
 }

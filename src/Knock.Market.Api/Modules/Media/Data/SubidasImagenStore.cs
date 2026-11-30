@@ -23,6 +23,15 @@ internal interface ISubidasImagenStore
 
     /// <summary>Pasa de <c>pendiente</c> a <c>rechazada</c> o <c>invalida</c>; <see langword="false"/> si ya no estaba pendiente.</summary>
     Task<bool> MarcarFinalAsync(string id, EstadoSubida estado, CancellationToken cancellationToken);
+
+    /// <summary>Hasta <paramref name="limite"/> subidas de la persona, en cualquier estado (eliminación de cuenta).</summary>
+    Task<IReadOnlyList<SubidaImagen>> ListByOwnerAsync(string sub, int limite, CancellationToken cancellationToken);
+
+    /// <summary>Si otra cuenta publicó la misma imagen (el nombre del blob es la huella del contenido).</summary>
+    Task<bool> UrlUsadaPorOtrosAsync(string url, string sub, CancellationToken cancellationToken);
+
+    /// <summary>Borra el documento; no falla si ya no existe.</summary>
+    Task DeleteAsync(string id, CancellationToken cancellationToken);
 }
 
 /// <summary>Implementación sobre MongoDB (base <c>market</c>). Los índices los crea el script de <c>db/</c> (spec 032, T-03).</summary>
@@ -97,6 +106,21 @@ internal sealed class SubidasImagenStore(
             cancellationToken: cancellationToken);
         return resultado.ModifiedCount == 1;
     }
+
+    public async Task<IReadOnlyList<SubidaImagen>> ListByOwnerAsync(string sub, int limite, CancellationToken cancellationToken)
+    {
+        var documentos = await Subidas.Find(Builders<BsonDocument>.Filter.Eq("sub", sub), ConsultaCorta).Limit(limite).ToListAsync(cancellationToken);
+        return [.. documentos.Select(Leer)];
+    }
+
+    public Task<bool> UrlUsadaPorOtrosAsync(string url, string sub, CancellationToken cancellationToken)
+    {
+        var f = Builders<BsonDocument>.Filter;
+        return Subidas.Find(f.Eq("url", url) & f.Ne("sub", sub), ConsultaCorta).Limit(1).AnyAsync(cancellationToken);
+    }
+
+    public Task DeleteAsync(string id, CancellationToken cancellationToken) =>
+        Subidas.DeleteOneAsync(Builders<BsonDocument>.Filter.Eq("_id", id), cancellationToken);
 
     private static SubidaImagen Leer(BsonDocument d) => new(
         d["_id"].AsString,
@@ -181,5 +205,31 @@ internal sealed class SubidasImagenMemoriaStore : ISubidasImagenStore
             _subidas[id] = s with { Estado = estado };
             return Task.FromResult(true);
         }
+    }
+
+    public Task<IReadOnlyList<SubidaImagen>> ListByOwnerAsync(string sub, int limite, CancellationToken cancellationToken)
+    {
+        lock (_bloqueo)
+        {
+            return Task.FromResult<IReadOnlyList<SubidaImagen>>([.. _subidas.Values.Where(s => s.Sub == sub).Take(limite)]);
+        }
+    }
+
+    public Task<bool> UrlUsadaPorOtrosAsync(string url, string sub, CancellationToken cancellationToken)
+    {
+        lock (_bloqueo)
+        {
+            return Task.FromResult(_subidas.Values.Any(s => s.Url == url && s.Sub != sub));
+        }
+    }
+
+    public Task DeleteAsync(string id, CancellationToken cancellationToken)
+    {
+        lock (_bloqueo)
+        {
+            _subidas.Remove(id);
+        }
+
+        return Task.CompletedTask;
     }
 }

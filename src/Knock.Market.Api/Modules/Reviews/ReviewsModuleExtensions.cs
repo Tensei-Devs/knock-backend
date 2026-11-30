@@ -1,4 +1,5 @@
 using Knock.Hosting.Data;
+using Knock.Market.Api.Common.Accounts;
 using Knock.Market.Api.Common.TareasProgramadas;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Requests.Services;
@@ -24,6 +25,7 @@ public static class ReviewsModuleExtensions
         services.AddScoped<ReviewService>();
         services.AddScoped<ReviewModerationService>();
         services.AddScoped<IOpinionAnonymizer, ReviewAuthorAnonymizer>();
+        services.AddScoped<IAccountEraser, ReviewsAccountEraser>();
         services.AddScoped<IManejadorDeTarea, CerrarPeriodoDeOpinion>();
         return services;
     }

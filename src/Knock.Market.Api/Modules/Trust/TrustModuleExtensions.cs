@@ -1,5 +1,6 @@
 using Knock.Hosting.Data;
 using Knock.Market.Api.Hosting;
+using Knock.Market.Api.Modules.Requests.Services;
 using Knock.Market.Api.Modules.Trust.Data;
 using Knock.Market.Api.Modules.Trust.Services;
 
@@ -18,6 +19,7 @@ internal static class TrustModuleExtensions
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<TrustStore>();
         services.AddScoped<TrustService>();
+        services.AddScoped<ITrustedTechniciansEraser, TrustedTechniciansEraser>();
         return services;
     }
 }

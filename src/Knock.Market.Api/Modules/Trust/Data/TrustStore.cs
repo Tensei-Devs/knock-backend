@@ -117,6 +117,10 @@ internal sealed class TrustStore(
         }
     }
 
+    /// <summary>Borra la lista completa de la persona que eliminó su cuenta (spec 039, R-25). Repetirlo no cambia nada.</summary>
+    public Task RemoveAllAsync(string clientId, CancellationToken cancellationToken) =>
+        Trusted.DeleteManyAsync(Builders<BsonDocument>.Filter.Eq(_clientField, clientId), cancellationToken);
+
     /// <summary>Quita al técnico de la lista de la persona; falso si no estaba.</summary>
     public async Task<bool> RemoveAsync(string clientId, ObjectId technicianId, CancellationToken cancellationToken)
     {
