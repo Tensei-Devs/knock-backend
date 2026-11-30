@@ -4,6 +4,7 @@ using Knock.Identity.Api.Modules.Trust.Crypto;
 using Knock.Identity.Api.Modules.Trust.Data;
 using Knock.Identity.Api.Modules.Trust.Domain;
 using Knock.Identity.Api.Modules.Trust.Dtos;
+using Knock.Identity.Api.Modules.Trust.Storage;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 
@@ -80,7 +81,7 @@ internal sealed class VerificationService(
         await store.CreateAsync(verification, cancellationToken);
         var links = await photos.IssueUploadLinksAsync(verification.Id, VerificationLevels.PhotosFor(verification.Level), cancellationToken);
         return new VerificationCreatedResponse(verification.Id.ToString(), VerificationStates.Capturing, verification.Level,
-            [.. links.Select(link => new VerificationPhotoResponse(link.Type, PhotoStates.Pending, link.Url.AbsoluteUri, link.ExpiresAt))],
+            [.. links.Select(link => new VerificationPhotoResponse(link.Type, PhotoStates.Pending, link.Url.AbsoluteUri, link.ExpiresAt, VerificationUploadHeaders.Put))],
             verification.CaptureExpiresAt);
     }
 

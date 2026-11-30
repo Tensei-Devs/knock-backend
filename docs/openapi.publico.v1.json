@@ -30816,7 +30816,8 @@
           "tipo",
           "estado",
           "urlSubida",
-          "venceEn"
+          "venceEn",
+          "encabezados"
         ],
         "type": "object",
         "properties": {
@@ -30838,9 +30839,15 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "encabezados": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         },
-        "description": "Una foto del nivel. `urlSubida` y `venceEn` son el enlace firmado de escritura de 5 minutos (R-08). El enlace no se guarda, no se cachea y no se registra."
+        "description": "Una foto del nivel. `urlSubida` y `venceEn` son el enlace firmado de escritura de 5 minutos (R-08). El enlace no se guarda, no se cachea y no se registra.\n`encabezados` son los que la app envía tal cual en el `PUT` a `urlSubida`; el `Content-Type` lo pone ella según la foto."
       },
       "VerificationPhotoStateResponse": {
         "required": [
