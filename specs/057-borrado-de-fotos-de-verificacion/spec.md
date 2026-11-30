@@ -178,5 +178,5 @@ Dato biométrico (INE y selfie): aplican `security-core` #7, #8, #9, #15 y la co
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-20
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
-- [ ] Enmienda 2026-11-29 (auditoría de la purga) — nombre: ______ fecha: ______
+- [x] Enmienda 2026-11-29 (auditoría de la purga) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Firmada (tras el merge)
