@@ -248,8 +248,28 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - No cambia código ni contrato.
 - **CA-E01:** Dado el contrato publicado, cuando se revisa, entonces no declara `GET /api/v1/colonias`.
 
+## Nota de enmienda (2026-11-30, cobertura nacional)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-30 (cobertura nacional)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** el Tech Lead decidió el 2026-11-30 que Knock cubra todo México y deje de limitarse a las colonias sembradas de Tula de Allende.
+- **E-01 (fuente y licencia):** el catálogo se completa con el volcado de códigos postales de México de GeoNames (https://download.geonames.org/export/zip/MX.zip), licencia CC BY 4.0. La atribución a GeoNames es obligatoria: va en el archivo de datos, en `db/README.md`, en la app y en la landing. Cambia lo que §1, R-10, §8 y §14 dicen de un catálogo de 13 colonias de una sola ciudad.
+- **E-02 (carga):** `db/relleno/colonias-geonames.js` carga a mano el archivo versionado `db/relleno/datos/colonias-mx-geonames.tsv.gz` (144 655 filas). No es parte de `db/entrega.js`. Solo inserta las colonias que faltan, comparando código postal, nombre y municipio normalizados; nunca actualiza ni borra, así que las colonias sembradas conservan su `_id`. Simula por omisión y solo escribe con `KNOCK_APLICAR=si`. Valida el archivo completo antes de escribir.
+- **E-03 (documento):** cada colonia nueva lleva `nombre`, `nombreBusqueda` (igual que `SearchNameNormalizer.Normalize`), `cp`, `municipio`, `piloto: false`, `aproximado: true`, `centro` (punto de GeoNames), `fuente: "geonames"`, `version: 1` y un `_id` determinista. No lleva `geom`.
+- **E-04 (tope por código, sustituye el de R-10):** el listado por código postal sigue sin paginar y puede devolver hasta 400 colonias (en los datos del 2026-11-30, 137 códigos superan 50 y el mayor tiene 343). Si un código supera 400, se pagina.
+- **E-05 (cobertura):** R-02 y R-03 no cambian: hay cobertura si el código tiene colonias en el catálogo. `ciudadPiloto` sigue en el contrato por compatibilidad, pero la app deja de mostrarlo (spec 017 del frontend, enmienda del 2026-11-30).
+- **E-06 (punto):** `GET /api/v1/colonias/en-punto` no cambia: primero el polígono y después el centro más cercano a 2 000 m o menos. Los centros de GeoNames son aproximados y varias colonias comparten el mismo punto, así que la app trata la respuesta como una propuesta que la persona confirma o cambia por código postal. Sin colonia a 2 000 m, la app pide el código postal.
+- **No cambia:** el contrato de la API, los índices ni el código de los servicios.
+- **Riesgos:** nombres, municipios y centros pueden estar incompletos o atrasados frente a SEPOMEX; la caché de un código que ya tenía colonias dura 24 h; `db/entrega.js` invalida la caché colonia por colonia, así que después de la carga tarda mucho más.
+
+| Caso | Criterio | Verificación |
+|---|---|---|
+| CA-E02 | Dado el archivo de datos, cuando se corre la carga sin `KNOCK_APLICAR=si`, entonces no escribe; al aplicarla inserta solo lo que falta, no toca lo existente y repetirla no cambia nada | `tests/db-js/colonias-geonames.test.js` y `Spec023CargaColoniasScriptTests...CA_023_E02` |
+| CA-E03 | Dado un nombre con acentos, «ñ» o espacios raros, cuando la carga calcula `nombreBusqueda`, entonces coincide con el del servicio | `SearchNameNormalizerScriptParityTests...CA_023_E03` y la prueba de `tests/db-js` |
+| CA-E04 | Dada una fila no válida en el archivo, cuando se corre la carga, entonces termina con error sin escribir y sin imprimir el contenido | `tests/db-js/colonias-geonames.test.js` |
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-12
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
+- [x] Enmienda 2026-11-30 (cobertura nacional) — nombre: José Julián Hernández Hernández fecha: 2026-11-30
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
