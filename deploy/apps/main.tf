@@ -55,6 +55,12 @@ locals {
     Asistente__AzureOpenAI__ModeloDespliegue = local.infra.azure_openai_deployment
   } : {}
 
+  # Almacenamiento de las fotos de verificación (spec 025, R-08; ADR-007: cuenta privada, distinta de la pública): solo con `enable_verification_storage`; apagado no se define nada y las rutas fallan cerrado (503). La credencial es la identidad administrada (roles abajo).
+  verification_storage_env = var.enable_verification_storage ? {
+    Verificacion__Blob__Habilitado = "true"
+    Verificacion__Blob__CuentaUrl  = trimsuffix(local.infra.storage_account_blob_endpoint, "/")
+  } : {}
+
   # App Check en observación (spec 065, R-12): solo con `enable_app_check_observe`; apagado no se define nada y rige `off`. Nunca otro modo.
   app_check_env = var.enable_app_check_observe ? merge(
     {
@@ -122,7 +128,7 @@ locals {
         Verificacion__KeyVault__KekVersion = var.curp_kek_version
         # Entrega de la bandeja de salida a Mensajería (spec 037 R-11 y spec 043 R-23): dirección interna del servicio; la clave va en `secret_env`.
         Services__Messaging__BaseUrl = local.cluster_address.messaging
-      })
+      }, local.verification_storage_env)
       secret_env = merge(local.redis_secret, {
         ConnectionStrings__KnockMongo                = "mongo-identity"
         Jwt__SigningKey                              = "jwt-signing-key"
@@ -309,6 +315,17 @@ resource "azurerm_role_assignment" "identity_exports" {
 resource "azurerm_role_assignment" "identity_exports_delegator" {
   scope                = local.infra.storage_account_id
   role_definition_name = "Storage Blob Delegator"
+  principal_id         = module.service["identity"].identity_principal_id
+}
+
+# Identidad sube, lee y borra las fotos de verificación solo en sus dos contenedores (spec 025, R-08 y R-10); los enlaces de 5 minutos los firma con `Storage Blob Delegator` (`identity_exports_delegator`, sobre la misma cuenta privada).
+resource "azurerm_role_assignment" "identity_verification" {
+  for_each = var.enable_verification_storage ? {
+    cuarentena = local.infra.verification_quarantine_container_id
+    definitivo = local.infra.verification_files_container_id
+  } : {}
+  scope                = each.value
+  role_definition_name = "Storage Blob Data Contributor"
   principal_id         = module.service["identity"].identity_principal_id
 }
 

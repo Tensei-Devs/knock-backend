@@ -26,6 +26,17 @@ Apagada por omisión. Encenderla exige la autorización de la persona dueña de 
 Terraform >= 1.9, Azure CLI con `az login`, y la región `westus` (las otras permitidas por la suscripción:
 `chilecentral`, `norwayeast`, `francecentral`, `northcentralus`; ADR-006).
 
+## Fotos de verificación de identidad (spec 025)
+
+Apagado por omisión. Son datos biométricos: encenderlo exige la autorización de la persona dueña de la suscripción y el aviso de privacidad publicado.
+
+1. Aplicar `deploy/infra`: crea en la cuenta privada (sin lectura anónima, ADR-007) los contenedores `verificaciones-cuarentena` (borrado al día) y `verificaciones`. Revisar el plan: no debe destruir nada.
+2. En el `tfvars` de `deploy/apps`, `enable_verification_storage = true`: agrega `Verificacion__Blob__Habilitado`, `Verificacion__Blob__CuentaUrl` y el rol `Storage Blob Data Contributor` de Identidad sobre los dos contenedores. El flujo completo necesita además `enable_curp_keyvault = true`, `curp_kek_version` y el secreto `curp-hmac-key`. Aplicar; los roles pueden tardar unos minutos en valer.
+3. Comprobar con una cuenta de prueba propia y fotos que no sean de un documento real: crear, subir, confirmar y enviar.
+4. Apagar: `enable_verification_storage = false`. Las rutas que usan las fotos responden 503 y el borrado de blobs queda pendiente mientras siga apagado.
+
+Límites conocidos antes de encender: el panel recibe enlaces al archivo **cifrado** (no puede mostrar la foto; falta el paso de descifrado en el servidor); se registra quién abre una verificación, no cada descarga del blob (el diagnóstico de lecturas tiene costo, EXC-013); y la cuenta conserva 7 días los blobs borrados (borrado suave), también los de la cuarentena, que van sin cifrar.
+
 ## Paso 0 — una sola vez
 `bootstrap/bootstrap.sh` crea el almacenamiento del estado y la identidad federada del pipeline. Lo corre una
 persona; no guarda contraseñas. Luego, en cada directorio: `terraform init -backend-config=backend.hcl`.
