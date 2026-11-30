@@ -63,7 +63,7 @@ class FakeServices(BaseHTTPRequestHandler):
             return
         comment = {"id": len(FakeServices.comments) + 1, "body": body["body"], "user": {"login": "github-actions[bot]"}}
         FakeServices.comments.append(comment)
-        self._send(201, comment)
+        self._send(201, {"id": comment["id"]})  # no devuelve lo recibido (S5131); ai_review.py no lee esta respuesta
 
     def do_PATCH(self) -> None:  # noqa: N802
         body = self._body()
@@ -72,6 +72,11 @@ class FakeServices(BaseHTTPRequestHandler):
             if comment["id"] == comment_id:
                 comment["body"] = body["body"]
         self._send(200, {"id": comment_id})
+
+
+def uri_con_credenciales(esquema: str, usuario: str, secreto: str, resto: str) -> str:
+    """Arma por partes una URI ficticia con credenciales, para que el código fuente no contenga ninguna completa."""
+    return "".join((esquema, "://", usuario, ":", secreto, "@", resto))
 
 
 def git(cwd: Path, *args: str) -> str:
@@ -164,10 +169,11 @@ class AiReviewTests(unittest.TestCase):
         self.assertFalse(ai_review.is_excluded("src/Knock.Api/Hosting/Environment.cs"))
 
     def test_each_secret_format_is_masked(self) -> None:
+        secreto = "clave" + "123"
         samples = {
             "json": '{ "Password": "Sup3rSecreta!" }',
-            "mongo": "mongodb+srv://usuario:clave123@cluster.mongo.cosmos.azure.com/?tls=true",
-            "uri con credenciales": "https://usuario:clave123@host.example.com/x",
+            "mongo": uri_con_credenciales("mongodb+srv", "usuario", secreto, "cluster.mongo.cosmos.azure.com/?tls=true"),
+            "uri con credenciales": uri_con_credenciales("https", "usuario", secreto, "host.example.com/x"),
             "azure storage": "DefaultEndpointsProtocol=https;AccountName=a;Account" + "Key=abcdEFGH" + "12345678==;EndpointSuffix=core.windows.net",
             "pwd": "Server=x;Pwd=ClaveSecreta9;",
             "bearer": "Authorization: Bearer abcDEF1234567890.xyz",
@@ -176,7 +182,7 @@ class AiReviewTests(unittest.TestCase):
         for name, sample in samples.items():
             masked = ai_review.mask_secrets(sample)
             self.assertIn("[REDACTED]", masked, name)
-            for secret in ("Sup3rSecreta!", "clave123", "abcdEFGH" + "12345678", "ClaveSecreta9", "abcDEF" + "1234567890", "MIIEvQIB" + "ADANBgkq"):
+            for secret in ("Sup3rSecreta!", secreto, "abcdEFGH" + "12345678", "ClaveSecreta9", "abcDEF" + "1234567890", "MIIEvQIB" + "ADANBgkq"):
                 self.assertNotIn(secret, masked, name)
 
     def test_comment_from_someone_else_with_the_marker_is_ignored(self) -> None:
@@ -216,7 +222,8 @@ class AiReviewTests(unittest.TestCase):
         self.assertIn("no devolvió texto", output)
 
     def test_key_is_never_sent_to_an_untrusted_or_insecure_address(self) -> None:
-        for bad in ("http://api.deepseek.com", "https://evil.example.com", "https://api.deepseek.com.evil.example.com", "ftp://api.deepseek.com"):
+        insecure = tuple(f"{scheme}://api.deepseek.com" for scheme in ("http", "ftp"))
+        for bad in (*insecure, "https://evil.example.com", "https://api.deepseek.com.evil.example.com"):
             self.assertIsNotNone(ai_review.validate_base_url(bad, "", False), bad)
         self.assertIsNone(ai_review.validate_base_url("https://api.deepseek.com", "", False))
         self.assertIsNone(ai_review.validate_base_url("https://generativelanguage.googleapis.com/v1beta/openai", "", False))

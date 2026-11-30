@@ -128,7 +128,9 @@ def check_full_message(message: str, branch: str | None = None) -> list[str]:
 
 
 def check_commits(rev_range: str, branch: str | None = None) -> list[str]:
-    out = subprocess.run(["git", "log", "--format=%B%x1e", rango_seguro(rev_range), "--"], cwd=ROOT, capture_output=True, text=True, check=False).stdout
+    # El rango entra por la entrada estándar (`--stdin`) y no como argumento: así no puede convertirse en una opción de `git` (S8705).
+    out = subprocess.run(["git", "log", "--format=%B%x1e", "--stdin"], input=f"{rango_seguro(rev_range)}\n",
+                         cwd=ROOT, capture_output=True, text=True, check=False).stdout
     return [e for message in out.split("\x1e") if message.strip() for e in check_full_message(message, branch)]
 
 
