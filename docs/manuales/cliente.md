@@ -6,8 +6,9 @@ Guía para quien busca un técnico, solicita una cotización y da seguimiento al
 
 1. Entra a Knock e inicia sesión con tu número de celular. Completa tu zona para que la búsqueda y las solicitudes usen la colonia correcta.
 2. Desde Inicio o Explorar, abre el oficio que necesitas o busca por texto. Abre un perfil para revisar su información pública.
-3. Al pedir una cotización, elige el oficio y describe el problema. Agrega de una a cinco fotos del trabajo. Procura que las fotos muestren el problema y que no aparezcan documentos ni otros datos personales.
-4. Elige el día y la franja. Si el servicio es a domicilio, selecciona una dirección. Revisa los datos y pulsa **Enviar solicitud** una vez.
+3. Abre **Pedir cotización**, elige el oficio y escribe qué sucede. En la pantalla de descripción, agrega de una a cinco fotos del problema. Pulsa **Siguiente**.
+4. En **¿Cuándo te queda bien?**, selecciona el día y el horario. Para domicilio, elige una dirección guardada o agrega una. Revisa **Tu solicitud** y pulsa **Enviar solicitud**.
+5. Al terminar el envío, abre **Actividad** y comprueba que la solicitud aparezca antes de volver a enviarla.
 
 ## Seguir la solicitud
 
@@ -21,6 +22,6 @@ Guía para quien busca un técnico, solicita una cotización y da seguimiento al
 - Si la app ofrece la evaluación al terminar el servicio, abre la solicitud desde **Actividad** para calificar. Si hubo un problema, usa la opción de reporte de la visita.
 - Si una cotización deja de estar disponible, revisa el estado de la solicitud antes de elegir otra. Si falló la conexión al enviar, revisa **Actividad** antes de repetir el envío.
 
-## Capturas para la edición publicada
+## Pantallas del recorrido
 
-Completar después de publicar con una cuenta ficticia, desde el formulario hasta la comparación y el estado tras cancelar.
+El formulario **Pedir cotización**, el comparador de **Actividad** y la vista de la cita se verificaron contra el código de las pantallas Android. Queda capturar el recorrido con una cuenta de prueba en un emulador disponible.
