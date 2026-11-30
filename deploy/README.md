@@ -31,10 +31,6 @@ Apagada por omisión. El contenedor privado `exportaciones`, su borrado a los 7 
 3. Comprobar con una cuenta de prueba propia: pedir la exportación, recibir el aviso y descargar el ZIP con el enlace de `GET /api/v1/me/exportaciones/ultima`.
 4. Apagar: `enable_export_storage = false`.
 
-## Requisitos
-Terraform >= 1.9, Azure CLI con `az login`, y la región `westus` (las otras permitidas por la suscripción:
-`chilecentral`, `norwayeast`, `francecentral`, `northcentralus`; ADR-006).
-
 ## Fotos de verificación de identidad (spec 025)
 
 Apagado por omisión. Son datos biométricos: encenderlo exige la autorización de la persona dueña de la suscripción y el aviso de privacidad publicado.
@@ -45,6 +41,10 @@ Apagado por omisión. Son datos biométricos: encenderlo exige la autorización 
 4. Apagar: `enable_verification_storage = false`. Las rutas que usan las fotos responden 503 y el borrado de blobs queda pendiente mientras siga apagado.
 
 Límites conocidos antes de encender: el panel recibe enlaces al archivo **cifrado** (no puede mostrar la foto; falta el paso de descifrado en el servidor); se registra quién abre una verificación, no cada descarga del blob (el diagnóstico de lecturas tiene costo, EXC-013); y la cuenta conserva 7 días los blobs borrados (borrado suave), también los de la cuarentena, que van sin cifrar.
+
+## Requisitos
+Terraform >= 1.9, Azure CLI con `az login`, y la región `westus` (las otras permitidas por la suscripción:
+`chilecentral`, `norwayeast`, `francecentral`, `northcentralus`; ADR-006).
 
 ## Paso 0 — una sola vez
 `bootstrap/bootstrap.sh` crea el almacenamiento del estado y la identidad federada del pipeline. Lo corre una
