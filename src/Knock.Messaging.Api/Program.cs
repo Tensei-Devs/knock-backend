@@ -11,6 +11,7 @@ using Knock.Messaging.Api.Modules.Avisos;
 using Knock.Messaging.Api.Modules.Bloqueos;
 using Knock.Messaging.Api.Modules.Chat;
 using Knock.Messaging.Api.Modules.Conversaciones;
+using Knock.Messaging.Api.Modules.Moderation;
 using Knock.Messaging.Api.Modules.Notices;
 using Serilog;
 
@@ -39,6 +40,8 @@ builder.Services.AddKnockForwardedHeaders();
 builder.Services.AddKnockData();
 // Spec 026: chat de visita en tiempo real con SignalR y Redis como puente entre copias.
 builder.Services.AddChatModule().AddKnockChatBridge();
+// Spec 031: Content Safety detrás de Moderacion:Habilitado (apagado). Va antes de Conversaciones, cuyo moderador de respaldo usa TryAdd.
+builder.Services.AddModerationModule(builder.Configuration);
 // Spec 030: errores de dominio de Conversaciones como ProblemDetails y cliente del permiso de Mercado con caché de 60 s (usa Services:Market que valida AddChatModule).
 builder.Services.AddConversacionesModule();
 // Spec 037: dispositivos y despachador; FCM detrás de IPushSender con Notificaciones:PushHabilitado apagado por omisión (R-10).

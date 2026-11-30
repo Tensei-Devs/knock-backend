@@ -59,13 +59,14 @@ internal sealed class SafetyHost : IAsyncDisposable
 
     public IMongoCollection<BsonDocument> Reports => _factory.Database.GetCollection<BsonDocument>("reportes");
 
-    public static async Task<SafetyHost> StartAsync()
+    public static async Task<SafetyHost> StartAsync(IReadOnlyDictionary<string, string?>? settings = null, Action<IServiceCollection>? configure = null)
     {
         var moderator = new FakeModerator();
-        var factory = await IdentityApiFactory.CreateAsync(configureServices: services =>
+        var factory = await IdentityApiFactory.CreateAsync(settings, services =>
         {
             services.RemoveAll<IContentModerator>();
             services.AddSingleton<IContentModerator>(moderator);
+            configure?.Invoke(services);
         });
         await factory.Services.GetRequiredService<BloqueosStore>().EnsureIndexesAsync(CancellationToken.None);
         await factory.Services.GetRequiredService<ReportesStore>().EnsureIndexesAsync(CancellationToken.None);
