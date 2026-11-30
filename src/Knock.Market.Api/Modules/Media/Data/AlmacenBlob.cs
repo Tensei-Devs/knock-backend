@@ -29,6 +29,9 @@ internal interface IAlmacenBlob
     Task<bool> PublicarAsync(string ruta, byte[] bytes, CancellationToken cancellationToken);
 
     Task BorrarCuarentenaAsync(string nombreBlob, CancellationToken cancellationToken);
+
+    /// <summary>Borra una imagen de <c>imagenes-publicas/{ruta}</c> (eliminación de cuenta, enmienda 2026-11-29 de la spec 032); no falla si ya no existe.</summary>
+    Task BorrarPublicadaAsync(string ruta, CancellationToken cancellationToken);
 }
 
 /// <summary>Emisión de SAS de escritura de un solo blob de un contenedor de cuarentena de la cuenta privada (spec 032, R-05; spec 062, R-01).</summary>
@@ -216,6 +219,14 @@ internal sealed class AlmacenBlob(BlobServiceClient privado, BlobServiceClient p
         Proteger(async () =>
         {
             await BorrarCore(nombreBlob, cancellationToken);
+            return true;
+        });
+
+    public Task BorrarPublicadaAsync(string ruta, CancellationToken cancellationToken) =>
+        Proteger(async () =>
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(ruta);
+            await _publico.GetBlobClient(ruta).DeleteIfExistsAsync(cancellationToken: cancellationToken);
             return true;
         });
 

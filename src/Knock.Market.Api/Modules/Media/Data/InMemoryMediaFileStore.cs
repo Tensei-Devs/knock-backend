@@ -48,6 +48,16 @@ internal sealed class InMemoryMediaFileStore : IMediaFileStore
     public Task<StoredMediaFile?> FindAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(_files.TryGetValue(id, out var stored) ? stored : null);
 
+    public Task<IReadOnlyList<MediaFile>> ListByOwnerAsync(string ownerId, int limit, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<MediaFile>>(
+            [.. _files.Values.Select(stored => stored.File).Where(file => string.Equals(file.OwnerId, ownerId, StringComparison.Ordinal)).Take(limit)]);
+
+    public Task DeleteAsync(Guid id, CancellationToken cancellationToken)
+    {
+        _files.TryRemove(id, out _);
+        return Task.CompletedTask;
+    }
+
     public Task<bool> TryReplaceAsync(MediaFile file, string expectedVersion, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(file);

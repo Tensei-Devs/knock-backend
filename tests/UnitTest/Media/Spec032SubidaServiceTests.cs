@@ -238,6 +238,8 @@ public sealed class Spec032SubidaServiceTests : IDisposable
         public Task<bool> PublicarAsync(string ruta, byte[] bytes, CancellationToken cancellationToken) => throw new IOException("Blob storage is unavailable.");
 
         public Task BorrarCuarentenaAsync(string nombreBlob, CancellationToken cancellationToken) => throw new IOException("Blob storage is unavailable.");
+
+        public Task BorrarPublicadaAsync(string ruta, CancellationToken cancellationToken) => throw new IOException("Blob storage is unavailable.");
     }
 
     private sealed class AlmacenFalso : IAlmacenBlob
@@ -271,6 +273,12 @@ public sealed class Spec032SubidaServiceTests : IDisposable
         public Task BorrarCuarentenaAsync(string nombreBlob, CancellationToken cancellationToken)
         {
             Cuarentena.Remove(nombreBlob);
+            return Task.CompletedTask;
+        }
+
+        public Task BorrarPublicadaAsync(string ruta, CancellationToken cancellationToken)
+        {
+            Publicos.Remove(ruta);
             return Task.CompletedTask;
         }
     }
