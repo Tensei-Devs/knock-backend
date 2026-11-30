@@ -40,3 +40,37 @@ internal sealed class AsistenteSolicitudesReal(IServiceScopeFactory scopes) : IS
         return api is null ? new Dictionary<string, DateTime>() : await api.GetClosedAtAsync(solicitudIds, cancellationToken);
     }
 }
+
+/// <summary>
+/// Puerto real de la referencia de mercado (spec 052, R-20): el rango es el percentil 25 al 75 que calcula Requests (spec 048). Las claves de oficio y de tipo de precio van en minúsculas, igual que se
+/// guardan. Sin el contrato o sin cotizaciones suficientes no hay rango: nunca se inventa uno. Solo se registra con el asistente encendido.
+/// </summary>
+internal sealed class AsistenteReferenciaReal(IServiceScopeFactory scopes) : IReferenciaMercado
+{
+    public async Task<PriceRange?> GetRangeAsync(string oficio, string tipoTrabajo, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var api = scope.ServiceProvider.GetService<IRequestsApi>();
+        if (api is null)
+        {
+            return null;
+        }
+
+        var range = await api.GetPriceRangeAsync(Fold(oficio), Fold(tipoTrabajo), cancellationToken);
+        return range is { } found ? new PriceRange(found.P25, found.P75, found.Muestras, found.Origen) : null;
+    }
+
+    public async Task<long> GetVersionAsync(CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        return scope.ServiceProvider.GetService<IRequestsApi>()?.PriceReferenceVersion ?? 0;
+    }
+
+    private static string Fold(string value) => string.Create(value.Length, value, static (target, source) =>
+    {
+        for (var i = 0; i < source.Length; i++)
+        {
+            target[i] = char.ToLowerInvariant(source[i]);
+        }
+    });
+}

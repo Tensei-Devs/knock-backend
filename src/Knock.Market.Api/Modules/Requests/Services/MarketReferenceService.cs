@@ -17,6 +17,8 @@ internal sealed class MarketReferenceCache(IMemoryCache cache)
     /// <summary>La clave lleva solo el oficio, el tipo y la versión; nunca datos de quien consulta ni de otra persona.</summary>
     public string Key(string trade, string? type) => $"cotizaciones:referencia:{Interlocked.Read(ref _version)}:{trade}:{type ?? "todos"}";
 
+    public long Version => Interlocked.Read(ref _version);
+
     public void Invalidate() => Interlocked.Increment(ref _version);
 }
 
@@ -44,16 +46,22 @@ internal sealed class MarketReferenceService(
         var key = cache.Key(trade, query.TipoTrabajo);
         if (cache.Cache.TryGetValue(key, out MarketReference? cached) && cached is not null)
             return new MarketReferenceOutcome(MarketReferenceStatus.Ok, cached);
-        var since = clock.GetUtcNow().UtcDateTime.AddDays(-MarketReferenceMath.WindowDays);
-        var reference = await ComputeAsync(trade, query.TipoTrabajo, since, cancellationToken);
+        var (reference, _) = await ComputeAsync(trade, query.TipoTrabajo, cancellationToken);
         cache.Cache.Set(key, reference, MarketReferenceCache.Lifetime);
         return new MarketReferenceOutcome(MarketReferenceStatus.Ok, reference);
     }
 
-    private async Task<MarketReference> ComputeAsync(string trade, string? type, DateTime since, CancellationToken cancellationToken)
+    /// <summary>Versión de los datos: cambia al aceptar una cotización (R-06).</summary>
+    internal long Version => cache.Version;
+
+    /// <summary>La referencia sin caché y cuántas cotizaciones la sostienen (0 con <c>sin_datos</c>). No autoriza: lo hace quien llama.</summary>
+    internal async Task<(MarketReference Reference, int Samples)> ComputeAsync(string trade, string? type, CancellationToken cancellationToken)
     {
-        var market = MarketReferenceMath.Summarize(await store.ListAcceptedPricesAsync(trade, type, since, cancellationToken), "mercado");
-        if (market is not null || type is null) return market ?? _noData;
-        return MarketReferenceMath.Summarize(await store.ListAcceptedPricesAsync(trade, null, since, cancellationToken), "categoria") ?? _noData;
+        var since = clock.GetUtcNow().UtcDateTime.AddDays(-MarketReferenceMath.WindowDays);
+        var prices = await store.ListAcceptedPricesAsync(trade, type, since, cancellationToken);
+        if (MarketReferenceMath.Summarize(prices, "mercado") is { } market) return (market, prices.Count);
+        if (type is null) return (_noData, 0);
+        var wholeTrade = await store.ListAcceptedPricesAsync(trade, null, since, cancellationToken);
+        return MarketReferenceMath.Summarize(wholeTrade, "categoria") is { } category ? (category, wholeTrade.Count) : (_noData, 0);
     }
 }

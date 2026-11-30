@@ -37,7 +37,6 @@ public static class AssistantModuleExtensions
         services.TryAddSingleton<IAsistenteCuentas, AsistenteCuentasReal>();
         services.TryAddSingleton<IConversacionesAsistente, UnavailableConversaciones>();
         services.TryAddSingleton<ISolicitudesAsistente, AsistenteSolicitudesReal>();
-        services.TryAddSingleton<IReferenciaMercado, UnavailableReferenciaMercado>();
         services.AddSingleton<IBitacoraStore>(provider => new BitacoraStore(provider.GetRequiredKeyedService<IMongoDatabase>(MongoModule)));
         services.AddSingleton<AsistenteService>();
         services.AddSingleton<RangoPrecioService>();
@@ -48,9 +47,11 @@ public static class AssistantModuleExtensions
         if (options.Habilitado)
         {
             AddAzure(services, options);
+            services.TryAddSingleton<IReferenciaMercado, AsistenteReferenciaReal>();
         }
         else
         {
+            services.TryAddSingleton<IReferenciaMercado, UnavailableReferenciaMercado>();
             services.AddSingleton<IProveedorIa, ClosedProvider>();
             services.AddSingleton<IConsumoIa, ClosedConsumption>();
             services.AddSingleton<IUsoIa, DiscardingUsage>();

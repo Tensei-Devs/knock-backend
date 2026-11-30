@@ -6,7 +6,7 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace Knock.Market.Api.Modules.Assistant.Services;
 
-/// <summary>Puertos hacia otros módulos y servicios (spec 052, §8). Cuentas y solicitudes tienen implementación real (<c>AsistentePuertosReales</c>); conversaciones (spec 030) y referencia de mercado (spec 048) siguen con respaldo que falla cerrado.</summary>
+/// <summary>Puertos hacia otros módulos y servicios (spec 052, §8). Cuentas, solicitudes y referencia de mercado (spec 048) tienen implementación real (<c>AsistentePuertosReales</c>); las conversaciones (spec 030, otro servicio) siguen con respaldo que falla cerrado hasta que una spec defina la ruta interna.</summary>
 internal interface IAsistenteCuentas
 {
     /// <summary>Verdadero si la cuenta del <c>sub</c> tiene perfil de técnico.</summary>
@@ -40,6 +40,9 @@ internal sealed record PriceRange(decimal Minimum, decimal Maximum, int Samples,
 internal interface IReferenciaMercado
 {
     Task<PriceRange?> GetRangeAsync(string oficio, string tipoTrabajo, CancellationToken cancellationToken);
+
+    /// <summary>Cambia cuando cambian los datos de la referencia; entra en la clave de la caché (R-09).</summary>
+    Task<long> GetVersionAsync(CancellationToken cancellationToken) => Task.FromResult(0L);
 }
 
 internal sealed class UnavailableConversaciones : IConversacionesAsistente
@@ -193,7 +196,8 @@ internal sealed class RangoPrecioService(IAsistenteCuentas accounts, IReferencia
             return new AssistantOutcome<RangoPrecioResponse>(AssistantStatus.NotTechnician);
         }
 
-        var key = $"asistente:rango:{oficio.Trim().ToUpperInvariant()}:{tipoTrabajo.Trim().ToUpperInvariant()}";
+        var version = await reference.GetVersionAsync(cancellationToken);
+        var key = string.Create(CultureInfo.InvariantCulture, $"asistente:rango:{version}:{oficio.Trim().ToUpperInvariant()}:{tipoTrabajo.Trim().ToUpperInvariant()}");
         if (cache.TryGetValue(key, out RangoPrecioResponse? cached) && cached is not null)
         {
             return new AssistantOutcome<RangoPrecioResponse>(AssistantStatus.Ok, cached);
