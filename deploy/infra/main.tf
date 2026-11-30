@@ -89,7 +89,7 @@ resource "azurerm_cognitive_account" "vision" {
   sku_name                      = "F0"
   custom_subdomain_name         = "cv-knock-${var.environment}-${var.name_suffix}"
   local_auth_enabled            = false
-  public_network_access_enabled = true
+  public_network_access_enabled = var.cognitive_public_network_access
   tags                          = { proyecto = "knock", entorno = var.environment }
 
   identity {
