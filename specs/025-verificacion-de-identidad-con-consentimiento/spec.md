@@ -287,7 +287,14 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - **La CURP es un dato de alto valor aunque se guarde como HMAC:** con la llave de Key Vault se pueden probar CURP candidatas. La llave debe rotar y el acceso a Key Vault es de solo el servicio.
 - **El límite de 3 creaciones por hora puede molestar a quien se equivoca tres veces:** se puede subir sin cambiar el código; el valor está en configuración.
 
+## Nota de enmienda (2026-11-29, encabezados de subida, pendiente de firma)
+Cambio aditivo en R-08 y en el cuerpo de la creación (§5), para que la app pueda subir las fotos (dependencia abierta en la spec 018 de la app, §13).
+- Cada elemento de `fotos` de la respuesta 201 trae además `encabezados`, un objeto de texto a texto con los encabezados que la app envía tal cual en el `PUT` a `urlSubida`. Hoy es `{ "x-ms-blob-type": "BlockBlob" }`, que Azure Blob exige; es el mismo campo que ya devuelve la spec 032.
+- El `Content-Type` no viaja en `encabezados`: la creación no conoce el formato de cada foto y lo pone la app (`image/jpeg` o `image/png`). El servidor sigue validando el contenido al confirmar.
+- No cambian el enlace firmado, su vigencia, sus permisos, la consulta del estado ni ningún código de error. Un cliente anterior ignora el campo nuevo.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-11-29 (encabezados de subida) — nombre: ________ fecha: ________
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
