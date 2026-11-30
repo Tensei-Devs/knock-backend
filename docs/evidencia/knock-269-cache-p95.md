@@ -38,3 +38,5 @@ Se ejecutó el mismo script, contra Market Release en `127.0.0.1:5234` con el pr
 | 304 | caliente | 4.700 | 7.695 | 10.236 | 100 | 304: 100 |
 
 El p95 con caché caliente fue de 8.093 ms para HTTP 200 y de 7.695 ms para HTTP 304. En la misma corrida, la caché fría dio 18.601 ms y 26.768 ms respectivamente. Estos tiempos corresponden a la prueba local secuencial.
+
+![Captura del informe renderizado con la salida de la medición local](catalogo-2026-11-30.png)
