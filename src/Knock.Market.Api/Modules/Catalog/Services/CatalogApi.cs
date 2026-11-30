@@ -1,4 +1,5 @@
 using Knock.Contracts.Catalog;
+using Knock.Market.Api.Common.Text;
 using Knock.Market.Api.Modules.Catalog.Data;
 using Knock.Market.Api.Modules.Catalog.Domain;
 using MongoDB.Bson;
@@ -11,6 +12,16 @@ internal sealed class CatalogApi(NeighborhoodLocator locator, CatalogStore store
 
     public async Task<IReadOnlyList<(string Clave, string Nombre)>> ListActiveTradesAsync(CancellationToken cancellationToken) =>
         [.. (await store.FindActiveOficiosAsync(cancellationToken)).Select(o => (o.Clave, o.Nombre))];
+
+    public async Task<IReadOnlyList<(string Clave, string Nombre)>> DetectTradesByTextAsync(string text, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var trades = (await store.FindActiveOficiosAsync(cancellationToken)).Select(o => new SearchTrade(o.Clave, o.Nombre)).ToArray();
+        var synonyms = await store.FindSynonymsAsync(cancellationToken);
+        var interpretation = InterpretadorDeConsulta.Interpret(SearchNameNormalizer.NormalizeQuery(text), trades, synonyms);
+        IReadOnlyList<SearchTrade> found = interpretation.Detected is { } detected ? [detected] : interpretation.Suggestions;
+        return [.. found.Select(t => (t.Key, t.Name))];
+    }
 
     public Task<(double Latitude, double Longitude)?> FindNeighborhoodCenterAsync(string coloniaId, CancellationToken cancellationToken) =>
         ObjectId.TryParse(coloniaId, out var id) ? store.FindCenterAsync(id, cancellationToken) : Task.FromResult<(double, double)?>(null);

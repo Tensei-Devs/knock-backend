@@ -34,6 +34,13 @@ internal static class OutboxReglas
 
     public static readonly IReadOnlyCollection<string> Destinos = ["messaging", "market", "identity"];
 
+    /// <summary>
+    /// Tipos que Identidad escribe sin ninguna entrega que los atienda (spec 054, enmienda 2026-11-29): quedan como registro de auditoría y se escriben ya en
+    /// <c>sin_destino</c>, sin pasar por <c>pendiente</c>; el procesador no los reserva ni los reintenta. Lista cerrada: un tipo está aquí o en
+    /// <see cref="EntregaInternaHttp.TiposConEntrega"/>, nunca en las dos, y no se agrega por configuración. Cuando una spec defina su consumo, esa spec lo quita de aquí.
+    /// </summary>
+    public static readonly IReadOnlyCollection<string> TiposSinDestino = ["VerificacionSinRevisarAlertada", "FotosDeVerificacionBorradas"];
+
     // Nombres de campo que nunca pueden viajar en la carga.
     private static readonly string[] _camposProhibidos = ["telefono", "celular", "phone", "direccion", "address", "nombre", "name", "texto", "text", "mensaje", "correo", "email", "curp"];
 

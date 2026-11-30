@@ -308,7 +308,7 @@ excepciones:
   - id: EXC-034
     herramienta: checkov
     regla: CKV2_AZURE_22
-    alcance: deploy/infra/main.tf (cuentas de Content Safety y Azure OpenAI; solo existen con enable_content_safety o enable_azure_openai)
+    alcance: deploy/infra/main.tf (cuentas de Content Safety, Azure OpenAI y Azure AI Vision; solo existen con enable_content_safety, enable_azure_openai o enable_azure_vision)
     justificacion: >-
       La llave propia (CMK) de Azure AI exige que el Key Vault tenga borrado temporal y protección contra purga. El Key Vault de Knock tiene la protección apagada; activarla es irreversible e impide destruir y recrear el ambiente (ADR-006).
       Las cuentas quedan con el cifrado en reposo administrado por Microsoft, sin llaves compartidas (local_auth_enabled = false) y con identidad administrada.

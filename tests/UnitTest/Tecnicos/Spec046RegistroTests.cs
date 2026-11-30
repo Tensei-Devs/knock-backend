@@ -242,5 +242,7 @@ public sealed class Spec046RegistroTests
         public Task<bool> NeighborhoodExistsAsync(string coloniaId, string cp, CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task<IReadOnlyList<(string Clave, string Nombre)>> ListActiveTradesAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<IReadOnlyList<(string Clave, string Nombre)>> DetectTradesByTextAsync(string text, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 }
