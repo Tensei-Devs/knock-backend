@@ -2,7 +2,7 @@ namespace Knock.Messaging.Api.Modules.Conversaciones.Domain;
 
 /// <summary>
 /// Vive bajo <c>Modules</c> porque S3871 exige que las excepciones sean públicas y CA1515 solo se exime en esa ruta (<c>.editorconfig</c>); el manejador de <c>Hosting</c> la traduce para el servicio completo.
-/// Catálogo de errores de dominio de Mensajería. El 401 y el 429 no son excepciones de dominio: los producen la autenticación y el limitador.</summary>
+/// Catálogo de errores de dominio de Mensajería. El 401 y el 429 del limitador no son excepciones de dominio; el 429 de dominio es solo el tope diario de moderación.</summary>
 public enum DomainErrorKind
 {
     BadRequest,
@@ -11,6 +11,7 @@ public enum DomainErrorKind
     Conflict,
     Unprocessable,
     ServiceUnavailable,
+    TooManyRequests,
 }
 
 // jscpd:ignore-start -- EXC-030
@@ -50,6 +51,9 @@ public sealed class DomainException : Exception
 
     public DomainErrorKind Kind { get; }
 
+    /// <summary>Segundos de <c>Retry-After</c>, cuando la respuesta invita a reintentar.</summary>
+    public int? RetryAfterSeconds { get; init; }
+
     /// <summary>Código estable opcional; nunca lleva datos de la persona ni del recurso.</summary>
     public string? Code { get; }
 
@@ -68,6 +72,7 @@ internal static class DomainErrors
         DomainErrorKind.Conflict => StatusCodes.Status409Conflict,
         DomainErrorKind.Unprocessable => StatusCodes.Status422UnprocessableEntity,
         DomainErrorKind.ServiceUnavailable => StatusCodes.Status503ServiceUnavailable,
+        DomainErrorKind.TooManyRequests => StatusCodes.Status429TooManyRequests,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown domain error kind."),
     };
 }

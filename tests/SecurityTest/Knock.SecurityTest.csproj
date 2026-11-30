@@ -34,10 +34,16 @@
     <Compile Include="..\IntegrationTest\Support\ProblemBody.cs" Link="Support\ProblemBody.cs" />
     <Compile Include="..\IntegrationTest\Support\QueryLeakDetector.cs" Link="Support\QueryLeakDetector.cs" />
     <Compile Include="..\IntegrationTest\Support\PanelReportKit.cs" Link="Support\PanelReportKit.cs" />
+    <Compile Include="..\IntegrationTest\Support\InternalServiceTokens.cs" Link="Support\InternalServiceTokens.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\IntegrationTest\Support\AppCheckKit.cs" Link="Support\AppCheckKit.cs" />
+    <Compile Include="..\IntegrationTest\Support\AppCheckMetrics.cs" Link="Support\AppCheckMetrics.cs" />
   </ItemGroup>
 
 </Project>

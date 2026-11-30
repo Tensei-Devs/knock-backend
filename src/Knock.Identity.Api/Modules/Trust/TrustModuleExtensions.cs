@@ -29,6 +29,7 @@ public static class TrustModuleExtensions
         services.AddSingleton(provider => CurpHmacOptions.Create(provider.GetRequiredService<IOptions<CurpHmacOptions>>()));
         services.AddScoped<CurpDuplicateGuard>();
         services.AddSingleton<IVerificationPurgeStore, VerificationPurgeStore>();
+        services.AddSingleton<VerificationRetentionStore>();
         services.AddScoped<PurgaDeVerificacion>();
         services.AddSingleton<VerificationPurgeScheduler>();
         services.AddSingleton<DemoVerificationStore>();

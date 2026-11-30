@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Knock.Market.Api.Modules.Assistant.Dtos;
@@ -52,3 +53,18 @@ internal sealed record BorradorCotizacionResponse(decimal PrecioSugerido, string
 internal sealed record RangoPrecioResponse(decimal Minimo, decimal Maximo, int Muestras, string Fuente);
 
 internal sealed record BitacoraResponse(string SolicitudId, IReadOnlyList<string> Sabe, IReadOnlyList<string> PorConfirmar, IReadOnlyList<string> QueLlevar, DateTime ActualizadaEn);
+
+/// <summary>Cuerpo de <c>POST /asistente/sugerencia-oficio</c> (spec 067, R-01): al menos <c>archivoId</c> o <c>texto</c>; con foto, el consentimiento de esa llamada.</summary>
+internal sealed record SugerenciaOficioBody(string? ArchivoId, string? Texto, bool? ConsentimientoAnalisisFoto)
+{
+    public const int MaxBodyBytes = 4 * 1024;
+    public const int MinText = 8;
+    public const int MaxText = 500;
+}
+
+/// <summary>Un oficio sugerido. <c>puntaje</c> solo existe con <c>fuente = azure_vision</c> y no es una probabilidad de acierto (spec 067, R-06 y R-08).</summary>
+internal sealed record OficioSugeridoResponse(string OficioClave, string Nombre, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Puntaje);
+
+/// <summary>Respuesta de la sugerencia de oficio (spec 067, R-08). La persona decide.</summary>
+internal sealed record SugerenciaOficioResponse(
+    string Estado, string Fuente, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? MotivoRespaldo, IReadOnlyList<OficioSugeridoResponse> Sugerencias);

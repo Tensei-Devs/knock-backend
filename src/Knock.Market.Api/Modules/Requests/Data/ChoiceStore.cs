@@ -326,7 +326,7 @@ internal sealed class ChoiceStore(
 
     private TechnicianPublic ToTechnician(BsonDocument document)
     {
-        var contact = document.TryGetValue("contactoPublico", out var value) && value.IsBsonDocument ? value.AsBsonDocument : new BsonDocument();
+        var contact = document.TryGetValue("contactoPublico", out var value) && value.IsBsonDocument ? value.AsBsonDocument : [];
         return new TechnicianPublic(
             document["_id"].AsObjectId,
             Text(document, "nombre") ?? "Técnico",

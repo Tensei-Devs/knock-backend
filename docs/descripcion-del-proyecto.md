@@ -457,6 +457,8 @@ La IA generativa usa Azure OpenAI y vive en el módulo Asistente, dentro del ser
 ### 11.2 Aprendizaje automático
 El aprendizaje automático usa ML.NET. Calcula el orden "Recomendadas", que pondera el cumplimiento del técnico, es decir, que llegue a la hora, que termine, sus calificaciones y su respuesta rápida, y sugiere un rango de precio para el borrador de cotización y para comparar. Mientras no haya datos reales suficientes se usan datos de ejemplo y reglas de respaldo.
 
+Para sugerir el oficio a partir de la foto de la solicitud se usa además un modelo preentrenado de Azure AI Vision (solo etiquetas) y una tabla de reglas escrita por el equipo; Knock no entrena ningún modelo y la persona decide (spec 067). El código está construido y apagado por omisión: falta crear el recurso, evaluar con fotos propias y verlo en el teléfono. HU-060 y TT-ML-01 (ML.NET) siguen pendientes.
+
 ### 11.3 Reglas de seguridad de la IA
 La IA propone y una persona decide: nunca cambia estados de solicitudes ni citas, aprueba verificaciones, resuelve reportes, sanciona cuentas ni envía una cotización por sí sola. Responde en un formato fijo, un JSON con esquema, y no en texto libre. No recibe datos personales innecesarios y nunca INE, CURP, dirección ni teléfono. Se registra lo que se le envió y lo que respondió. Hay un límite de costo por persona para que nadie agote el presupuesto, y una respuesta de respaldo si el servicio falla. Si el texto o la foto sugieren un riesgo, como gas, la respuesta empieza con las instrucciones de seguridad.
 

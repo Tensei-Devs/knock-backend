@@ -115,7 +115,7 @@ public sealed class Spec032SubidaServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Rechaza_Archivo_Grande_CA_032_11()
+    public async Task Rechaza_Archivo_Grande_CA_032_11_CA_013_06()
     {
         var servicio = Crear();
         var (id, clave) = await PedirAsync(servicio);
@@ -164,7 +164,7 @@ public sealed class Spec032SubidaServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Formato_Falso_Se_Rechaza_Y_Borra_CA_032_09()
+    public async Task Formato_Falso_Se_Rechaza_Y_Borra_CA_032_09_CA_013_06()
     {
         var servicio = Crear();
         var (id, clave) = await PedirAsync(servicio);
@@ -238,6 +238,8 @@ public sealed class Spec032SubidaServiceTests : IDisposable
         public Task<bool> PublicarAsync(string ruta, byte[] bytes, CancellationToken cancellationToken) => throw new IOException("Blob storage is unavailable.");
 
         public Task BorrarCuarentenaAsync(string nombreBlob, CancellationToken cancellationToken) => throw new IOException("Blob storage is unavailable.");
+
+        public Task BorrarPublicadaAsync(string ruta, CancellationToken cancellationToken) => throw new IOException("Blob storage is unavailable.");
     }
 
     private sealed class AlmacenFalso : IAlmacenBlob
@@ -271,6 +273,12 @@ public sealed class Spec032SubidaServiceTests : IDisposable
         public Task BorrarCuarentenaAsync(string nombreBlob, CancellationToken cancellationToken)
         {
             Cuarentena.Remove(nombreBlob);
+            return Task.CompletedTask;
+        }
+
+        public Task BorrarPublicadaAsync(string ruta, CancellationToken cancellationToken)
+        {
+            Publicos.Remove(ruta);
             return Task.CompletedTask;
         }
     }

@@ -1,5 +1,13 @@
 # Memoria — knock-backend
 
+## KNOCK-266 · Redacción de argumentos de MVC en Back 066
+- El job de integración del PR #466 detectó el identificador de conversación en el evento de argumentos enlazados por MVC. El enriquecedor sustituye esa propiedad antes del formateo en consola y OpenTelemetry. La plantilla de ruta y los identificadores de diagnóstico de otros eventos se conservan.
+
+## 2026-11-29 — KNOCK-266 · Bloqueo desde el chat (066)
+- Identidad reutiliza la transacción y el índice único de la 043. Separa las listas por origen y conserva la etiqueta que vio quien bloqueó. Mensajería comprueba la participación con el claim firmado y su permiso exclusivo.
+- La verificación de privacidad captura registros y spans reales de Identidad, además de respuestas de éxito y error. La redacción cubre los ObjectId que aparecen como segmento de una ruta, como los que registra el enrutador en modo detallado; un identificador suelto de diagnóstico se conserva (spec 020, CA-09). Tras una excepción, ProblemDetails usa la plantilla solo en las rutas con identificadores y las demás conservan la ruta sin consulta (spec 035, CA-07). La traza del cliente interno conserva la plantilla de ruta.
+- Se regeneraron los OpenAPI de Identidad, Mensajería y público con el exportador oficial. La spec y la enmienda firmadas están en sprint-05 (PR #445). La implementación se reaplica sobre sprint-05 con puntos-identity-3 y puntos-messaging-3. Se conserva la rama publicada para mantener su historial. La redacción de identificadores recorre el texto en tiempo lineal y conserva los delimitadores.
+
 ## 2026-11-27 — KNOCK-272 · Evidencia histórica de la spec 007
 - El `task.md` de la spec 007 enlaza las corridas verificadas para construcción selectiva de contenedores, fallo de una prueba de integración con gate en rojo y humo de la primera promoción a `main` (#154) con la etiqueta de las cuatro imágenes.
 - El job de pruebas sigue compilando toda la solución .NET. La etiqueta documentada identifica la publicación de esa corrida y la comprobación de qué imagen sigue activa queda en el seguimiento separado.
@@ -9,6 +17,10 @@
 ## KNOCK-271 — Contrato de fotos privadas de solicitud
 - Las specs 032 y 058 enlazan las rutas privadas y el 429 de la 062. La tabla de tareas de la 062 apunta al mapeo vigente de errores y a la enmienda aprobada sobre OpenAPI.
 - Pendiente: recorrer la subida con SAS de delegación real, confirmar el archivo y enviarlo en una solicitud ficticia. Azurite no emite SAS de delegación y su recorrido parte de un blob de cuarentena preparado por la prueba.
+## KNOCK-281 — Política CORS del gateway
+- La política ASP.NET Core vive en `Knock.Hosting.Http`. El gateway sigue registrando y ejecutando la misma política. Comparte la lista de métodos con el middleware de los servicios y conserva sus propios encabezados expuestos y permitidos.
+- El caso CA-12 de la spec 055 impide reintroducir `CorsExtensions` en los servicios. Se retira EXC-016 porque su último archivo salió del gateway.
+- La prueba de observabilidad toma el ensamblado del punto de entrada del gateway. La extensión CORS ahora pertenece al ensamblado compartido y ya no identifica al servicio. Las demás excepciones conservan sus tareas y requisitos de aprobación.
 
 ## 2026-11-24 — KNOCK-71: integración de cascada con envíos de la 028
 - **Avance:** `Spec029CierreTests` usa `EnviosStore` y reloj inyectado para probar cancelación y vencimiento: cierra envíos activos y cotizados, conserva descartados y avisa solo al técnico que cotizó. T-02 sigue parcial: no se forzó una carrera real entre reparto y cierre ni se acreditó la cobertura completa.

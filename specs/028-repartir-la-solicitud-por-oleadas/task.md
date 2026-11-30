@@ -1,6 +1,6 @@
 # Tareas 028 — Repartir la solicitud por oleadas
 
-> **Estado:** pendientes. En esta etapa **no se ejecutan**: se activan cuando la spec esté Aprobada y una persona lo indique.
+> **Estado (resumen de la tabla, 2026-11-29):** 11 hechas (T-01, T-02, T-03, T-04, T-05, T-06, T-07, T-08, T-09, T-10, T-11). El detalle y la evidencia de cada una están en su fila.
 > **Responsable sugerido de la historia:** Guillermo (KNOCK-68). Revisión de par: Alexis.
 
 | Tarea | Qué se hace | Cubre | Depende de | En paralelo con | Responsable sugerido | Estado |

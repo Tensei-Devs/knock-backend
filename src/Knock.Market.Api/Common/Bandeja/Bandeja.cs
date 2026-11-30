@@ -29,7 +29,7 @@ internal enum ResultadoDeEntrega
     Rechazado,
 }
 
-/// <summary>Entrega un tipo de mensaje de la bandeja a su servicio destino. Un tipo sin entrega registrada se queda <c>pendiente</c>.</summary>
+/// <summary>Entrega un tipo de mensaje de la bandeja a su servicio destino. Un tipo sin entrega registrada debe estar en <see cref="DocumentoDeBandeja.TiposSinDestino"/> (se escribe <c>sin_destino</c>); si no está en ninguna de las dos listas se queda <c>pendiente</c> y alerta.</summary>
 internal interface IEntregaDeBandeja
 {
     string Tipo { get; }

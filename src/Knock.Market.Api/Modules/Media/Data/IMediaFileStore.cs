@@ -28,4 +28,10 @@ internal interface IMediaFileStore
 
     /// <summary>Replaces the record only if still at <paramref name="expectedVersion"/>; false if another request changed it first.</summary>
     Task<bool> TryReplaceAsync(MediaFile file, string expectedVersion, CancellationToken cancellationToken);
+
+    /// <summary>Hasta <paramref name="limit"/> registros del dueño, en cualquier estado (borrado de cuenta, enmienda 2026-11-29 de la spec 058).</summary>
+    Task<IReadOnlyList<MediaFile>> ListByOwnerAsync(string ownerId, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Borra el registro; no falla si ya no existe.</summary>
+    Task DeleteAsync(Guid id, CancellationToken cancellationToken);
 }

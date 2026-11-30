@@ -54,6 +54,16 @@ internal sealed class EntregaInternaHttp(IHttpClientFactory clients, IOptions<En
     public const string NoticesPath = "api/v1/interno/avisos";
     public static readonly TimeSpan TokenLifetime = TimeSpan.FromMinutes(1);
 
+    /// <summary>
+    /// Tipos que esta entrega atiende (spec 054, enmienda 2026-11-29): los de <see cref="Plan"/> y <c>ApelacionResuelta</c>, que se cierra como entregado sin destino externo.
+    /// Junto con <see cref="OutboxReglas.TiposSinDestino"/> cubre cada tipo que Identidad escribe; un tipo en ninguna de las dos queda <c>pendiente</c> y alerta.
+    /// </summary>
+    public static readonly IReadOnlyCollection<string> TiposConEntrega =
+    [
+        BlockCreated.EventType, BlockRemoved.EventType, "CuentaSuspendida", "CuentaReactivada", "CuentaEliminada", "TecnicoOcultado", "ReporteDecidido", "exportacion_lista",
+        "sesion_revocada", "ApelacionResuelta",
+    ];
+
     public async Task<ResultadoDeEntrega> DeliverAsync(OutboxReservado evento, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(evento);

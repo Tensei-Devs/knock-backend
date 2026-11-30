@@ -4,7 +4,7 @@
 
 | Tarea | Qué se hace | Cubre | Estado |
 |---|---|---|---|
-| T-01 | Decisiones de §8 registradas (2026-11-19); responder D-01 a D-04 (sí/no con recomendación, spec §8) | R-10 | hecha (D-01 a D-04: sí, `DECISIONES_PENDIENTES.md`, 2026-11-23) |
+| T-01 | Decisiones de §8 registradas (2026-11-19); responder D-01 a D-04 (sí/no con recomendación, spec §8) | R-10 | hecha (D-01 a D-04: sí, 2026-11-23) |
 | T-02 | Definir o extraer la validación de la credencial de servicio (según P-01) con falla cerrada | R-01 a R-06 · CA-02, CA-06 | hecha (`src/Knock.Hosting/Security/ServiceCredential.cs`; Mercado, Mensajería e Identidad la usan) |
 | T-03 | Aplicar la regla común en Mensajería (`POST /api/v1/interno/avisos`, spec 037) y revisar Mercado (spec 041) | R-01 a R-05, R-09 · CA-03, CA-09 | hecha (`InternalNoticeAuthentication` y `InternalServiceAuthentication` delegan en `Knock.Hosting`; sin cambio de contrato; suites 037 y 041 sin editar) |
 | T-04 | Comprobar que el gateway no enruta `/api/v1/interno/*` | R-07 · CA-07 | hecha (`Spec056RutasInternasTests`) |

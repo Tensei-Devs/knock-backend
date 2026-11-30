@@ -10,8 +10,11 @@ using Xunit;
 namespace Knock.UnitTest.Requests;
 
 /// <summary>Spec 021, R-17: el código de visita sale cifrado, atado a su visita y con el vencimiento del día de la cita más 24 horas (llave sintética, solo en memoria).</summary>
-public sealed class Spec021VisitCodeFactoryTests
+public sealed partial class Spec021VisitCodeFactoryTests
 {
+    [GeneratedRegex(@"^\d{4}$")]
+    private static partial Regex FourDigitsRegex();
+
     private static (VisitCodeFactory Factory, FieldCipher Cipher) Build()
     {
         var options = Options.Create(new FieldEncryptionOptions

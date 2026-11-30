@@ -4,6 +4,8 @@ namespace Knock.Identity.Api.Modules.Safety.Domain;
 internal static class SafetyErrorCodes
 {
     public const string UserNotFoundCode = "user_not_found";
+    public const string ConversationNotFoundCode = "conversation_not_found";
+    public const string MessagingUnavailableCode = "messaging_unavailable";
     public const string AlreadyBlockedCode = "already_blocked";
     public const string BlockNotFoundCode = "block_not_found";
     public const string InvalidCursorCode = "invalid_safety_cursor";

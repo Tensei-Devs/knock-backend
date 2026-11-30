@@ -51,9 +51,26 @@ variable "alert_failed_requests_threshold" {
 }
 
 variable "enable_content_safety" {
-  description = "Crea el recurso de Azure AI Content Safety de la moderación (spec 031) en el SKU gratuito F0. **Apagado por omisión.** Cableado de Market: `enable_content_safety` en `deploy/apps` (debe valer lo mismo)."
+  description = "Crea el recurso de Azure AI Content Safety de la moderación (spec 031) en el SKU gratuito F0. **Apagado por omisión.** Cableado de Market y Mensajería: `enable_content_safety` en `deploy/apps` (debe valer lo mismo)."
   type        = bool
   default     = false
+}
+
+variable "enable_azure_vision" {
+  description = "Crea el recurso de Azure AI Vision (`ComputerVision`, nivel gratuito F0 fijo) de la sugerencia de oficio (spec 067). **Apagado por omisión.** Crearlo requiere la autorización de la persona dueña de la suscripción. Cableado de Market: `enable_azure_vision` en `deploy/apps` (debe valer lo mismo)."
+  type        = bool
+  default     = false
+}
+
+variable "azure_vision_location" {
+  description = "Región del recurso de Azure AI Vision (spec 067, D-01): `westus` admite el análisis de imágenes y F0; está fuera de México y el aviso de privacidad lo dice."
+  type        = string
+  default     = "westus"
+
+  validation {
+    condition     = contains(["westus", "francecentral"], var.azure_vision_location)
+    error_message = "azure_vision_location debe ser una región permitida con análisis de imágenes: westus o francecentral."
+  }
 }
 
 variable "enable_azure_openai" {
@@ -88,4 +105,16 @@ variable "azure_openai_capacity_k_tpm" {
     condition     = var.azure_openai_capacity_k_tpm >= 1 && var.azure_openai_capacity_k_tpm <= 10
     error_message = "El tope de tokens por minuto debe estar entre 1 y 10 (miles)."
   }
+}
+
+variable "cognitive_public_network_access" {
+  description = "Acceso de red pública a Content Safety y Azure OpenAI (SonarCloud S6329, EXC-035). **true por omisión**: no hay Private Endpoint y con false las aplicaciones no alcanzan el servicio. El acceso exige identidad de Entra con rol (sin llaves locales). Poner false solo junto con un endpoint privado."
+  type        = bool
+  default     = true
+}
+
+variable "key_vault_purge_protection" {
+  description = "Protección contra purga del Key Vault (SonarCloud S8847). **false por omisión** para poder destruir y recrear (ADR-006, EXC-012). Una vez en true es irreversible."
+  type        = bool
+  default     = false
 }

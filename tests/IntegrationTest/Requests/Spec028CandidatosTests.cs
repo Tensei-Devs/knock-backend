@@ -86,7 +86,7 @@ public sealed class Spec028CandidatosTests
     }
 
     [Fact]
-    public async Task FinishedJobs_ComeOnlyFromFinishedVisits_CA_028_19_22()
+    public async Task FinishedJobs_ComeOnlyFromFinishedVisits_CA_028_19_22_CA_028_22()
     {
         using var factory = await MarketApiFactory.CreateAsync();
         var now = DateTime.UtcNow;
@@ -116,7 +116,7 @@ public sealed class Spec028CandidatosTests
     }
 
     [Fact]
-    public async Task FinishedJobs_DecideTiesAndTheNewcomer_CA_028_20_21()
+    public async Task FinishedJobs_DecideTiesAndTheNewcomer_CA_028_20_21_CA_028_21()
     {
         using var factory = await MarketApiFactory.CreateAsync();
         var technicians = factory.Database.GetCollection<BsonDocument>("tecnicos");

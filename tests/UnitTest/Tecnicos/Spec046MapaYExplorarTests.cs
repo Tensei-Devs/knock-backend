@@ -247,6 +247,8 @@ public sealed class Spec046MapaYExplorarTests : IDisposable
 
         public Task<bool> NeighborhoodExistsAsync(string coloniaId, string cp, CancellationToken cancellationToken) => throw new NotSupportedException();
 
+        public Task<IReadOnlyList<(string Clave, string Nombre)>> DetectTradesByTextAsync(string text, CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public Task<IReadOnlyList<(string Clave, string Nombre)>> ListActiveTradesAsync(CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<(string, string)>>([.. Enumerable.Range(0, trades).Select(i => ($"t{i}", $"Oficio {i:00}")), ("plo", "Plomería")]);
     }

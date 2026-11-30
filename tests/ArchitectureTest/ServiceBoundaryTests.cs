@@ -43,7 +43,7 @@ public class ServiceBoundaryTests
 
     [Theory]
     [MemberData(nameof(ServicePairs))]
-    public void AService_DoesNotReferenceTheAssemblyOfAnotherService_CA_03(string service, string other)
+    public void AService_DoesNotReferenceTheAssemblyOfAnotherService_CA_03_CA_001_03(string service, string other)
     {
         var references = Assembly.Load(service).GetReferencedAssemblies().Select(a => a.Name);
 
@@ -52,7 +52,7 @@ public class ServiceBoundaryTests
 
     [Theory]
     [MemberData(nameof(ServicePairs))]
-    public void AService_DoesNotDependOnTheTypesOfAnotherService_CA_03(string service, string other)
+    public void AService_DoesNotDependOnTheTypesOfAnotherService_CA_03_CA_001_03(string service, string other)
     {
         var result = Types.InAssembly(Assembly.Load(service)).ShouldNot().HaveDependencyOnAny(other).GetResult();
 
@@ -78,7 +78,7 @@ public class ServiceBoundaryTests
     }
 
     [Fact]
-    public void TheRuleCanFail_BecauseTheGatewayDoesDependOnContracts_CA_03()
+    public void TheRuleCanFail_BecauseTheGatewayDoesDependOnContracts_CA_03_CA_001_03()
     {
         // Caso negativo: la regla de dependencias detecta una dependencia que sí existe.
         var result = Types.InAssembly(Assembly.Load("Knock.Gateway")).ShouldNot().HaveDependencyOnAny("Knock.Contracts").GetResult();

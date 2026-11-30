@@ -48,6 +48,9 @@ public class TelemetryRedactorTests
     [InlineData("Cookie: session=c-secret-1; theme=c-secret-2", "c-secret-1")]
     [InlineData("Cookie: session=c-secret-1; theme=c-secret-2", "c-secret-2")]
     [InlineData("Set-Cookie: sid=c-secret-3; Path=/; HttpOnly", "c-secret-3")]
+    [InlineData("path /api/v1/me/bloqueos/conversaciones/507f1f77bcf86cd799439011", "507f1f77bcf86cd799439011")]
+    [InlineData("GET /api/v1/interno/conversaciones/507F1F77BCF86CD799439011/contraparte 200", "507F1F77BCF86CD799439011")]
+    [InlineData("/a/507f1f77bcf86cd799439011/b/65a1b2c3d4e5f60718293a4b", "65a1b2c3d4e5f60718293a4b")]
     public void Redact_KnownSensitivePatternsAndKeys_LeavesOthersIntact_TC_TT_OBS_01_12(string input, string secret)
     {
         var redacted = TelemetryRedactor.Redact(input);
@@ -65,6 +68,9 @@ public class TelemetryRedactorTests
     [InlineData("3f2504e0-4f89-11d3-9a0c-0305e82c3301")]
     [InlineData("OpenTelemetry 1.20.1 on net10.0")]
     [InlineData("build 1.20251102.1234")]
+    [InlineData("Malformed request document 507f1f77bcf86cd799439011")]
+    [InlineData("{\"RequestId\":\"507f1f77bcf86cd799439011\"}")]
+    [InlineData("blob /files/507f1f77bcf86cd799439011abc and /files/507f1f77bcf86cd79943901")]
     [InlineData("")]
     public void Redact_TextWithoutSensitiveData_IsUnchanged_TC_TT_OBS_01_12(string input) =>
         TelemetryRedactor.Redact(input).Should().Be(input);
@@ -131,6 +137,8 @@ public class TelemetryRedactorTests
     [InlineData("Bearer ")]
     [InlineData("XEXX0101")]
     [InlineData("authorization")]
+    [InlineData("/")]
+    [InlineData("/507f1f77bcf86cd79943901")]
     [InlineData("eyJ+5 1.11111 bearer token=XEXX0101 ")]
     [Trait("Category", "Performance")] // mide tiempo: corre aparte y sin cobertura (la instrumentación lo distorsiona)
     public void Redact_LongAdversarialInput_TakesUnderOneMillisecondPer4KB_TC_TT_OBS_01_12(string unit)

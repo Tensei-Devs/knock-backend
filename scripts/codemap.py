@@ -146,7 +146,7 @@ def classify(rel: str) -> tuple[str, str, bool]:
 # ---------------------------------------------------------------- parsers
 
 CS_TYPE = re.compile(r"\b(?P<mods>(?:(?:public|internal|private|protected|static|sealed|abstract|partial|readonly|file|ref|unsafe|new)\s+)*)(?P<kind>record\s+struct|record\s+class|record|class|interface|enum|struct)\s+(?P<name>[A-Z]\w*)")
-CS_METHOD = re.compile(r"^[ \t]*(?P<mods>(?:(?:public|internal|private|protected|static|virtual|override|async|sealed|abstract|extern|new|partial|unsafe)\s+)+)(?P<ret>[\w<>\[\],.?() ]+?)\s+(?P<name>[A-Z]\w*)\s*(?:<[^>()]*>)?\s*\((?P<args>[^)]*)\)\s*(?:where[^{;=]*)?(?P<open>\{|=>)", re.M)
+CS_METHOD = re.compile(r"^[ \t]*(?P<mods>(?:(?:public|internal|private|protected|static|virtual|override|async|sealed|abstract|extern|new|partial|unsafe)\s+)+)(?P<ret>[\w<>\[\],.?()]+(?: +[\w<>\[\],.?()]+)*?)\s+(?P<name>[A-Z]\w*)\s*(?:<[^>()]*>\s*)?\((?P<args>[^)]*)\)\s*(?:where[^{;=]*)?(?P<open>\{|=>)", re.M)
 
 
 def parse_cs(text: str, sf: SourceFile) -> None:
@@ -182,7 +182,7 @@ def parse_cs(text: str, sf: SourceFile) -> None:
 
 
 DART_TYPE = re.compile(r"^\s*(?:abstract\s+|sealed\s+|base\s+|final\s+|interface\s+|mixin\s+)*(?P<kind>class|mixin|enum|extension(?:\s+type)?|typedef)\s+(?P<name>[A-Za-z_]\w*)", re.M)
-DART_FUNC = re.compile(r"^(?P<indent>[ \t]*)(?:@\w+\s+)*(?:static\s+|external\s+|factory\s+)?(?:(?:Future|FutureOr|Stream|Iterable|List|Map|Set)<[^\n{;=]*?>\??|[A-Za-z_][\w.]*\??)\s+(?:get\s+)?(?P<name>[A-Za-z_]\w*)\s*(?:<[^>()]*>)?\s*\((?P<args>[^)]*)\)\s*(?:async\*?|sync\*)?\s*(?P<open>\{|=>)", re.M)
+DART_FUNC = re.compile(r"^(?P<indent>[ \t]*)(?:@\w+\s+)*(?:static\s+|external\s+|factory\s+)?(?:(?:Future|FutureOr|Stream|Iterable|List|Map|Set)<[^\n{;=]*?>\??|[A-Za-z_][\w.]*\??)\s+(?:get\s+)?(?P<name>[A-Za-z_]\w*)\s*(?:<[^>()]*>\s*)?\((?P<args>[^)]*)\)\s*(?:(?:async\*?|sync\*)\s*)?(?P<open>\{|=>)", re.M)
 
 
 def parse_dart(text: str, sf: SourceFile) -> None:
@@ -213,14 +213,14 @@ def parse_dart(text: str, sf: SourceFile) -> None:
 
 
 TS_TYPE = re.compile(r"^\s*(?:export\s+)?(?:default\s+)?(?:abstract\s+)?(?P<kind>class|interface|enum|type)\s+(?P<name>[A-Za-z_]\w*)", re.M)
-TS_FUNC = re.compile(r"^\s*(?:export\s+)?(?:async\s+)?function\s+(?P<name>[A-Za-z_]\w*)\s*(?:<[^>()]*>)?\s*\((?P<args>[^)]*)\)[^{;]*(?P<open>\{)", re.M)
+TS_FUNC = re.compile(r"^[ \t]*(?:export\s+)?(?:async\s+)?function\s+(?P<name>[A-Za-z_]\w*)\s*(?:<[^>()]*>\s*)?\((?P<args>[^)]*)\)[^{;]*(?P<open>\{)", re.M)
 TS_ARROW = re.compile(r"^\s*export\s+const\s+(?P<name>[A-Za-z_]\w*)\s*(?::[^=]+)?=\s*(?:async\s*)?\([^)]*\)\s*(?::[^=]+)?=>\s*(?P<open>\{)?", re.M)
-TS_METHOD = re.compile(r"^[ \t]+(?P<mods>(?:(?:public|private|protected|static|async|readonly|override)\s+)*)(?P<name>[A-Za-z_]\w*)\s*(?:<[^>()]*>)?\s*\((?P<args>[^)]*)\)\s*(?::\s*[^{;=]+)?(?P<open>\{)", re.M)
+TS_METHOD = re.compile(r"^[ \t]+(?P<mods>(?:(?:public|private|protected|static|async|readonly|override)\s+)*)(?P<name>[A-Za-z_]\w*)\s*(?:<[^>()]*>\s*)?\((?P<args>[^)]*)\)\s*(?::[^{;=]+)?(?P<open>\{)", re.M)
 
 
 def parse_ts(text: str, sf: SourceFile) -> None:
     clean = strip_comments_and_strings(text)
-    sf.imports = re.findall(r"^\s*import\s+(?:[^'\"]*\s+from\s+)?['\"]([^'\"]+)['\"]", text, re.M)
+    sf.imports = re.findall(r"^[ \t]*import\s+(?:[^'\"]*(?<=\s)from\s+)?['\"]([^'\"]+)['\"]", text, re.M)
     types: list[tuple[int, int, str]] = []
     for m in TS_TYPE.finditer(clean):
         sf.symbols.append(Symbol(m.group("kind"), m.group("name"), line_of(clean, m.start("name")), "public"))

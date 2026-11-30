@@ -288,8 +288,29 @@ Las pruebas citan el caso como `CA_043_NN` en el nombre (para `python scripts/sd
 - **Estado del código:** #355 está **abierto y no fusionado** en `sprint-05`; al escribir esta nota las políticas no existen en el código. Esta nota solo documenta los valores como propuestos; la implementación es la de #355, con `Spec043LimitesTests` (CA-36).
 - Se ajustarán con la medición del uso real; ajustarlos es cambiar la configuración y la matriz, no esta spec.
 
+## Nota de enmienda (2026-11-28, bloqueo desde una conversación)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-28» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** la spec 066 permite bloquear desde el chat por `conversacionId`, porque la conversación no entrega el identificador de la otra persona (spec 030, R-06). Con BLO-03 tal como está (R-19: identificador y nombre público), un bloqueo hecho así mostraría al técnico el nombre público del cliente, que el chat no le enseña («Cliente de {colonia}»). Esta enmienda evita esa fuga y da a cada bloqueo un identificador opaco para «Deshacer».
+- **R-19 se lee:** «Lista (BLO-03). Paginada por cursor (20 por defecto, máximo 50), de más reciente a más antigua, solo con `bloqueoId`, identificador, nombre público y fecha, sin teléfono. Solo trae los bloqueos de `origen = usuario` (los hechos con BLO-01). Los hechos desde una conversación se leen en `GET /api/v1/me/bloqueos/conversaciones` (spec 066) y nunca exponen identificador ni nombre de la otra persona».
+- **§5 y CA-10 se leen:** cada elemento de la respuesta de BLO-03 es `{ bloqueoId, usuarioId, nombre, bloqueadoEn }`; `bloqueoId` es nuevo y el resto no cambia. CA-29 se lee igual: «recibe solo `bloqueoId`, nombre público e identificador de los bloqueos hechos por identificador, paginados».
+- **§6, colección `bloqueos`:** dos campos opcionales nuevos, `origen` (`usuario` o `conversacion`; sin el campo se lee como `usuario`) y `etiqueta` (texto de hasta 80 caracteres, solo con `origen = conversacion`: lo que el chat mostraba de la otra parte, guardado al bloquear). Sin índices nuevos; `_id` es el `bloqueoId`.
+- **Rutas nuevas (spec 066):** `POST /api/v1/me/bloqueos/conversaciones/{conversacionId}`, `GET /api/v1/me/bloqueos/conversaciones` y `DELETE /api/v1/me/bloqueos/{bloqueoId}` (deshace un bloqueo propio de cualquier origen). Usan la política `bloqueos` (30 por hora) las que escriben y `seguridad-leer` (120 por minuto) la lista, como en la nota de enmienda del 2026-11-23. BLO-02 no cambia.
+- **Sin cambios:** BLO-01 (incluido `409 already_blocked`), BLO-02, los efectos de R-16 a R-18, los eventos `BloqueoCreado` y `BloqueoEliminado` (no llevan `origen` ni `etiqueta`) y la proyección de R-23. Con el contrato publicado el cambio solo agrega: la ruta y el campo `bloqueoId` son aditivos y `oasdiff breaking` no debe reportar errores.
+- **CA-E01:** Dado un bloqueo hecho por conversación y otro por identificador, cuando la persona llama `GET /api/v1/me/bloqueos`, entonces recibe solo el segundo, con su `bloqueoId`, y ninguna respuesta de las rutas de bloqueo trae el identificador ni el nombre real de quien se bloqueó por conversación.
+
+## Nota de enmienda (2026-11-29, conservación de reportes)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (conservación de reportes)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: plazos de conservación de datos personales pedidos por el Tech Lead el 2026-11-29 (KNOCK-104). No es asesoría legal: los plazos son una decisión de producto que José firma.
+- **Decisión (D-E01):** un reporte **decidido** se conserva **730 días** (dos años) desde la decisión y después se borra solo (índice TTL parcial `decision_decididoEn_1_ttl` sobre `decision.decididoEn` con `estado = decidido`, `db/043-z-reportes-retencion.js`). Los abiertos y en apelación no vencen. Motivo de seguridad: las suspensiones y advertencias (spec 059) necesitan el historial, y dos años cubren la apelación y una reclamación por daños. Eliminar la cuenta de quien reportó o fue reportado **no** borra el reporte antes de ese plazo: es evidencia de seguridad de las otras personas.
+- **R-E01:** `ReportesStore.EnsureIndexesAsync` crea el mismo índice que el script.
+- **CA-E02:** `db/043-z-reportes-retencion.js` crea el índice parcial de forma idempotente (`Spec025RetencionScriptTests`).
+- **No verificado:** el plazo de prescripción civil de dos años por responsabilidad extracontractual no se pudo confirmar en una fuente oficial en esta sesión; el plazo es de producto.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-28 — nombre: José Julián Hernández Hernández fecha: 2026-11-28
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
+- [x] Enmienda 2026-11-29 (conservación de reportes) — nombre: José Julián Hernández Hernández fecha: 2026-11-29

@@ -145,7 +145,13 @@ variable "enable_push" {
 }
 
 variable "enable_content_safety" {
-  description = "Enciende la moderación con Content Safety en Market (`Moderacion:Habilitado`, spec 031): da el endpoint del recurso y el rol `Cognitive Services User`. Debe valer lo mismo que `enable_content_safety` de `deploy/infra` (que crea el recurso). Apagado por omisión."
+  description = "Enciende la moderación con Content Safety en Market y Mensajería (`Moderacion:Habilitado`, spec 031): da el endpoint del recurso y el rol `Cognitive Services User`. Debe valer lo mismo que `enable_content_safety` de `deploy/infra` (que crea el recurso). Apagado por omisión."
+  type        = bool
+  default     = false
+}
+
+variable "enable_azure_vision" {
+  description = "Enciende la sugerencia de oficio con la foto en Market (`SugerenciaOficio:Habilitado`, spec 067): da el endpoint del recurso y el rol `Cognitive Services User`. Debe valer lo mismo que `enable_azure_vision` de `deploy/infra` (que crea el recurso F0). Apagado por omisión."
   type        = bool
   default     = false
 }
@@ -154,4 +160,32 @@ variable "enable_azure_openai" {
   description = "Enciende el asistente con Azure OpenAI en Market (`Asistente:Habilitado`, spec 024): da el endpoint y el despliegue de la cuenta y el rol `Cognitive Services OpenAI User`. Debe valer lo mismo que `enable_azure_openai` de `deploy/infra` (que crea la cuenta; cuesta por token). Apagado por omisión."
   type        = bool
   default     = false
+}
+
+variable "enable_app_check_observe" {
+  description = "Enciende la observación de Firebase App Check en la puerta de entrada (`AppCheck:Modo=observe`, spec 065 R-12): solo cuenta, nunca rechaza. Apagado por omisión: no se define la variable y rige `off`. No existe un modo que exija el token."
+  type        = bool
+  default     = false
+}
+
+variable "app_check_project_number" {
+  description = "Número del proyecto de Firebase (solo dígitos) para `AppCheck:NumeroDeProyecto`. Identificador público, no secreto. Obligatorio con `enable_app_check_observe = true`."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.app_check_project_number == "" ? !var.enable_app_check_observe : can(regex("^[0-9]+$", var.app_check_project_number))
+    error_message = "app_check_project_number son solo dígitos y es obligatorio con enable_app_check_observe."
+  }
+}
+
+variable "app_check_allowed_app_ids" {
+  description = "Identificadores de las apps de Firebase admitidas (`AppCheck:AppsPermitidas`). Públicos, no secretos. Al menos uno con `enable_app_check_observe = true`."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for id in var.app_check_allowed_app_ids : trimspace(id) != ""]) && (!var.enable_app_check_observe || length(var.app_check_allowed_app_ids) > 0)
+    error_message = "app_check_allowed_app_ids no admite valores vacíos y necesita al menos uno con enable_app_check_observe."
+  }
 }

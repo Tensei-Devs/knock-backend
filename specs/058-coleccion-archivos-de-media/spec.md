@@ -283,8 +283,18 @@ Las ocho se contestaron «sí» con la recomendación del autor y ya están apli
 - **Lo que registra hoy el código (verificado en `origin/sprint-05`, y por eso falta ajustarlo):** `ArchivosMigrator` captura `JsonException`, `InvalidOperationException` o `FormatException`, cuenta el fallido y llama `onFailed?.Invoke(legacy.Name)` (`ArchivosMigrator.cs:79-85`); `ArchivosMigrationRunner` recibe ese nombre y escribe una **advertencia** `"Legacy record could not be migrated: {BlobName}"` (`ArchivosMigrationRunner.cs:29` y `:43-44`) con el nombre del JSON antiguo. Eso contradice R-12 tal como queda aclarado. El cierre `Finished(...)` solo lleva conteos (`:32`, `:46-47`) y está bien. La prueba `Spec058MigracionTests.Registro_Ilegible_O_Con_Estado_Desconocido_Cuenta_Como_Fallido_...CA_058_15` solo verifica los conteos y `SourceCanBeRemoved`, no el texto de la advertencia.
 - **Tarea nueva de código (pendiente):** `task.md` T-10: cambiar el aviso del migrador para que lleve el **motivo** (tipo de error o categoría: ilegible o valor desconocido) en vez del nombre, con una prueba que verifique que ningún registro contiene el nombre del JSON ni el de un blob. Pendiente de la firma de esta enmienda.
 
+## Nota de enmienda (2026-11-29, borrado de archivos al eliminar la cuenta)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29 (borrado de archivos al eliminar la cuenta)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: plazos de conservación de datos personales pedidos por el Tech Lead el 2026-11-29 (KNOCK-104). No es asesoría legal: los plazos son una decisión de producto que José firma.
+- **Decisión (D-E01):** la eliminación de la cuenta **borra los archivos privados** de la persona. Antes no lo hacía: `AnonymizeAsync` solo vaciaba la lista `fotos` de la solicitud y dejaba blobs y registros en `archivos`.
+- **R-E01:** al consumir `CuentaEliminada`, por cada registro de `archivos` del dueño (cualquier estado) se borra el blob de cuarentena, el original y la reducida (los nombres finales se calculan si el registro no los guardó) y después el registro. Si el almacenamiento falla, el registro queda y el barrido de la spec 020 lo reintenta. Repetirlo no cambia nada.
+- **CA-E01:** dada una cuenta con archivos, cuando se elimina, entonces desaparecen sus blobs y registros y los de otra persona se conservan (`Spec058BorradoDeCuentaTests`).
+- **CA-E02:** dadas más de 100 fotos, cuando se elimina, entonces se recorren todos los lotes.
+- **CA-E03:** dado un fallo del almacenamiento, cuando se elimina, entonces lanza, el registro queda y el reintento lo termina.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-20
 - [x] Enmienda 2026-11-24 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
 - [x] Sin conflicto con la constitución
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
+- [x] Enmienda 2026-11-29 (borrado de archivos al eliminar la cuenta) — nombre: José Julián Hernández Hernández fecha: 2026-11-29

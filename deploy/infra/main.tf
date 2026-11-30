@@ -10,9 +10,10 @@ module "shared" {
   secret_admin_object_ids         = var.secret_admin_object_ids
   alert_email_receiver            = var.alert_email_receiver
   alert_failed_requests_threshold = var.alert_failed_requests_threshold
+  key_vault_purge_protection      = var.key_vault_purge_protection
 }
 
-# Azure AI Content Safety de la moderación (spec 031): SKU F0 (gratis, 5 000 textos y 5 000 imágenes al mes), detrás de `enable_content_safety` (apagado). Sin llaves: Market entra con su identidad
+# Azure AI Content Safety de la moderación (spec 031): SKU F0 (gratis, 5 000 textos y 5 000 imágenes al mes), detrás de `enable_content_safety` (apagado). Sin llaves: Market y Mensajería entran con su identidad
 # administrada (`Cognitive Services User`) y el cliente `ContentSafetyClient` ya existe. Cifrado en reposo administrado por Microsoft (EXC-034).
 resource "azurerm_cognitive_account" "content_safety" {
   #checkov:skip=CKV2_AZURE_22: EXC-034 sin llave propia: exige protección contra purga del Key Vault, que es irreversible; se usa el cifrado administrado por Microsoft
@@ -24,7 +25,7 @@ resource "azurerm_cognitive_account" "content_safety" {
   sku_name                      = "F0"
   custom_subdomain_name         = "cs-knock-${var.environment}-${var.name_suffix}"
   local_auth_enabled            = false
-  public_network_access_enabled = true
+  public_network_access_enabled = var.cognitive_public_network_access
   tags                          = { proyecto = "knock", entorno = var.environment }
 
   identity {
@@ -43,7 +44,7 @@ resource "azurerm_cognitive_account" "openai" {
   sku_name                      = "S0"
   custom_subdomain_name         = "oai-knock-${var.environment}-${var.name_suffix}"
   local_auth_enabled            = false
-  public_network_access_enabled = true
+  public_network_access_enabled = var.cognitive_public_network_access
   tags                          = { proyecto = "knock", entorno = var.environment }
 
   # Identidad propia de la cuenta; no hay llaves compartidas.
@@ -73,6 +74,26 @@ resource "azurerm_cognitive_deployment" "assistant" {
   sku {
     name     = "Standard"
     capacity = var.azure_openai_capacity_k_tpm
+  }
+}
+
+# Sugerencia de oficio con la foto (spec 067, R-10): Azure AI Vision (análisis de imágenes, solo etiquetas), detrás de `enable_azure_vision` (apagado). El nivel F0 (gratis, 5 000 transacciones al mes y
+# 20 por minuto) está escrito aquí y no es una variable: un nivel de pago exige una enmienda de la spec. Sin llaves: Market entra con su identidad administrada (`Cognitive Services User`).
+resource "azurerm_cognitive_account" "vision" {
+  #checkov:skip=CKV2_AZURE_22: EXC-034 sin llave propia: exige protección contra purga del Key Vault, que es irreversible; se usa el cifrado administrado por Microsoft
+  count                         = var.enable_azure_vision ? 1 : 0
+  name                          = "cv-knock-${var.environment}-${var.name_suffix}"
+  location                      = var.azure_vision_location
+  resource_group_name           = var.resource_group_name
+  kind                          = "ComputerVision"
+  sku_name                      = "F0"
+  custom_subdomain_name         = "cv-knock-${var.environment}-${var.name_suffix}"
+  local_auth_enabled            = false
+  public_network_access_enabled = var.cognitive_public_network_access
+  tags                          = { proyecto = "knock", entorno = var.environment }
+
+  identity {
+    type = "SystemAssigned"
   }
 }
 

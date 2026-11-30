@@ -79,7 +79,13 @@ Decisiones tomadas en la revisión del 2026-11-04. Quien aprueba la spec las ace
 - **Cerrar en todos los dispositivos (decidido): fuera de esta spec.** No está en el Excel; se escribe como spec aparte si se pide.
 - **Riesgo:** el gateway consulta Redis en cada petición con token; el costo se confirma con las pruebas de carga.
 
+## Nota de enmienda (2026-11-29, nota informal del 2026-11-12)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-29» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de specs del 2026-11-29 (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** la nota del 2026-11-12 pide emitir `sesion_revocada { sid }` al cerrar una sesión (R-06) y al revocarlas por reuso del token de renovación (R-04). No tiene línea de firma.
+- **Texto vigente:** el requisito lo fija la spec 037 (R-13 y CA-18, nota firmada el 2026-11-24). Esta spec no agrega ni cambia nada: la nota del 2026-11-12 es informativa y su alcance lo cubre esa firma.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

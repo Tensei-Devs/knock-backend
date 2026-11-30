@@ -116,6 +116,20 @@ public sealed class Spec025ServicioTests
     }
 
     [Fact]
+    public async Task Cada_Enlace_Trae_Los_Encabezados_Del_Put_CA_025_03()
+    {
+        var (service, _) = Create();
+
+        var created = await service.CreateAsync("sub-1", "sid-1", Request(), CancellationToken.None);
+
+        var json = System.Text.Json.JsonSerializer.SerializeToElement(created, System.Text.Json.JsonSerializerOptions.Web);
+        var photos = json.GetProperty("fotos").EnumerateArray().ToList();
+        photos.Should().HaveCount(2).And.AllSatisfy(photo =>
+            photo.GetProperty("encabezados").EnumerateObject().Select(h => (h.Name, h.Value.GetString()))
+                .Should().Equal(("x-ms-blob-type", "BlockBlob")));
+    }
+
+    [Fact]
     public async Task Nivel_Completo_Devuelve_Tres_Fotos_CA_025_04()
     {
         var (service, _) = Create();
