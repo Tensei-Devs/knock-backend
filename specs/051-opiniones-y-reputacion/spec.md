@@ -242,4 +242,4 @@ Las pruebas citan el caso como `CA_051_NN` en el nombre (para `python scripts/sd
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
-- [ ] Enmienda 2026-11-29 (datos de opiniones de una cuenta eliminada) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-11-29 (datos de opiniones de una cuenta eliminada) — nombre: José Julián Hernández Hernández fecha: 2026-11-29

@@ -297,4 +297,4 @@ Las ocho se contestaron «sí» con la recomendación del autor y ya están apli
 - [x] Enmienda 2026-11-24 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
 - [x] Sin conflicto con la constitución
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
-- [ ] Enmienda 2026-11-29 (borrado de archivos al eliminar la cuenta) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-11-29 (borrado de archivos al eliminar la cuenta) — nombre: José Julián Hernández Hernández fecha: 2026-11-29

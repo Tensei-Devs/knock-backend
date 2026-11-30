@@ -313,4 +313,4 @@ Las pruebas citan el caso como `CA_043_NN` en el nombre (para `python scripts/sd
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-28 — nombre: José Julián Hernández Hernández fecha: 2026-11-28
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
-- [ ] Enmienda 2026-11-29 (conservación de reportes) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-11-29 (conservación de reportes) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
