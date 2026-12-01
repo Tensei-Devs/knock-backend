@@ -79,15 +79,22 @@ Decisiones tomadas en la revisión del 2026-11-04. Quien aprueba la spec las ace
 - **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (validación de entradas)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de entradas de la API (KNOCK-266).
 - **Motivo:** la validación de cada campo ya existe en cada servicio, pero faltaba una revisión común y los topes de transporte: un texto con NUL o caracteres de control llegaba a los campos que no lo revisaban, una clave de objeto con `$` o `.` no se rechazaba en ninguna parte, un cuerpo sin `[RequestSizeLimit]` aceptaba hasta 30 MB, y Mercado y Mensajería devolvían el 400 automático de ASP.NET con el texto interno de .NET.
 - **Texto vigente (agrega, no cambia lo aprobado):**
-  - **R-E1:** los tres servicios registran un filtro común de entradas que, antes de los validadores de cada campo, rechaza con 422 (`errors` por campo, motivo genérico, sin repetir el valor y con `code: validation_failed` donde el servicio lo escribe) cualquier texto del cuerpo, la consulta, la ruta o las cabeceras con caracteres de control (salvo salto de línea y tabulador), marcas de dirección bidireccional o sustitutos Unicode sin pareja; cualquier clave de objeto o diccionario que empiece con `$` o contenga `.`; colecciones de más de 1000 elementos y objetos anidados a más de 8 niveles. La clave de `errors` es la del campo, como en los validadores de cada servicio. No se inspeccionan las credenciales opacas (token de renovación, tokens de Firebase y encabezados de la renovación y el cierre de la sesión del panel): su rechazo conserva la respuesta uniforme de las specs 015, 016 y 033.
+  - **R-E1:** los tres servicios registran un filtro común de entradas que, antes de los validadores de cada campo, rechaza con 422 (`errors` por campo, motivo genérico, sin repetir el valor y con `code: validation_failed` donde el servicio lo escribe) cualquier texto del cuerpo, la consulta, la ruta o las cabeceras con caracteres de control (salvo salto de línea y tabulador), marcas de dirección bidireccional o sustitutos Unicode sin pareja; cualquier clave de objeto o diccionario que empiece con `$` o contenga `.`; colecciones de más de 1000 elementos y objetos anidados a más de 8 niveles.
   - **R-E2:** Kestrel, en los tres servicios y en el gateway, limita el cuerpo a 64 KiB (los endpoints con `[RequestSizeLimit]` conservan su tope propio, todos menores), las cabeceras a 16 KiB en total y la línea de petición a 4 KiB.
   - **R-E3:** Mercado y Mensajería responden el 400 de un cuerpo ilegible o de un tipo incorrecto con el mismo motivo genérico que Identidad (sin el texto interno de .NET).
   - **R-E4:** `calleNumero` de la spec 040 tiene un máximo de 141 caracteres (calle de hasta 120, número de hasta 20 y un separador); la spec solo fijaba el mínimo de 8.
 - **Compatibilidad:** más estricto solo donde antes no había límite; la app no pone hoy tope a `calleNumero` y se endurece en paralelo con el mismo cuadro de límites.
+
+## Nota de enmienda (2026-12-01, credenciales opacas)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (credenciales opacas)» de la sección Aprobación. La nota «validación de entradas», ya firmada, se conserva sin cambios. Origen: pruebas de seguridad en CI del PR #505 (KNOCK-266).
+- **Motivo:** R-E1, aplicada a todas las entradas, respondía 422 a un token de renovación con un carácter de control, cuando la spec 016 pide que todo rechazo responda el mismo 401.
+- **Texto vigente (precisa R-E1):** la revisión común no inspecciona las credenciales opacas (token de renovación, tokens de Firebase y encabezados de la renovación y el cierre de la sesión del panel): su rechazo lo decide quien las verifica, con la respuesta uniforme de las specs 015, 016 y 033. Los demás campos del mismo cuerpo sí se revisan. La clave de `errors` es la del campo, como en los validadores de cada servicio.
+- **Compatibilidad:** esas credenciales conservan la respuesta que tenían antes de R-E1.
 
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - [x] Enmienda 2026-12-01 (validación de entradas) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
+- [ ] Enmienda 2026-12-01 (credenciales opacas) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
