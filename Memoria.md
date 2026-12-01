@@ -1415,3 +1415,8 @@
 - **Qué cambió:** `KeyVaultVerificationKeyWrapper` (WrapKey/UnwrapKey RSA-OAEP-256 sobre `curp-kek`, identidad administrada) detrás de `Verificacion:KeyVault:Habilitado` (apagado; sigue `UnavailableVerificationKeyWrapper`, falla cerrado); Terraform apagado (`enable_curp_kek`, `enable_curp_keyvault`, `curp_kek_version`).
 - **Dependencias nuevas (MIT):** `Azure.Identity` 1.21.0 (misma versión que Mercado) y `Azure.Security.KeyVault.Keys` 4.8.0, solo en `Knock.Identity.Api`; la llave maestra nunca sale del vault.
 - **A evitar:** encender el interruptor sin `KekVersion` ni rol; crear en Terraform la llave que ya existe sin importarla.
+
+## 2026-12-01 · KNOCK-296 · Spec 007 (DEP-01) y configuración viva de dev en Terraform
+- **Qué cambió:** `ci-deploy` decide qué servicio reconstruir comparando `main` contra la imagen que corre en cada Container App (la etiqueta es el SHA). Si la imagen no se puede comparar, reconstruye los cuatro. `deploy/apps/envs/dev.tfvars` fija los interruptores vivos (Content Safety, Azure OpenAI, Vision, push, almacenes de verificación y exportación, CURP con Key Vault, App Check en observación), el origen del panel y una réplica fija. `deploy/infra/envs/dev.tfvars` (nuevo) fija los recursos de IA y el modelo `gpt-5.1` con capacidad 10.
+- **Por qué:** la fusión #490 a `main` nunca se desplegó y Mensajería quedó en `fb710d09` sin la ruta interna del asistente. Además, un `apply` solo con `dev.tfvars` apagaba la IA y la moderación y volvía a escalar a cero. `terraform plan` con los dos archivos da «No changes» contra Azure (1-dic).
+- **A evitar:** volver a detectar con `HEAD~1`; poner `enable_curp_kek = true` sin importar antes la llave `curp-kek`, que existe fuera del estado (el plan propondría crearla).
