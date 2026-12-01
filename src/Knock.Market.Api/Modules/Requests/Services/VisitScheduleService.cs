@@ -1,3 +1,4 @@
+using Knock.Contracts.Catalog;
 using Knock.Hosting.Concurrency;
 using Knock.Market.Api.Common.TareasProgramadas;
 using Knock.Market.Api.Modules.Requests.Data;
@@ -29,7 +30,7 @@ internal sealed record VisitScheduleOutcome<T>(VisitScheduleStatus Status, T? Va
 /// Agenda del técnico y cambios de la visita (spec 050, VIS-02 y VIS-04 a VIS-07): resuelve el papel de la persona por el <c>sub</c> del token (R-31), aplica las reglas de plazo y
 /// de estado con el reloj del servidor y delega las escrituras atómicas en <see cref="VisitScheduleStore"/>. No toca MongoDB y no registra motivos ni fechas de las personas (R-32).
 /// </summary>
-internal sealed class VisitScheduleService(VisitScheduleStore store, VisitStore visits, ITechnicianDirectory technicians, TimeProvider clock)
+internal sealed class VisitScheduleService(VisitScheduleStore store, VisitStore visits, ITechnicianDirectory technicians, INeighborhoodCenterCatalog centers, TimeProvider clock)
 {
     /// <summary>VIS-02: las visitas abiertas del técnico entre dos días (por omisión hoy y los 14 días siguientes), por fecha y hora.</summary>
     public async Task<VisitScheduleOutcome<AgendaResponse>> AgendaAsync(string sub, AgendaQuery query, CancellationToken cancellationToken)
@@ -49,6 +50,7 @@ internal sealed class VisitScheduleService(VisitScheduleStore store, VisitStore 
         }
 
         var page = await store.ListAgendaAsync(sub, Format(from), Format(to), query.Cursor, query.Limite, cancellationToken);
+        var zones = await ZonesAsync(page.Items, cancellationToken);
         var items = page.Items.Select(row => new AgendaItem(
             row.Id.ToString(),
             row.Estado,
@@ -56,8 +58,39 @@ internal sealed class VisitScheduleService(VisitScheduleStore store, VisitStore 
             new DateTimeOffset(VisitScheduleRules.AppointmentUtc(row.Day, row.Time), TimeSpan.Zero),
             row.Day,
             row.Time,
-            row.Price)).ToList();
+            row.Price,
+            zones.GetValueOrDefault(row.Id))).ToList();
         return new(VisitScheduleStatus.Done, new AgendaResponse(items, page.NextCursor));
+    }
+
+    /// <summary>AGE-01 y AGE-02: el centro de la colonia de cada visita a domicilio; sin entrada para el taller y para las colonias sin centro. Un centro por colonia, sin la dirección.</summary>
+    private async Task<Dictionary<ObjectId, AgendaZone>> ZonesAsync(IReadOnlyList<AgendaRow> rows, CancellationToken cancellationToken)
+    {
+        var atHome = rows.Where(row => row.Modality == VisitRules.Domicile).ToList();
+        var colonias = await store.FindColoniasAsync([.. atHome.Select(row => row.RequestId).Distinct()], cancellationToken);
+        var knownCenters = new Dictionary<string, AgendaZone?>(StringComparer.Ordinal);
+        var zones = new Dictionary<ObjectId, AgendaZone>();
+        foreach (var row in atHome)
+        {
+            if (!colonias.ByRequest.TryGetValue(row.RequestId, out var coloniaId))
+            {
+                continue;
+            }
+
+            if (!knownCenters.TryGetValue(coloniaId, out var zone))
+            {
+                var center = await centers.FindNeighborhoodCenterAsync(coloniaId, cancellationToken);
+                zone = center is { } c ? new AgendaZone(c.Latitude, c.Longitude) : null;
+                knownCenters[coloniaId] = zone;
+            }
+
+            if (zone is not null)
+            {
+                zones[row.Id] = zone;
+            }
+        }
+
+        return zones;
     }
 
     /// <summary>VIS-04: una parte propone otra fecha. Solo con la visita <c>confirmada</c>, sin propuesta pendiente y con menos de dos reprogramaciones aceptadas.</summary>

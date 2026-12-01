@@ -24732,7 +24732,8 @@
           "fechaHora",
           "dia",
           "hora",
-          "precio"
+          "precio",
+          "zona"
         ],
         "type": "object",
         "properties": {
@@ -24763,9 +24764,19 @@
               "string"
             ],
             "format": "int32"
+          },
+          "zona": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AgendaZone"
+              }
+            ]
           }
         },
-        "description": "Una visita de la agenda del técnico: solo lo que necesita para planear el día, sin código, dirección, nombre ni teléfono del cliente."
+        "description": "Una visita de la agenda del técnico: solo lo que necesita para planear el día, sin código, dirección, nombre ni teléfono del cliente. `Zona` es el centro de la colonia\n(AGE-01) y va siempre en la respuesta: `null` en taller o sin centro registrado (AGE-02)."
       },
       "AgendaResponse": {
         "required": [
@@ -24787,6 +24798,32 @@
             ]
           }
         }
+      },
+      "AgendaZone": {
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "type": "object",
+        "properties": {
+          "lat": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "lng": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        },
+        "description": "Zona aproximada de una visita: el centro de la colonia, nunca la dirección (spec 050, AGE-01)."
       },
       "AnswerReviewBody": {
         "required": [
