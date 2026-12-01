@@ -14,6 +14,8 @@ internal sealed class CreateAddressRequestValidator : AbstractValidator<CreateAd
             .Must(value => AddressRules.Normalize(value).Length > 0).WithMessage("Is required.")
             .Must(value => AddressRules.Normalize(value).Length >= AddressRules.StreetMinLength)
             .WithMessage($"Must have at least {AddressRules.StreetMinLength} characters.")
+            .Must(value => AddressRules.Normalize(value).Length <= AddressRules.StreetMaxLength)
+            .WithMessage($"Must have at most {AddressRules.StreetMaxLength} characters.")
             .Must(value => !AddressRules.HasControlCharacters(AddressRules.Normalize(value))).WithMessage("The value is not valid.");
 
         RuleFor(x => x.Colonia)

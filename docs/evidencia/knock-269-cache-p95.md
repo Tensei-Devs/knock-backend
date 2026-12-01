@@ -24,3 +24,25 @@ Un único cliente secuencial hace 100 peticiones por combinación. Antes de cada
 La pasada caliente empieza con una petición de calentamiento y comprueba que la clave siga presente. La 200 no envía `If-None-Match`; la 304 usa la ETag vigente obtenida antes de la pasada. Se valida el estado y la ETag de cada respuesta. Solo se cronometra `curl -w '%{time_total}'`; los comandos de Redis y la preparación quedan fuera. Los percentiles usan interpolación lineal entre posiciones `(n-1) × p`.
 
 La primera ejecución completa se interrumpió por el límite de tiempo externo durante la cuarta pasada; la tabla procede de una segunda ejecución completa. Son mediciones locales con una muestra pequeña, no capacidad ni latencia de producción. El k6 existente de 5 usuarios virtuales queda como referencia de estabilidad bajo carga, no como comparación de caché fría contra caliente.
+
+
+## Repetición del 30 de noviembre de 2026
+
+Se ejecutó el mismo script, contra Market Release en `127.0.0.1:5234` con el proyecto Docker aislado `knock30catalog` y tres oficios de ejemplo. La corrida verificó los estados y las ETag, además de la presencia de la clave en Redis tras cada petición.
+
+| Modo | Caché | p50 (ms) | p95 (ms) | p99 (ms) | n | Estados |
+|---|---|---:|---:|---:|---:|---|
+| 200 | fría | 11.771 | 18.601 | 26.653 | 100 | 200: 100 |
+| 200 | caliente | 4.707 | 8.093 | 12.501 | 100 | 200: 100 |
+| 304 | fría | 13.073 | 26.768 | 65.659 | 100 | 304: 100 |
+| 304 | caliente | 4.700 | 7.695 | 10.236 | 100 | 304: 100 |
+
+El p95 con caché caliente fue de 8.093 ms para HTTP 200 y de 7.695 ms para HTTP 304. En la misma corrida, la caché fría dio 18.601 ms y 26.768 ms respectivamente. Estos tiempos corresponden a la prueba local secuencial.
+
+![Captura del informe renderizado con la salida de la medición local](catalogo-2026-11-30.png)
+
+## Conclusión (2026-11-30)
+
+La repetición con el mismo script confirmó el comportamiento esperado: las cuatro combinaciones devolvieron solo su estado (200 o 304) y la ETag vigente, y la clave `catalog:oficios` volvió a existir en Redis tras cada petición. Con caché caliente el p95 quedó en 8.093 ms (200) y 7.695 ms (304); con caché fría subió a 18.601 ms y 26.768 ms, el mismo orden que la medición del 14 de noviembre y consistente con el costo de repoblar la clave.
+
+Son mediciones locales y secuenciales de 100 peticiones por combinación, con tres oficios de ejemplo y una sola instancia de Market. Sirven para comparar caché fría contra caliente y para detectar regresiones del script, no como capacidad ni latencia de producción. No se cambió código de producción, configuración del entorno ni el script de medición.

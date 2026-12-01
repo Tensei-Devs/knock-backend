@@ -4,6 +4,7 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using Azure.Core;
 using Azure.Identity;
+using Knock.Market.Api.Modules.Assistant.Data;
 using Microsoft.Extensions.Options;
 
 namespace Knock.Market.Api.Modules.Assistant.Services.Vision;
@@ -53,11 +54,12 @@ internal sealed partial class AzureVisionClasificador(
     private const string _scope = "https://cognitiveservices.azure.com/.default";
     private static readonly TimeSpan _maxRetryAfter = TimeSpan.FromSeconds(2);
 
-    public async Task<IReadOnlyList<EtiquetaDeFoto>?> ClasificarAsync(ReadOnlyMemory<byte> jpeg, CancellationToken cancellationToken)
+    public async Task<(IReadOnlyList<EtiquetaDeFoto>? Labels, ReservaDeSugerencia? RetryDenied)> ClasificarAsync(
+        ReadOnlyMemory<byte> jpeg, Func<CancellationToken, Task<ReservaDeSugerencia>> reserveRetry, CancellationToken cancellationToken)
     {
         if (breaker.Abierto)
         {
-            return null;
+            return (null, null);
         }
 
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(options.Value.TiempoMaximoSegundos), clock);
@@ -69,6 +71,14 @@ internal sealed partial class AzureVisionClasificador(
             if (attempt.Retryable && attempt.RetryAfter <= _maxRetryAfter)
             {
                 await Task.Delay(attempt.RetryAfter, clock, timeout.Token);
+                timeout.Token.ThrowIfCancellationRequested();
+                var reservation = await reserveRetry(timeout.Token);
+                if (reservation != ReservaDeSugerencia.Reservada)
+                {
+                    breaker.Registrar(false);
+                    return (null, reservation);
+                }
+
                 attempt = await SendOnceAsync(jpeg, timeout.Token);
             }
 
@@ -80,11 +90,12 @@ internal sealed partial class AzureVisionClasificador(
         }
 
         breaker.Registrar(labels is not null);
-        return labels;
+        return (labels, null);
     }
 
     private async Task<Attempt> SendOnceAsync(ReadOnlyMemory<byte> jpeg, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var token = await credential.GetTokenAsync(new TokenRequestContext([_scope]), cancellationToken);
         var address = $"computervision/imageanalysis:analyze?api-version={Uri.EscapeDataString(options.Value.Vision.VersionApi)}&features=tags&language=en";
         using var content = new ReadOnlyMemoryContent(jpeg);

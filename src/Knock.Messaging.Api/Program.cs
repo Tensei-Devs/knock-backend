@@ -6,6 +6,7 @@ using Knock.Hosting.Lifecycle;
 using Knock.Hosting.Logging;
 using Knock.Hosting.Observability;
 using Knock.Hosting.Security;
+using Knock.Messaging.Api.Common.Errors;
 using Knock.Messaging.Api.Hosting;
 using Knock.Messaging.Api.Modules.Avisos;
 using Knock.Messaging.Api.Modules.Bloqueos;
@@ -20,9 +21,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddKnockGracefulShutdown();
 
 // BUG-003: Kestrel agrega «Server: Kestrel» al final de la respuesta, después de cualquier middleware; solo se apaga aquí.
-builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+builder.WebHost.ConfigureKestrel(options => options.ApplyKnockLimits());
 
-builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>()).AddInternalControllers();
+builder.Services.AddControllers(options =>
+{
+    options.Filters.AddKnockInputGuard(ErrorCodes.ValidationFailedCode);
+    options.Filters.Add<ValidationFilter>();
+}).AddInternalControllers();
 // BUG-004: JWT, encabezados de seguridad y límite por IP como en Identidad y Mercado, antes del primer endpoint.
 builder.Services
     .AddKnockProblemDetails()
