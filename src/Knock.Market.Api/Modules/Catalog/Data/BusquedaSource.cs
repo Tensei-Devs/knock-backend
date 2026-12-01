@@ -19,7 +19,7 @@ internal sealed class BusquedaSource(
             if (!ObjectId.TryParse(colonia, out var id)) return new(false, null, null, 0, [], []);
             var f = Builders<BsonDocument>.Filter;
             var doc = await database.GetCollection<BsonDocument>("colonias")
-                .Find(f.Eq("_id", id) & f.Eq("activo", true), new FindOptions { MaxTime = options.Value.QueryMaxTime })
+                .Find(SearchableNeighborhood(id), new FindOptions { MaxTime = options.Value.QueryMaxTime })
                 .Project<BsonDocument>(Builders<BsonDocument>.Projection.Include("centro")).FirstOrDefaultAsync(token);
             if (doc is null) return new(false, null, null, 0, [], []);
             var center = ReadCenter(doc);
@@ -37,6 +37,14 @@ internal sealed class BusquedaSource(
         {
             return null;
         }
+    }
+
+    // Ni la siembra ni la carga de colonias escriben «activo»: la colonia que existe está activa salvo que lo tenga en falso.
+    // El filtro se arma aparte para que una prueba lo lea sin servidor.
+    internal static FilterDefinition<BsonDocument> SearchableNeighborhood(ObjectId id)
+    {
+        var f = Builders<BsonDocument>.Filter;
+        return f.Eq("_id", id) & f.Ne("activo", false);
     }
 
     public async Task<IReadOnlyList<RankedCandidate>?> FindPageAsync(SearchPageRequest query, SearchRank? after, int limit, CancellationToken token)

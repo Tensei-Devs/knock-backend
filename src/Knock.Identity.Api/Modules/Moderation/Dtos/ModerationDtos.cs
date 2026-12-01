@@ -49,8 +49,30 @@ internal sealed record VerificationQueuePage(
     IReadOnlyList<VerificationQueueItem> Items,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? NextCursor);
 
-/// <summary>Enlace de 5 minutos a una foto (R-17). Nunca se guarda, se cachea ni se registra.</summary>
+/// <summary>Enlace de 5 minutos a una foto (R-17): ruta firmada de <c>GET /admin/verificaciones/{id}/fotos/{tipo}</c>. Nunca se guarda, se cachea ni se registra.</summary>
 internal sealed record VerificationPhotoLink(string Tipo, string Url, DateTime VenceEn);
+
+/// <summary>Foto ya descifrada en memoria y su tipo de contenido. Nunca se escribe en disco ni en registros (spec 053, VER-06).</summary>
+internal sealed record VerificationPhotoContent(byte[] Bytes, string ContentType);
+
+/// <summary>Ruta y consulta de <c>GET /admin/verificaciones/{id}/fotos/{tipo}</c> (spec 053, VER-06): el identificador, el tipo de foto y el enlace firmado que entregó VER-04.</summary>
+internal sealed class PhotoRoute
+{
+    [FromRoute(Name = "id")]
+    public string? Id { get; set; }
+
+    [FromRoute(Name = "tipo")]
+    [Description("ine_frente, ine_reverso or selfie, as listed by the verification.")]
+    public string? Tipo { get; set; }
+
+    [FromQuery(Name = "vence")]
+    [Description("Expiry of the link, in Unix seconds, as given by the verification.")]
+    public long Vence { get; set; }
+
+    [FromQuery(Name = "firma")]
+    [Description("Signature of the link, as given by the verification.")]
+    public string? Firma { get; set; }
+}
 
 internal sealed record VerificationDetail(string Id, string Tipo, string Nivel, string Estado, DateTime EnviadaEn, IReadOnlyList<VerificationPhotoLink> Fotos);
 

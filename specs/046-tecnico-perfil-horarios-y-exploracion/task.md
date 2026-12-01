@@ -25,6 +25,7 @@
 | T-17 | OpenAPI, `docs/endpoints.md` y `docs/rate-limit-matrix.md` | §5 | T-02 a T-15 | T-16 | por asignar | hecha (conciliado 2026-11-24): las rutas de la 046 están en `docs/openapi.v1.json` (regenerado con `export_openapi.py --service market --no-build` sin diferencias), en `docs/endpoints.md` y en `docs/rate-limit-matrix.md` (`tecnicos-registro`, `tecnicos-mapa`, `tecnicos-explorar` y las rutas sin política propia) |
 | T-18 | Gates, `Memoria.md` y revisión de par | §12 | todas | — | por asignar | pendiente |
 | T-19 | `GET /api/v1/tecnicos/me` (TEC-15): DTO, lectura, servicio, controlador, ruta del gateway, contrato, documentación y pruebas | R-54 a R-58 · CA-70 a CA-76 (enmienda del 2026-11-27) | T-09 | — | por asignar | hecha en rama (KNOCK-266): CA-72 a CA-74 con pruebas unitarias; CA-71 en seguridad; CA-75 en la prueba del gateway; CA-70 a CA-74 y CA-76 por HTTP en `Spec046PerfilPropioHttpTests` (integración, solo CI) |
+| T-20 | Marca de técnico en la cuenta: evento `TecnicoRegistrado` en la bandeja de Mercado, entrega a `POST /api/v1/interno/tecnicos-registrados`, consumidor en Identidad, contrato, documentación y script `db/relleno/marcar-tecnicos-registrados.js` | R-59 a R-61 · CA-77 a CA-79 (enmienda propuesta del 2026-11-30, sin firmar) | T-02 | — | por asignar | implementada en la rama; el código vale solo cuando se firme la enmienda; script preparado, sin aplicar |
 
 ## Definición de terminado
 - Los criterios de aceptación de `spec.md` están cubiertos por pruebas en verde.

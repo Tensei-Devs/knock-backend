@@ -44,7 +44,8 @@ public static class TrustModuleExtensions
         services.AddSingleton<FotoVerificacionStore>();
         services.TryAddSingleton<IVerificationEvents, PendingVerificationEvents>();
         // Reemplazan a los valores por omisión del panel (spec 053) sin importar el orden de registro.
-        services.Replace(ServiceDescriptor.Singleton<IVerificationPhotoLinks, TrustVerificationPhotoLinks>());
+        services.AddSingleton<IWrappedKeyLookup>(provider => provider.GetRequiredService<VerificationStore>());
+        services.Replace(ServiceDescriptor.Singleton<IVerificationPhotoReader, TrustVerificationPhotoReader>());
         services.Replace(ServiceDescriptor.Singleton<IVerificationBlobPurger, TrustVerificationBlobPurger>());
         return services;
     }
