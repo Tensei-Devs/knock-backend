@@ -337,10 +337,22 @@ Las pruebas citan el caso como `CA_039_NN` en el nombre (para `python scripts/sd
 - **Decisión pendiente:** `eliminada` no anonimiza opiniones: la única implementación encontrada del puerto `IOpinionAnonymizer` es la vacía (`NoOpinionsToAnonymize`). Confirmar si falta código o si lo cubre otra spec.
 - **Decisión pendiente:** en `sprint-05` no se encontró en Mensajería la ruta `exportacion` que fija la nota del 2026-11-24 (tampoco está en `docs/openapi.messaging.v1.json` de `origin/develop`); confirmar en qué PR está.
 
+## Nota de enmienda (2026-12-01, sin comparación de selfie)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (sin comparación de selfie)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01 (B7): revisar la finalidad y la seguridad de la selfie al cambiar o recuperar el número y no presentar como validación algo que no existe.
+- **Análisis.** (a) **Cambio de número** (USR-03 y USR-04, R-20): la persona ya tiene sesión válida y prueba el control del número nuevo con el código SMS de Firebase; la spec nunca pidió selfie. La pantalla de la maqueta muestra un paso «Comparar con mi selfie validada» que no llama a ninguna operación y simula el resultado. (b) **Recuperación** (USR-05, R-21): dice que el revisor ve «la comparación de selfie de la spec 025» si la persona es técnica verificada. Pero la spec 057 destruye las fotos de la verificación, incluida la selfie, al decidir o a los 7 días: no queda ninguna selfie validada con la cual comparar. Una comparación biométrica real exigiría conservar biometría (contradice la spec 057 y el aviso de privacidad) y un servicio de reconocimiento facial: fuera de alcance y con riesgo legal.
+- **SEL-01:** R-21 se lee sin la frase «y, si es técnico verificado, la comparación de selfie de la spec 025». El revisor decide con los datos que ya conoce (nombre, colonia, fecha de la última solicitud) y, si la persona es técnica, con su estado de verificación y la fecha en que se verificó; nunca con fotos ni biometría.
+- **SEL-02:** Ni el cambio de número ni la recuperación piden, guardan o comparan una selfie. Ningún contrato cambia.
+- **CA-E01:** Dado un caso de recuperación de una persona técnica verificada, cuando el revisor lo abre en el panel, entonces ve el estado y la fecha de su verificación y ninguna foto.
+- **CA-E02:** Dado el contrato publicado, cuando se revisan `POST /api/v1/me/cambio-numero`, `/confirmar` y `POST /api/v1/recuperacion-acceso`, entonces ninguno acepta ni devuelve imágenes.
+- **No cambia:** la comprobación por SMS del número nuevo, los límites ni el cierre de sesiones.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
 - [x] Enmienda 2026-11-24 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 (rutas internas) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
+- [ ] Enmienda 2026-12-01 (sin comparación de selfie) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

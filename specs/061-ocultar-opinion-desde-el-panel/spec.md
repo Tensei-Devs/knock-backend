@@ -103,7 +103,18 @@ CA-01 a CA-10 con prueba; `python scripts/sdd_lint.py --trace 061` en OK; OpenAP
 - **Puerta de permisos de Mercado (resuelta con lo ya firmado):** la heredada `DenyAll` se reemplazó por una consulta a Identidad (`POST /api/v1/interno/permisos-del-panel`, token de servicio, permiso `panel-permiso`) que aplica la regla de la spec 033 R-21; falla cerrado. **Doble factor, duda cerrada (decisión de José: sin claim nuevo si ningún camino emite el token sin TOTP):** se revisaron todos los caminos que emiten o renuevan el token del panel en Identidad y solo hay dos. (1) `SesionPanelService.OpenAsync` (`Modules/Panel/Services/SesionPanelService.cs`), llamado únicamente desde `AccesoPanelService.VerifyTotpAsync`, después de verificar el código TOTP, consumir el desafío y aceptar el paso; el acceso solo entra con cuenta activa y `TieneTotp` (`CanEnterAsync`). (2) `SesionPanelCicloService.RenewAsync` (`SesionPanelCicloService.cs`), que solo renueva una sesión ya abierta por (1), con su cookie de renovación y la cuenta releída. La activación (`ActivacionPanelService`), la recuperación y la herramienta interna no llaman a `PanelTokenIssuer`. Por eso no se añade un claim de segundo factor. Lo fija la prueba de arquitectura `Spec061DobleFactorArquitecturaTests` (si aparece otro emisor, falla y obliga a añadir el claim y exigirlo en la puerta de Mercado). Sin caché de la consulta en Mercado (una por acción de moderación).
 - **Duda abierta (alcance):** el reporte de una opinión por una persona (spec 043, `referencia.tipo = "opinion"`) y su cola en el panel no están definidos en esta spec.
 
+## Nota de enmienda (2026-12-01, detalle de opinión)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (detalle de opinión)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01 (panel en alcance, moderación de opiniones completa). Para decidir si oculta una opinión, la persona del panel necesita leerla; hoy solo existen ocultar y mostrar. Cierra la duda abierta de §15 sobre la cola: las opiniones reportadas llegan por la cola de reportes con `referencia.tipo = "opinion"` (spec 053, enmienda del 2026-12-01, PAN-01).
+- **OPI-01 (nuevo):** `GET /api/v1/admin/opiniones/{id}` devuelve `{ id, tecnicoId, calificacion, texto, fotos: [{ url }], creadaEn, oculta, ocultaEn?, ocultaMotivo?, respuesta? }`, sin el nombre, el teléfono ni el identificador de quien la escribió. Exige `reviews:moderate` y doble factor (esquema `PanelBearer`); política `admin-opiniones`. Errores: 400 identificador mal formado, 401, 403, 404 `review_not_found`, 429. Incluye las opiniones ocultas.
+- **CA-E01:** Dada una opinión oculta, cuando una persona con `reviews:moderate` y doble factor pide su detalle, entonces responde 200 con `oculta: true`, `ocultaMotivo` y el texto, y sin datos de quien la escribió.
+- **CA-E02:** Dada una persona sin `reviews:moderate`, cuando pide el detalle, entonces 403; una opinión inexistente, 404 `review_not_found`.
+- **Decisiones tomadas sin consulta:** leer una opinión no se audita, porque su texto ya fue público (alternativa: auditar como `reporte_consultado`).
+- **No cambia:** ocultar, mostrar, la reputación ni el aviso `opinion_oculta`.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-23
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-12-01 (detalle de opinión) — nombre: ________ fecha: ________
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)

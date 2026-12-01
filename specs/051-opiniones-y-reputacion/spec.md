@@ -238,8 +238,23 @@ Las pruebas citan el caso como `CA_051_NN` en el nombre (para `python scripts/sd
 - **Decisión (D-E01):** al eliminar la cuenta se vacían las fotos de las opiniones que escribió y se borran las respuestas que dio como técnico; la opinión (estrellas) sigue contando y queda anonimizada (R-16). A los 365 días (spec 020, D-E01) su identificador de cliente pasa al seudónimo y se quita el comentario.
 - **CA-E01:** dada una cuenta eliminada con opiniones, cuando Mercado consume `CuentaEliminada`, entonces sus fotos quedan vacías; pasado el plazo, el comentario se quita y el identificador cambia, y las estrellas siguen (`Spec020CuentaEliminadaTests`).
 
+## Nota de enmienda (2026-12-01, aviso de opinión nueva)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (aviso de opinión nueva)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01 (B5): el técnico debe recibir un aviso cuando recibe una opinión nueva. Revierte, solo para este tipo, lo que la enmienda del 2026-11-27 de la spec 054 dejó «sin aviso» (`OpinionCreada` escrito como `sin_destino`).
+- **AVI-01:** `OpinionCreada` deja de ser `sin_destino`: la bandeja de Mercado lo entrega a Mensajería (`POST /api/v1/interno/avisos`, token de servicio de la spec 056) con el tipo `opinion_nueva`, destinatario el técnico de la opinión, categoría `visitas`. Amplía el catálogo de la spec 037 (fila `opinion_nueva | visitas | técnico | 051`) y quita `OpinionCreada` de la tabla de tipos sin destino de la spec 054, como hizo la spec 061 R-07a con `opinion_oculta`.
+- **AVI-02:** El aviso es de **texto fijo** («Recibiste una opinión nueva»), sin calificación, texto, fotos ni nombre de quien la escribió. Lleva el identificador de la visita para que la app abra la reputación del técnico. Se aplican las preferencias de la categoría y el envío push de la spec 037.
+- **AVI-03:** Idempotente por `eventoId`: un `OpinionCreada` entregado dos veces produce un solo aviso. El cliente que escribió la opinión no recibe aviso.
+- **CA-E01:** Dada una opinión nueva, cuando la bandeja la entrega, entonces el técnico tiene un aviso `opinion_nueva` con texto fijo y el cliente no recibe ninguno.
+- **CA-E02:** Dado el mismo evento entregado dos veces, cuando se consume, entonces hay un solo aviso.
+- **CA-E03:** Dado el aviso, cuando se inspecciona su contenido y los registros, entonces no contienen la calificación, el texto ni el nombre del autor.
+- **CA-E04:** Dado un técnico con la categoría `visitas` apagada, cuando llega una opinión, entonces se aplica la regla de preferencias de la spec 044 igual que a los demás avisos de esa categoría.
+- **Decisiones tomadas sin consulta:** (1) categoría `visitas`, que la persona puede apagar (alternativa: `sistema`, que no se apaga); (2) sin calificación en el texto, para no anticipar el contenido en la pantalla de bloqueo (alternativa: «Recibiste una opinión de N estrellas»).
+- **No cambia:** crear, leer ni responder opiniones; la reputación; el aviso `opinion_oculta`.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
 - [x] Enmienda 2026-11-29 (datos de opiniones de una cuenta eliminada) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
+- [ ] Enmienda 2026-12-01 (aviso de opinión nueva) — nombre: ________ fecha: ________
