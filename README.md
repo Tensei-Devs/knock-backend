@@ -30,6 +30,19 @@ Este repositorio se construye con **Spec Driven Development (SDD)**. En esta eta
 | [013-almacenamiento-de-archivos-y-moderacion](specs/013-almacenamiento-de-archivos-y-moderacion/spec.md) | Almacenamiento de archivos, CDN y moderación | Borrador |
 | [014-entrega-del-proyecto-y-reproducibilidad](specs/014-entrega-del-proyecto-y-reproducibilidad/spec.md) | Entrega del proyecto y reproducibilidad | Borrador |
 
+## Compilar y probar
+Con el SDK de .NET indicado en `global.json`, desde la raíz del repositorio:
+```bash
+dotnet build Knock.slnx -c Release            # compila los servicios y las pruebas
+dotnet test Knock.slnx -c Release             # corre todas las pruebas
+dotnet format Knock.slnx --verify-no-changes  # revisa el formato
+```
+Las pruebas de integración y de base de datos levantan MongoDB y Redis en contenedores, así que necesitan Docker. Sin Docker corren las unitarias (`tests/UnitTest`), las de arquitectura y las de contrato:
+```bash
+dotnet test tests/UnitTest -c Release
+```
+El detalle de cada tipo de prueba y de la cobertura mínima está en `specs/008-calidad-pruebas-y-estandares/spec.md` y en `AGENTS.md`.
+
 ## Cómo usarlo con opencode
 ```bash
 opencode            # en la raíz del repositorio; lee AGENTS.md y opencode.json
