@@ -105,9 +105,20 @@ Decisiones tomadas en la revisión del 2026-11-04. Quien aprueba la spec las ace
 - **E-03:** Desde el despliegue, `POST /api/v1/me/verificacion` con `versionAviso` `1.0` responde 422 `consent_required` (spec 025). La app que envía `1.1` se publica después del backend.
 - **CA-E01:** Dada la configuración de Identidad, cuando se leen las versiones, entonces el aviso, los opcionales y la verificación valen `1.1` y los términos `1.0`. Prueba: `tests/UnitTest/Identity/Spec015VersionDelAvisoTests.cs` → `Version_Configurada_CA_015_E01`.
 
+## Nota de enmienda (2026-12-01, versión 1.2 del aviso)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (versión 1.2 del aviso)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** el aviso de privacidad de la app pasa a la versión 1.2 junto con la publicación de los términos (`Documentacion/05_Evaluacion_y_Estado/borradores_legales/AVISO_APP_v1.2_cambios.md`, texto que aprueba José). Agrega lo que hoy no dice: los datos de reportes, apelaciones y bloqueos, el texto de una respuesta del asistente cuando la persona la reporta (spec 043, enmienda del 2026-12-01) y el aviso de seguridad de una recuperación de acceso (spec 039, enmienda del 2026-12-01).
+- **E-01:** `Consentimientos:AvisoPrivacidad`, `Consentimientos:Opcionales` y `Verificacion:AvisoVersion` valen `1.2`. `Consentimientos:Terminos` sigue en `1.0`: la página `/terminos/` publica por primera vez esa versión.
+- **E-02:** igual que en la enmienda de la versión 1.1: los registros guardados no se reescriben, no se vuelve a pedir la aceptación a cuentas existentes y las cuentas nuevas registran `1.2`.
+- **E-03:** desde el despliegue, `POST /api/v1/me/verificacion` con `versionAviso` `1.1` responde 422 `consent_required`. Orden: se publica el aviso 1.2 en la landing, se despliega el backend y se publica la app que envía `1.2`.
+- **CA-E01:** Dada la configuración de Identidad, cuando se leen las versiones, entonces el aviso, los opcionales y la verificación valen `1.2` y los términos `1.0`.
+- **No cambia:** el flujo de registro ni los consentimientos guardados.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - [x] Enmienda 2026-11-29 (versión 1.1 del aviso) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
+- [ ] Enmienda 2026-12-01 (versión 1.2 del aviso) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
