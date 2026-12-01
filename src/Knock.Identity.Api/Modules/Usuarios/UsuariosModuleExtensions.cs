@@ -18,6 +18,8 @@ public static class UsuariosModuleExtensions
         services.AddSingleton<IValidateOptions<ProfileCacheOptions>, ProfileCacheOptionsValidator>();
         services.AddSingleton<UsuariosStore>();
         services.AddSingleton<IUsuariosStore>(provider => provider.GetRequiredService<UsuariosStore>());
+        services.AddSingleton<ITechnicianMarkStore>(provider => provider.GetRequiredService<UsuariosStore>());
+        services.AddSingleton<TechnicianRegisteredConsumer>();
         services.AddSingleton<IUsuariosApi, UsuariosApi>();
         services.AddSingleton<DemoClientSeeder>();
         services.AddHostedService<DemoSeedStartup>();

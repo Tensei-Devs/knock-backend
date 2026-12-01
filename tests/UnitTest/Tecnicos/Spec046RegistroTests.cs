@@ -117,6 +117,47 @@ public sealed class Spec046RegistroTests
     }
 
     [Fact]
+    public async Task Al_Registrarse_Queda_El_Aviso_Para_Que_Identidad_Marque_Al_Tecnico_CA_046_77()
+    {
+        var harness = new Harness();
+        (await harness.Service.RegisterAsync("sub-1", Valid(), CancellationToken.None)).Status.Should().Be(RegisterTechnicianStatus.Created);
+        harness.Store.Announced.Should().Equal("sub-1");
+    }
+
+    [Fact]
+    public async Task Quien_Ya_Era_Tecnico_Repite_El_Aviso_Por_Si_No_Llego_CA_046_77()
+    {
+        var harness = new Harness();
+        harness.Store.Existing.Add("sub-1");
+        await harness.Service.RegisterAsync("sub-1", Valid(), CancellationToken.None);
+        harness.Store.FailAsDuplicate = true;
+        await harness.Service.RegisterAsync("sub-2", Valid(), CancellationToken.None);
+        harness.Store.Announced.Should().Equal("sub-1", "sub-2");
+    }
+
+    [Fact]
+    public async Task Un_Registro_Rechazado_No_Deja_Aviso_CA_046_77()
+    {
+        var harness = new Harness();
+        await harness.Service.RegisterAsync("sub-1", Valid(oficios: ["zzz"]), CancellationToken.None);
+        await harness.Service.RegisterAsync("sub-1", Valid(colonia: "000000000000000000000000"), CancellationToken.None);
+        harness.Store.Announced.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void El_Aviso_Lleva_Solo_El_Identificador_Y_Un_Id_Que_No_Se_Duplica_CA_046_77()
+    {
+        var now = new DateTime(2026, 11, 30, 18, 0, 0, DateTimeKind.Utc);
+        var document = TechnicianProfileStore.ToRegisteredEvent("sub-9", now);
+
+        document["_id"].AsString.Should().Be("TecnicoRegistrado:sub-9");
+        document["tipo"].AsString.Should().Be("TecnicoRegistrado");
+        document["estado"].AsString.Should().Be("pendiente");
+        document["datos"].AsBsonDocument.Names.Should().Equal("usuarioId");
+        document["datos"]["usuarioId"].AsString.Should().Be("sub-9");
+    }
+
+    [Fact]
     public async Task Oficio_Inactivo_Responde_422_Y_No_Guarda_CA_046_55()
     {
         var harness = new Harness();
@@ -208,6 +249,14 @@ public sealed class Spec046RegistroTests
         public List<NewTechnician> Saved { get; } = [];
 
         public bool FailAsDuplicate { get; set; }
+
+        public List<string> Announced { get; } = [];
+
+        public Task EnsureRegisteredEventAsync(string sub, DateTime atUtc, CancellationToken cancellationToken)
+        {
+            Announced.Add(sub);
+            return Task.CompletedTask;
+        }
 
         public Task<bool> ExistsAsync(string sub, CancellationToken cancellationToken) => Task.FromResult(Existing.Contains(sub));
 
