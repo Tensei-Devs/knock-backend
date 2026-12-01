@@ -63,7 +63,17 @@ No expone endpoints de negocio. Interfaces que fija: el gateway como única entr
 ## 9. Riesgos y dudas abiertas
 - Ninguna duda abierta por ahora; se agregan aquí las que surjan al revisar la spec.
 
+## Nota de enmienda (2026-11-30, trazabilidad: verificación por comando de CA-01, compilar y probar)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-30» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: conciliación de trazabilidad de la rama `test/KNOCK-266-trace-reconcile-backend` (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** `python scripts/sdd_lint.py --trace` informa estos casos sin una prueba que los nombre. CA-01 se verifica con `dotnet build` y `dotnet test`, no con una prueba que cite el caso. El script acepta la marca «(comando)» en la columna Verificación de una fila de tabla, con la salida del comando como evidencia.
+- **Texto vigente:** los criterios no cambian; solo se declara cómo se verifica cada uno.
+
+| Caso | Verificación |
+|---|---|
+| CA-01 | Verificación (comando): `dotnet build Knock.slnx -c Release` y `dotnet test Knock.slnx -c Release`. Evidencia: en la ejecución de CI de `sprint-05` https://github.com/Tensei-Devs/knock-backend/actions/runs/46348878698 (merge del PR #468, commit 2b174437) los trabajos «API — build, formato y pruebas», «API — base de datos», «API — integración» y `gate` terminan en `success` (compilan los cuatro proyectos y pasan las pruebas). |
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-30 (trazabilidad por comando) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

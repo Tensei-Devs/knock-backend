@@ -59,7 +59,21 @@ Fija el nombre de la etiqueta de PR `puntos-<componente>-N` y el formato de la e
 - Mientras la comprobación automática no exista, la etiqueta de puntos la revisa una persona.
 - Ninguna duda abierta por ahora; se agregan aquí las que surjan al revisar la spec.
 
+## Nota de enmienda (2026-11-30, trazabilidad: verificación por comando de CA-01 a CA-05)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-30» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: conciliación de trazabilidad de la rama `test/KNOCK-266-trace-reconcile-backend` (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** `python scripts/sdd_lint.py --trace` informa estos casos sin una prueba que los nombre. Los cinco casos los cubre `scripts/ci/version.py` con `scripts/ci/test_version.py`, que el trabajo de gobierno del CI ya corre; sus pruebas llevan el identificador del caso (`..._CA_012_NN`) pero no son de C#. El script acepta la marca «(comando)» en la columna Verificación de una fila de tabla, con la salida del comando como evidencia.
+- **Texto vigente:** los criterios no cambian; solo se declara cómo se verifica cada uno.
+
+| Caso | Verificación |
+|---|---|
+| CA-01 | Verificación (comando): `python scripts/ci/test_version.py` → `Ran 18 tests ... OK` (salida 0). `test_one_point_fix_plus_three_point_endpoint_gives_1_0_4_CA_012_01`: 1.0.0 más 1 y 3 puntos da 1.0.4. |
+| CA-02 | Verificación (comando): el mismo comando. `test_eight_more_points_carry_z_into_y_CA_012_02`: 1.0.4 más 8 puntos da 1.1.2. |
+| CA-03 | Verificación (comando): el mismo comando. `test_breaking_change_raises_x_and_zeroes_y_and_z_CA_012_03`: un cambio que rompe compatibilidad sube X y deja Y y Z en cero. |
+| CA-04 | Verificación (comando): el mismo comando. `test_pr_without_points_label_fails_CA_012_04`: un PR sin etiqueta de puntos falla la comprobación. |
+| CA-05 | Verificación (comando): el mismo comando. `test_zero_points_do_not_change_the_version_CA_012_05`: un despliegue con cero puntos no cambia la versión. |
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-30 (trazabilidad por comando) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
