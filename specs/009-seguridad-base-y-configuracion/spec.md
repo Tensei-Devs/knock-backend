@@ -75,8 +75,19 @@ Decisiones tomadas en la revisión del 2026-11-04. Quien aprueba la spec las ace
 - **Motivo:** la nota del 2026-11-12 dice «hoy no hay autenticación entre servicios». Quedó obsoleta: la spec 056 (aprobada) define y entrega la credencial de servicio, que es la «spec propia» que la nota pedía.
 - **Texto vigente:** la autenticación entre servicios la fija la spec 056. De la nota del 2026-11-12 siguen valiendo solo dos cosas: las claves HMAC por emisor de la 037 (R-11) no reutilizan `jwt-signing-key`, y el conteo de fallos de TOTP de la 033 (R-11) vive en MongoDB. Esta spec no cambia su contrato.
 
+## Nota de enmienda (2026-12-01, validación de entradas)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (validación de entradas)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: auditoría de entradas de la API (KNOCK-266).
+- **Motivo:** la validación de cada campo ya existe en cada servicio, pero faltaba una revisión común y los topes de transporte: un texto con NUL o caracteres de control llegaba a los campos que no lo revisaban, una clave de objeto con `$` o `.` no se rechazaba en ninguna parte, un cuerpo sin `[RequestSizeLimit]` aceptaba hasta 30 MB, y Mercado y Mensajería devolvían el 400 automático de ASP.NET con el texto interno de .NET.
+- **Texto vigente (agrega, no cambia lo aprobado):**
+  - **R-E1:** los tres servicios registran un filtro común de entradas que, antes de los validadores de cada campo, rechaza con 422 (`errors` por campo, motivo genérico, sin repetir el valor y con `code: validation_failed` donde el servicio lo escribe) cualquier texto del cuerpo, la consulta, la ruta o las cabeceras con caracteres de control (salvo salto de línea y tabulador), marcas de dirección bidireccional o sustitutos Unicode sin pareja; cualquier clave de objeto o diccionario que empiece con `$` o contenga `.`; colecciones de más de 1000 elementos y objetos anidados a más de 8 niveles.
+  - **R-E2:** Kestrel, en los tres servicios y en el gateway, limita el cuerpo a 64 KiB (los endpoints con `[RequestSizeLimit]` conservan su tope propio, todos menores), las cabeceras a 16 KiB en total y la línea de petición a 4 KiB.
+  - **R-E3:** Mercado y Mensajería responden el 400 de un cuerpo ilegible o de un tipo incorrecto con el mismo motivo genérico que Identidad (sin el texto interno de .NET).
+  - **R-E4:** `calleNumero` de la spec 040 tiene un máximo de 141 caracteres (calle de hasta 120, número de hasta 20 y un separador); la spec solo fijaba el mínimo de 8.
+- **Compatibilidad:** más estricto solo donde antes no había límite; la app no pone hoy tope a `calleNumero` y se endurece en paralelo con el mismo cuadro de límites.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
+- [ ] Enmienda 2026-12-01 (validación de entradas) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

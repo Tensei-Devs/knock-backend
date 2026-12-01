@@ -13,6 +13,7 @@ internal static class ValidationExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddValidatorsFromAssemblyContaining<ValidationFilter>(includeInternalTypes: true);
+        services.AddKnockModelStateProblems();
         return services;
     }
 }

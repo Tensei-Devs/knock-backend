@@ -1415,3 +1415,7 @@
 - **Qué cambió:** `KeyVaultVerificationKeyWrapper` (WrapKey/UnwrapKey RSA-OAEP-256 sobre `curp-kek`, identidad administrada) detrás de `Verificacion:KeyVault:Habilitado` (apagado; sigue `UnavailableVerificationKeyWrapper`, falla cerrado); Terraform apagado (`enable_curp_kek`, `enable_curp_keyvault`, `curp_kek_version`).
 - **Dependencias nuevas (MIT):** `Azure.Identity` 1.21.0 (misma versión que Mercado) y `Azure.Security.KeyVault.Keys` 4.8.0, solo en `Knock.Identity.Api`; la llave maestra nunca sale del vault.
 - **A evitar:** encender el interruptor sin `KekVersion` ni rol; crear en Terraform la llave que ya existe sin importarla.
+
+## 2026-12-01 · KNOCK-266 · Validación de entradas: revisión común y topes de transporte
+- **Qué cambió:** `InputGuard` (Knock.Hosting) y `InputGuardFilter` (Knock.Hosting.Mvc), registrado antes del filtro de validación en Identidad, Mercado y Mensajería: 422 por caracteres de control, claves con `$` o `.`, más de 1000 elementos o más de 8 niveles; Kestrel con cuerpo de 64 KiB, cabeceras de 16 KiB y línea de 4 KiB (`ApplyKnockLimits`); `ModelStateProblems` pasa a Knock.Hosting.Mvc y Mercado y Mensajería sanean el 400; `calleNumero` con máximo de 141. Enmienda sin firma de la spec 009.
+- **A evitar:** aceptar cabeceras o cuerpos sin tope; devolver el texto interno de .NET en un 400; probar «no repite el valor» con una cadena corta (usar un valor largo y único).
