@@ -67,21 +67,21 @@ public class InputGuardTests
 
         var problems = InputGuard.Inspect("body", body);
 
-        problems.Should().BeEquivalentTo("body.child.name", "body.items");
+        problems.Should().BeEquivalentTo("child.name", "items");
         problems.Should().OnlyContain(path => !path.Contains(_unique, StringComparison.Ordinal));
     }
 
     [Fact]
     public void Inspect_RejectsDictionaryKeysThatAreMongoOperatorsOrPaths()
     {
-        InputGuard.Inspect("b", new Parent("x", null, null, new Dictionary<string, string> { ["$ne"] = "1" })).Should().Equal("b.extra");
-        InputGuard.Inspect("b", new Parent("x", null, null, new Dictionary<string, string> { ["a.b"] = "1" })).Should().Equal("b.extra");
+        InputGuard.Inspect("b", new Parent("x", null, null, new Dictionary<string, string> { ["$ne"] = "1" })).Should().Equal("extra");
+        InputGuard.Inspect("b", new Parent("x", null, null, new Dictionary<string, string> { ["a.b"] = "1" })).Should().Equal("extra");
         InputGuard.Inspect("b", new Parent("x", null, null, new Dictionary<string, string> { ["nombre"] = "1" })).Should().BeEmpty();
     }
 
     [Fact]
     public void Inspect_RejectsControlCharactersInDictionaryValues() =>
-        InputGuard.Inspect("b", new Parent("x", null, null, new Dictionary<string, string> { ["nombre"] = "a\0" })).Should().Equal("b.extra.nombre");
+        InputGuard.Inspect("b", new Parent("x", null, null, new Dictionary<string, string> { ["nombre"] = "a\0" })).Should().Equal("extra.nombre");
 
     [Fact]
     public void Inspect_ChecksPlainStringArguments_ForRouteQueryAndHeaders() =>
@@ -99,7 +99,7 @@ public class InputGuardTests
     public void Inspect_Allows1000ItemsAndRejects1001()
     {
         InputGuard.Inspect("b", new Parent("x", null, [.. Enumerable.Repeat("a", InputGuard.MaxItems)], null)).Should().BeEmpty();
-        InputGuard.Inspect("b", new Parent("x", null, [.. Enumerable.Repeat("a", InputGuard.MaxItems + 1)], null)).Should().Equal("b.items");
+        InputGuard.Inspect("b", new Parent("x", null, [.. Enumerable.Repeat("a", InputGuard.MaxItems + 1)], null)).Should().Equal("items");
     }
 
     [Fact]

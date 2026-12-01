@@ -1,10 +1,12 @@
+using Knock.Hosting.Http;
+
 namespace Knock.Identity.Api.Modules.Panel.Dtos;
 
 /// <summary>
 /// Primer paso del acceso al panel (spec 033, R-04). El campo es anulable a propósito: si falta, el validador responde 422 en su campo (no el 400
 /// automático de MVC). <see cref="ToString"/> no incluye el token para que ningún registro lo reciba por accidente.
 /// </summary>
-internal sealed record PanelCelularRequest(string? IdToken = null)
+internal sealed record PanelCelularRequest([property: OpaqueCredential] string? IdToken = null)
 {
     public override string ToString() => nameof(PanelCelularRequest);
 }

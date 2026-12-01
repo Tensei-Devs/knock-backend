@@ -28,7 +28,9 @@ public static class InputGuard
     {
         ArgumentNullException.ThrowIfNull(name);
         var problems = new List<string>();
-        Walk(name, value, 0, problems);
+        // Como en los validadores de cada servicio, los campos de un objeto se nombran sin el nombre del parámetro (nombre, no request.nombre).
+        var isBody = value is { } bound && bound is not (string or IEnumerable) && IsOwnType(bound.GetType());
+        Walk(isBody ? string.Empty : name, value, 0, problems);
         return problems;
     }
 
@@ -101,7 +103,7 @@ public static class InputGuard
         }
 
         var type = value.GetType();
-        if (type.IsPrimitive || type.IsEnum || type.Namespace is null || type.Namespace.StartsWith("System", StringComparison.Ordinal) || type.Namespace.StartsWith("Microsoft", StringComparison.Ordinal))
+        if (!IsOwnType(type))
         {
             return;
         }
@@ -117,6 +119,10 @@ public static class InputGuard
             Walk(path.Length == 0 ? NameOf(property) : $"{path}.{NameOf(property)}", property.GetValue(value), depth + 1, problems);
         }
     }
+
+    private static bool IsOwnType(Type type) =>
+        !type.IsPrimitive && !type.IsEnum && type.Namespace is { } space
+        && !space.StartsWith("System", StringComparison.Ordinal) && !space.StartsWith("Microsoft", StringComparison.Ordinal);
 
     private static void WalkDictionary(string path, IDictionary dictionary, int depth, List<string> problems)
     {
@@ -161,7 +167,7 @@ public static class InputGuard
 
     private static PropertyInfo[] PropertiesOf(Type type) =>
         _properties.GetOrAdd(type, static t => [.. t.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(p => p.CanRead && p.GetIndexParameters().Length == 0 && p.GetCustomAttribute<JsonIgnoreAttribute>() is null)]);
+            .Where(p => p.CanRead && p.GetIndexParameters().Length == 0 && p.GetCustomAttribute<JsonIgnoreAttribute>() is null && p.GetCustomAttribute<OpaqueCredentialAttribute>() is null)]);
 
     private static string NameOf(PropertyInfo property)
     {

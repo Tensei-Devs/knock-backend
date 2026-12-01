@@ -1,5 +1,6 @@
 using System.Text;
 using AwesomeAssertions;
+using Knock.Hosting.Http;
 using Knock.Hosting.Mvc;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -31,7 +32,7 @@ public class ValidationFilterGuardTests
 
         status.Should().Be(StatusCodes.Status422UnprocessableEntity);
         ran.Should().BeFalse();
-        body.Should().Contain("body.texto").And.NotContain(_unique);
+        body.Should().Contain("\"texto\"").And.NotContain(_unique);
         (body.Contains("validation_failed", StringComparison.Ordinal)).Should().Be(code is not null);
     }
 
@@ -66,7 +67,23 @@ public class ValidationFilterGuardTests
         ran.Should().BeTrue();
     }
 
-    private static async Task<(int Status, string Body, bool Ran)> Run(string? code, params (string Name, object Value)[] arguments)
+    [Fact]
+    public async Task AParameterMarkedAsCredential_IsNotInspected()
+    {
+        var parameter = ((Action<string>)Credential).Method.GetParameters()[0];
+        var descriptor = new ControllerActionDescriptor { Parameters = [new ControllerParameterDescriptor { Name = "origin", ParameterInfo = parameter }] };
+
+        var (_, _, ran) = await Run(null, descriptor, ("origin", _unique + "\u001B"));
+
+        ran.Should().BeTrue();
+    }
+
+    private static void Credential([OpaqueCredential] string origin) => _ = origin;
+
+    private static Task<(int Status, string Body, bool Ran)> Run(string? code, params (string Name, object Value)[] arguments) =>
+        Run(code, new ControllerActionDescriptor { Parameters = [] }, arguments);
+
+    private static async Task<(int Status, string Body, bool Ran)> Run(string? code, ControllerActionDescriptor descriptor, params (string Name, object Value)[] arguments)
     {
         var services = new ServiceCollection();
         services.AddLogging();
@@ -74,7 +91,7 @@ public class ValidationFilterGuardTests
         await using var provider = services.BuildServiceProvider();
         var http = new DefaultHttpContext { RequestServices = provider };
         http.Response.Body = new MemoryStream();
-        var actionContext = new ActionContext(http, new RouteData(), new ControllerActionDescriptor());
+        var actionContext = new ActionContext(http, new RouteData(), descriptor);
         var executing = new ActionExecutingContext(actionContext, [], arguments.ToDictionary(a => a.Name, a => (object?)a.Value), new object());
         var ran = false;
 

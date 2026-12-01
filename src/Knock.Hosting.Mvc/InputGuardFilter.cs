@@ -1,5 +1,6 @@
 using Knock.Hosting.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace Knock.Hosting.Mvc;
@@ -17,7 +18,12 @@ public sealed class InputGuardFilter(string? code) : IAsyncActionFilter
         ArgumentNullException.ThrowIfNull(next);
 
         var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
-        foreach (var (name, value) in context.ActionArguments)
+        var credentials = context.ActionDescriptor.Parameters
+            .OfType<ControllerParameterDescriptor>()
+            .Where(parameter => parameter.ParameterInfo.IsDefined(typeof(OpaqueCredentialAttribute), inherit: false))
+            .Select(parameter => parameter.Name)
+            .ToHashSet(StringComparer.Ordinal);
+        foreach (var (name, value) in context.ActionArguments.Where(argument => !credentials.Contains(argument.Key)))
         {
             foreach (var path in InputGuard.Inspect(name, value))
             {
