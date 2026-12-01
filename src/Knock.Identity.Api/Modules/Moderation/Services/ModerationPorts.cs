@@ -12,18 +12,18 @@ namespace Knock.Identity.Api.Modules.Moderation.Services;
 // inofensivo, para que el módulo compile, se pruebe y se despliegue sin ellas; la spec dueña reemplaza el registro (TryAdd) sin tocar este módulo.
 
 /// <summary>
-/// Entrega los enlaces de lectura de 5 minutos de las fotos de una verificación (spec 025, T-04: <c>FotoVerificacionStore</c>, SAS de solo lectura). SEGURIDAD: los enlaces no se guardan,
-/// no se cachean y no se registran (R-17, R-21).
+/// Lee y descifra una foto de una verificación (spec 025, T-04: <c>FotoVerificacionStore</c> y la llave en Key Vault). SEGURIDAD: la foto vive solo en memoria mientras dura la respuesta; no se
+/// escribe en disco, en caché ni en registros (R-21). <see langword="null"/> si no hay archivo o la llave ya se destruyó.
 /// </summary>
-internal interface IVerificationPhotoLinks
+internal interface IVerificationPhotoReader
 {
-    Task<IReadOnlyList<VerificationPhotoLink>> IssueAsync(string verificationId, IReadOnlyList<string> photoTypes, TimeSpan lifetime, CancellationToken cancellationToken);
+    Task<VerificationPhotoContent?> ReadAsync(string verificationId, string photoType, CancellationToken cancellationToken);
 }
 
-/// <summary>Sin el almacenamiento privado de la spec 025 no hay fotos que enlazar: responde 503 y no inventa ningún enlace.</summary>
-internal sealed class UnavailableVerificationPhotoLinks : IVerificationPhotoLinks
+/// <summary>Sin el almacenamiento privado de la spec 025 no hay fotos que mostrar: responde 503 y no inventa ninguna.</summary>
+internal sealed class UnavailableVerificationPhotoReader : IVerificationPhotoReader
 {
-    public Task<IReadOnlyList<VerificationPhotoLink>> IssueAsync(string verificationId, IReadOnlyList<string> photoTypes, TimeSpan lifetime, CancellationToken cancellationToken) =>
+    public Task<VerificationPhotoContent?> ReadAsync(string verificationId, string photoType, CancellationToken cancellationToken) =>
         throw new DomainException(DomainErrorKind.ServiceUnavailable, "The private photo storage is not available.", ModerationErrorCodes.PhotosUnavailableCode);
 }
 

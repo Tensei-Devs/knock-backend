@@ -146,9 +146,16 @@ internal sealed class Spec057Mundo : IAsyncDisposable
     /// <summary>La apertura del panel por su ruta real (spec 053, VER-04): emite los enlaces de 5 minutos.</summary>
     public Task<HttpResponseMessage> OpenAsync(string token, ObjectId id) => PanelReportKit.SendAsync(Client, HttpMethod.Get, $"{Ruta}/{id}", token);
 
+    /// <summary>Una lectura del panel por una ruta relativa cualquiera, como el enlace firmado de una foto (spec 053, VER-06).</summary>
+    public Task<HttpResponseMessage> GetAsync(string token, string path) => PanelReportKit.SendAsync(Client, HttpMethod.Get, path, token);
+
     public async Task<BsonDocument> StoredAsync(ObjectId id) => await Verificaciones.Find(Builders<BsonDocument>.Filter.Eq("_id", id)).SingleAsync();
 
     public Task<List<BsonDocument>> AuditOfAsync(ObjectId id) => Auditoria.Find(Builders<BsonDocument>.Filter.Eq("recursoId", id.ToString())).ToListAsync();
+
+    /// <summary>Los registros de foto vista de esa verificación: el recurso es <c>{id}:{tipo}</c>, no el id a secas.</summary>
+    public Task<List<BsonDocument>> PhotoViewsOfAsync(ObjectId id) =>
+        Auditoria.Find(Builders<BsonDocument>.Filter.Regex("recursoId", new BsonRegularExpression($"^{id}:")) & Builders<BsonDocument>.Filter.Eq("evento", "verificacion_foto_vista")).ToListAsync();
 
     public Task<long> PhotosDeletedEventsAsync(ObjectId id) =>
         Outbox.CountDocumentsAsync(Builders<BsonDocument>.Filter.Eq("tipo", "FotosDeVerificacionBorradas") & Builders<BsonDocument>.Filter.Eq("carga.verificacionId", id.ToString()));

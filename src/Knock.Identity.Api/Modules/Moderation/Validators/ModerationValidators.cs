@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using FluentValidation;
 using Knock.Identity.Api.Modules.Moderation.Domain;
 using Knock.Identity.Api.Modules.Moderation.Dtos;
@@ -12,6 +13,26 @@ internal sealed class ReviewRouteValidator : AbstractValidator<ReviewRoute>
 
     public ReviewRouteValidator() =>
         RuleFor(x => x.Id).Must(value => value is { Length: 24 } && ObjectId.TryParse(value, out _)).WithMessage(FormatReason);
+}
+
+/// <summary>Formato de <c>GET /admin/verificaciones/{id}/fotos/{tipo}</c> (VER-06): identificador, tipo de foto del catálogo y firma hexadecimal. Un valor inválido responde 422 sin repetirse.</summary>
+internal sealed partial class PhotoRouteValidator : AbstractValidator<PhotoRoute>
+{
+    public const int MaxSignatureLength = 128;
+
+    public PhotoRouteValidator()
+    {
+        RuleFor(x => x.Id).Must(value => value is { Length: 24 } && ObjectId.TryParse(value, out _)).WithMessage(ReviewRouteValidator.FormatReason);
+        RuleFor(x => x.Tipo).Must(value => value is not null && PhotoTypeFormat().IsMatch(value)).WithMessage(ReviewRouteValidator.FormatReason);
+        RuleFor(x => x.Vence).GreaterThan(0).WithMessage(ReviewRouteValidator.FormatReason);
+        RuleFor(x => x.Firma).Must(value => value is { Length: > 0 and <= MaxSignatureLength } && SignatureFormat().IsMatch(value)).WithMessage(ReviewRouteValidator.FormatReason);
+    }
+
+    [GeneratedRegex("^[a-z_]{1,32}$", RegexOptions.None, matchTimeoutMilliseconds: 100)]
+    private static partial Regex PhotoTypeFormat();
+
+    [GeneratedRegex("^[0-9a-fA-F]+$", RegexOptions.None, matchTimeoutMilliseconds: 100)]
+    private static partial Regex SignatureFormat();
 }
 
 /// <summary>Formato de <c>GET /admin/verificaciones</c> (R-02). Un valor inválido responde 422 con <c>errors.&lt;campo&gt;</c> y nunca se repite.</summary>
