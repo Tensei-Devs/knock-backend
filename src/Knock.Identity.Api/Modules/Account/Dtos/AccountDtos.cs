@@ -1,5 +1,5 @@
-using Knock.Hosting.Http;
 using System.Text.Json.Serialization;
+using Knock.Hosting.Http;
 
 namespace Knock.Identity.Api.Modules.Account.Dtos;
 

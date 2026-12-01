@@ -1,5 +1,5 @@
-using Knock.Hosting.Http;
 using Asp.Versioning;
+using Knock.Hosting.Http;
 using Knock.Identity.Api.Modules.Panel.Authorization;
 using Knock.Identity.Api.Modules.Panel.Domain;
 using Knock.Identity.Api.Modules.Panel.Dtos;
