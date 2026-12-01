@@ -5,13 +5,7 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using AwesomeAssertions;
-using Knock.Contracts.Moderation;
 using Knock.IntegrationTest.Support;
-using MarketApi::Knock.Market.Api.Modules.Media.Data;
-using MarketApi::Knock.Market.Api.Modules.Media.Services;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using SkiaSharp;
 using Xunit;
 
 namespace Knock.IntegrationTest.Media;
@@ -39,7 +33,7 @@ public sealed class Spec032RegistrosTests
         var blobNames = new List<string>();
         try
         {
-            blobNames.AddRange(await RunAsync(Jpeg()));
+            blobNames.AddRange(await RunAsync(Spec032Dobles.Jpeg()));
             blobNames.AddRange(await RunAsync(Encoding.UTF8.GetBytes("esto no es una imagen " + _metadato)));
         }
         finally
@@ -77,12 +71,7 @@ public sealed class Spec032RegistrosTests
     private static MarketApiFactory Crear(byte[] subido) => MarketApiFactory.CreateOffline(
         services =>
     {
-        var reloj = TimeProvider.System;
-        services.RemoveAll<IContentModerator>();
-        services.AddSingleton<IContentModerator>(new ModeradorQuePermite());
-        services.AddSingleton<IAlmacenBlob>(new AlmacenDoble(subido));
-        services.AddSingleton<ISubidasImagenStore>(new SubidasImagenMemoriaStore());
-        services.AddSingleton(new LimitesImagen(new ContadorVentanaMemoria(reloj), new ContadorVentanaMemoria(reloj)));
+        Spec032Dobles.Registrar(services, subido, _sas);
     },
         new Dictionary<string, string?> { ["Serilog:MinimumLevel:Default"] = "Verbose" });
 
@@ -94,39 +83,4 @@ public sealed class Spec032RegistrosTests
         return client;
     }
 
-    private static byte[] Jpeg()
-    {
-        using var bitmap = new SKBitmap(200, 100);
-        bitmap.Erase(SKColors.Red);
-        using var imagen = SKImage.FromBitmap(bitmap);
-        using var datos = imagen.Encode(SKEncodedImageFormat.Jpeg, 90);
-        return datos.ToArray();
-    }
-
-    private sealed class ModeradorQuePermite : IContentModerator
-    {
-        public Task<ModerationResult> ReviewTextAsync(string text, CancellationToken cancellationToken) =>
-            Task.FromResult(new ModerationResult(ModerationOutcome.Allowed));
-
-        public Task<ModerationResult> ReviewImageAsync(ReadOnlyMemory<byte> image, CancellationToken cancellationToken) =>
-            Task.FromResult(new ModerationResult(ModerationOutcome.Allowed));
-    }
-
-    private sealed class AlmacenDoble(byte[] subido) : IAlmacenBlob
-    {
-        public Task<EnlaceSubida> CrearEnlaceSubidaAsync(string nombreBlob, string tipoContenido, CancellationToken cancellationToken) =>
-            Task.FromResult(new EnlaceSubida(
-                new Uri($"https://stprueba.blob.core.windows.net/imagenes-cuarentena/{nombreBlob}?sp=cw&{_sas}"),
-                DateTimeOffset.UtcNow.AddMinutes(5),
-                new Dictionary<string, string> { ["x-ms-blob-type"] = "BlockBlob", ["Content-Type"] = tipoContenido }));
-
-        public Task<PropiedadesBlob?> ObtenerPropiedadesAsync(string nombreBlob, CancellationToken cancellationToken) =>
-            Task.FromResult<PropiedadesBlob?>(new PropiedadesBlob(subido.Length, "etag"));
-
-        public Task<byte[]?> DescargarAsync(string nombreBlob, PropiedadesBlob esperado, int maximoBytes, CancellationToken cancellationToken) => Task.FromResult<byte[]?>(subido);
-
-        public Task<bool> PublicarAsync(string ruta, byte[] bytes, CancellationToken cancellationToken) => Task.FromResult(true);
-
-        public Task BorrarCuarentenaAsync(string nombreBlob, CancellationToken cancellationToken) => Task.CompletedTask;
-    }
 }
