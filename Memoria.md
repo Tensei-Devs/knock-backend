@@ -1,5 +1,8 @@
 # Memoria — knock-backend
 
+## 2026-11-30 — KNOCK-266 · Cuota del reintento de Back 067
+- Antes del segundo envío a Vision se reserva otro cupo atómico con el mismo presupuesto de tiempo. Con un cupo disponible, el primer 503 consume ese cupo y activa el respaldo con motivo `limit`. Con dos, se permite el segundo envío. La prueba usa un proveedor simulado.
+
 ## KNOCK-266 · Redacción de argumentos de MVC en Back 066
 - El job de integración del PR #466 detectó el identificador de conversación en el evento de argumentos enlazados por MVC. El enriquecedor sustituye esa propiedad antes del formateo en consola y OpenTelemetry. La plantilla de ruta y los identificadores de diagnóstico de otros eventos se conservan.
 

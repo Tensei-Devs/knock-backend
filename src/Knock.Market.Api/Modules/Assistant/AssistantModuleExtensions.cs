@@ -111,7 +111,9 @@ public static class AssistantModuleExtensions
 
     private sealed class ClosedClassifier : IClasificadorDeFoto
     {
-        public Task<IReadOnlyList<EtiquetaDeFoto>?> ClasificarAsync(ReadOnlyMemory<byte> jpeg, CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<EtiquetaDeFoto>?>(null);
+        public Task<(IReadOnlyList<EtiquetaDeFoto>? Labels, ReservaDeSugerencia? RetryDenied)> ClasificarAsync(
+            ReadOnlyMemory<byte> jpeg, Func<CancellationToken, Task<ReservaDeSugerencia>> reserveRetry, CancellationToken cancellationToken) =>
+            Task.FromResult<(IReadOnlyList<EtiquetaDeFoto>?, ReservaDeSugerencia?)>((null, null));
     }
 
     private sealed class ClosedSuggestionQuota : IConsumoSugerencia
