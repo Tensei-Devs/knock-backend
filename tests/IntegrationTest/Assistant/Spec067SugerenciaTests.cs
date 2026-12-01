@@ -328,6 +328,31 @@ public sealed class Spec067SugerenciaTests
         escenario.Azure.Recibidas.Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData(1, "sinonimos", "limit")]
+    [InlineData(2, "azure_vision", null)]
+    public async Task Reintento_Reserva_Otro_Cupo_CA_067_08(int cupo, string fuente, string? motivo)
+    {
+        using var escenario = new Escenario(topes: new Topes(cupo));
+        escenario.Azure.Respuesta = () => escenario.Azure.Recibidas.Count == 1
+            ? AzureSimulado.Json("{}", HttpStatusCode.ServiceUnavailable)
+            : AzureSimulado.Json(_fontaneria);
+
+        var (response, json) = await escenario.Pedir(Cuerpo(texto: _texto));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        if (motivo is null)
+        {
+            json.GetProperty("fuente").GetString().Should().Be(fuente);
+        }
+        else
+        {
+            Respaldo(json, fuente, motivo);
+        }
+
+        escenario.Azure.Recibidas.Should().HaveCount(cupo);
+    }
+
     [Fact]
     public async Task Solo_Texto_No_Llama_A_Azure_CA_067_05()
     {
