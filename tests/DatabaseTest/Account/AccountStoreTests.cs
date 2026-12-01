@@ -18,7 +18,7 @@ public sealed class AccountStoreTests
     private static readonly DateTime _now = new(2026, 11, 21, 12, 0, 0, DateTimeKind.Utc);
 
     [Fact]
-    public async Task FindBySubAndPhoneHash_ReturnTheStoredAccount_AndNothingForUnknownValues()
+    public async Task FindBySubAndPhoneHash_ReturnTheStoredAccount_AndNothingForUnknownValues_CA_009_05()
     {
         await using var harness = await Harness.StartAsync();
         var id = await harness.AddUserAsync("sub-1", [1, 2, 3]);

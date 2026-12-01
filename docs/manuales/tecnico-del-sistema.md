@@ -24,4 +24,11 @@ Guía para preparar un entorno local, verificar un cambio y entregar evidencia d
 
 Publica la rama y abre un PR hacia `sprint-05` con la clave de Jira, los comandos ejecutados y el resultado de cada criterio. Cuando falle CI, revisa el paso y el SHA de esa ejecución. Registra los fallos pendientes y conserva los controles de seguridad activos.
 
-Las capturas del entorno local y del CI se agregan después de publicar con datos ficticios y sin credenciales.
+## Capturas pendientes
+
+No se agregan capturas inventadas. Faltan:
+
+- **Entorno local**: una captura de `GET /health` y `GET /health/ready` con datos ficticios en una copia aislada. Requiere levantar Compose y el gateway en una máquina con las credenciales locales aprobadas.
+- **CI**: una captura del job `gate` en verde para el SHA del cambio. Requiere una corrida publicada; se enlaza la ejecución, no se fabrica una imagen.
+
+Cuando exista el entorno, se toman sin secretos, sin datos personales y sin credenciales visibles.

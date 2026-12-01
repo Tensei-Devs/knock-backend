@@ -125,11 +125,12 @@ internal sealed partial class SugerenciaOficioService(
             return null;
         }
 
-        var labels = await classifier.ClasificarAsync(photo, cancellationToken);
+        var (labels, retryDenied) = await classifier.ClasificarAsync(photo, token => quota.ReservarAsync(sub, token), cancellationToken);
         metrics.Call(labels is not null);
         if (labels is null)
         {
-            return await FallbackAsync(text, ContratoDeSugerencia.Unavailable, cancellationToken);
+            var reason = retryDenied == ReservaDeSugerencia.TopeAgotado ? ContratoDeSugerencia.Limit : ContratoDeSugerencia.Unavailable;
+            return await FallbackAsync(text, reason, cancellationToken);
         }
 
         var trades = table.Traducir(labels, await catalog.ListActiveTradesAsync(cancellationToken), options.Value.Umbral);

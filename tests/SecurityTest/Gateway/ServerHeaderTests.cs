@@ -3,6 +3,7 @@ extern alias GatewayApi;
 using System.Net;
 using System.Security.Cryptography;
 using AwesomeAssertions;
+using Knock.Hosting.Http;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
@@ -39,6 +40,8 @@ public sealed class ServerHeaderTests
 
         host.Services.GetRequiredService<IOptions<KestrelServerOptions>>().Value.AddServerHeader
             .Should().BeFalse("Kestrel agrega «Server: Kestrel» después de los middleware; solo esta opción lo apaga");
+        host.Services.GetRequiredService<IOptions<KestrelServerOptions>>().Value.Limits.MaxRequestBodySize
+            .Should().Be(KestrelLimitsExtensions.DefaultMaxBodyBytes, "KNOCK-266: el gateway corta cuerpos desmesurados antes de reenviarlos");
 
         foreach (var path in new[] { "/health", "/api/v1/colonias/en-punto", "/interno/secreto" })
         {

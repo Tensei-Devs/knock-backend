@@ -34,7 +34,7 @@ public class HostingLibraryBoundaryTests
     private const string _mvcLibrary = "Knock.Hosting.Mvc";
 
     /// <summary>Piezas que dependen de MVC (KNOCK-266, enmienda de 055 pendiente de firma): viven en <c>Knock.Hosting.Mvc</c>; los servicios no las vuelven a definir.</summary>
-    private static readonly string[] _mvcTypes = ["ApiVersioningExtensions"];
+    private static readonly string[] _mvcTypes = ["ApiVersioningExtensions", "ModelStateProblems"];
 
     public static TheoryData<string> Projects
     {

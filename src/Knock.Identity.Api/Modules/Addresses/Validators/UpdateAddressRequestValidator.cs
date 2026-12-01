@@ -14,6 +14,8 @@ internal sealed class UpdateAddressRequestValidator : AbstractValidator<UpdateAd
             .Cascade(CascadeMode.Stop)
             .Must(value => AddressRules.Normalize(value).Length >= AddressRules.StreetMinLength)
             .WithMessage($"Must have at least {AddressRules.StreetMinLength} characters.")
+            .Must(value => AddressRules.Normalize(value).Length <= AddressRules.StreetMaxLength)
+            .WithMessage($"Must have at most {AddressRules.StreetMaxLength} characters.")
             .Must(value => !AddressRules.HasControlCharacters(AddressRules.Normalize(value))).WithMessage("The value is not valid."));
 
         When(x => x.Colonia is not null, () => RuleFor(x => x.Colonia)
