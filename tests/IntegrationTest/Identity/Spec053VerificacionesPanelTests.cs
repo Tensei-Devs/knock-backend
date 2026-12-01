@@ -119,7 +119,7 @@ public sealed class Spec053VerificacionesPanelTests
         detail.GetProperty("estado").GetString().Should().Be("en_revision");
         var photos = detail.GetProperty("fotos").EnumerateArray().ToList();
         photos.Select(photo => photo.GetProperty("tipo").GetString()).Should().Equal("ine_frente", "selfie");
-        photos.Should().OnlyContain(photo => Uri.IsWellFormedUriString(photo.GetProperty("url").GetString(), UriKind.Absolute));
+        photos.Should().OnlyContain(photo => photo.GetProperty("url").GetString()!.StartsWith($"{_route}/{id}/fotos/{photo.GetProperty("tipo").GetString()}?vence=", StringComparison.Ordinal));
         photos.Select(photo => photo.GetProperty("venceEn").GetDateTime().ToUniversalTime()).Should().OnlyContain(expires => expires >= before.AddMinutes(5) && expires <= after.AddMinutes(5));
         var entries = await AuditOfAsync(factory, id, "verificacion_abierta");
         entries.Should().ContainSingle();
