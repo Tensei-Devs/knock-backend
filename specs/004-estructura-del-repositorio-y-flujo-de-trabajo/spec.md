@@ -62,7 +62,18 @@ No aplica. Interfaces que fija: el formato `tipo(alcance): descripcion` de los c
 ## 9. Riesgos y dudas abiertas
 - Ninguna duda abierta por ahora; se agregan aquí las que surjan al revisar la spec.
 
+## Nota de enmienda (2026-11-30, trazabilidad: verificación por comando de CA-01 y CA-04)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-30» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: conciliación de trazabilidad de la rama `test/KNOCK-266-trace-reconcile-backend` (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** `python scripts/sdd_lint.py --trace` informa estos casos sin una prueba que los nombre. CA-01 y CA-04 las cubre el script `scripts/ci/branch_rules.py` (el que usan el hook `commit-msg` y el trabajo de metadatos del PR) y sus pruebas, que no son de C#. El script acepta la marca «(comando)» en la columna Verificación de una fila de tabla, con la salida del comando como evidencia.
+- **Texto vigente:** los criterios no cambian; solo se declara cómo se verifica cada uno.
+
+| Caso | Verificación |
+|---|---|
+| CA-01 | Verificación (comando): `python scripts/ci/test_branch_rules.py` → `Ran 14 tests ... OK` (salida 0). Incluye `test_a_commit_with_another_format_is_rejected_CA_01`: un commit con otro formato se rechaza. |
+| CA-04 | Verificación (comando): el mismo comando. Incluye `test_a_pr_without_the_ai_section_fails_CA_04`, `test_a_pr_with_an_empty_ai_section_fails_CA_04` y `test_a_complete_pr_passes_CA_04`: un PR sin la sección «Uso de IA» (o con ella vacía) falla la comprobación. |
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-12
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-11-30 (trazabilidad por comando) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

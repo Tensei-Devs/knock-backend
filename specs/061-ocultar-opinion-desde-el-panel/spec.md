@@ -110,7 +110,8 @@ CA-01 a CA-10 con prueba; `python scripts/sdd_lint.py --trace 061` en OK; OpenAP
 - **OPI-01 (nuevo):** `GET /api/v1/admin/opiniones/{id}` devuelve `{ id, tecnicoId, calificacion, texto, fotos: [{ url }], creadaEn, oculta, ocultaEn?, ocultaMotivo?, respuesta? }`, sin el nombre, el teléfono ni el identificador de quien la escribió. Exige `reviews:moderate` y doble factor (esquema `PanelBearer`); política `admin-opiniones`. Errores: 400 identificador mal formado, 401, 403, 404 `review_not_found`, 429. Incluye las opiniones ocultas.
 - **CA-E01:** Dada una opinión oculta, cuando una persona con `reviews:moderate` y doble factor pide su detalle, entonces responde 200 con `oculta: true`, `ocultaMotivo` y el texto, y sin datos de quien la escribió.
 - **CA-E02:** Dada una persona sin `reviews:moderate`, cuando pide el detalle, entonces 403; una opinión inexistente, 404 `review_not_found`.
-- **Decisiones tomadas sin consulta:** leer una opinión no se audita, porque su texto ya fue público (alternativa: auditar como `reporte_consultado`).
+- **OPI-02 (decidido por José, 2026-12-01):** cada consulta de OPI-01 deja `opinion_consultada` en `panel_auditoria` (Identidad) con quién (`sub`), la opinión (`recursoId`), la fecha y el `correlationId`; nunca el texto, la calificación, las fotos ni el motivo. Se entrega por la bandeja de salida igual que `OpinionModerada` (R-06), idempotente por `eventoId`.
+- **CA-E03:** Dadas dos consultas del detalle, cuando se revisa `panel_auditoria`, entonces hay dos registros `opinion_consultada` sin texto, calificación ni fotos.
 - **No cambia:** ocultar, mostrar, la reputación ni el aviso `opinion_oculta`.
 
 ## Aprobación

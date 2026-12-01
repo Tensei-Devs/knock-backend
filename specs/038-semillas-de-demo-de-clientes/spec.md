@@ -80,7 +80,18 @@ Diez clientes, sin técnicos ni solicitudes; nombres manuales y números fictici
 - **Errores:** ¿se necesitan códigos para fallos del cargador no HTTP? **Decidido (Julián, 2026-11-10, sí a la propuesta):** no hacen falta, porque no expone HTTP; si falla, aborta el arranque con un log sin datos sensibles. Si se definen, aplicar R-09.
 - **Nombre:** ¿dónde se guarda? **Decidido (Julián, 2026-11-10, sí a la propuesta):** en `usuarios`, como en la spec 017.
 
+## Nota de enmienda (2026-11-30, trazabilidad: verificación por comando de CA-09 y CA-10)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-30» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: conciliación de trazabilidad de la rama `test/KNOCK-266-trace-reconcile-backend` (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** `python scripts/sdd_lint.py --trace` informa estos casos sin una prueba que los nombre. CA-09 y CA-10 ya dicen «Verificación: (comando)» en su texto, pero como viñetas; esta tabla las pone en la forma que lee el script de trazabilidad. El script acepta la marca «(comando)» en la columna Verificación de una fila de tabla, con la salida del comando como evidencia.
+- **Texto vigente:** los criterios no cambian; solo se declara cómo se verifica cada uno.
+
+| Caso | Verificación |
+|---|---|
+| CA-09 | Verificación (comando): dos arranques de Identidad contra `documentdb-local` con `identity` vacía. Evidencia: sección «Evidencia» del PR #112 (fusionado el 2026-11-14): `Arranque 1: countDocuments({ demo: true }) = 10` y `Arranque 2: countDocuments({ demo: true }) = 10`, sin credenciales ni cadenas. |
+| CA-10 | Verificación (comando): `dotnet build Knock.slnx -c Release --no-restore` → `0 Warning(s)`, `0 Error(s)`, y `dotnet format Knock.slnx --verify-no-changes` → salida 0 sin cambios. Evidencia: sección «Evidencia» del PR #112 y, en la ejecución de CI de `sprint-05` https://github.com/Tensei-Devs/knock-backend/actions/runs/46348878698 (merge del PR #468, commit 2b174437), el trabajo «API — build, formato y pruebas» en `success`. |
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-11-30 (trazabilidad por comando) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge).

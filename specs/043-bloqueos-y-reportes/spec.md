@@ -307,6 +307,30 @@ Las pruebas citan el caso como `CA_043_NN` en el nombre (para `python scripts/sd
 - **CA-E02:** `db/043-z-reportes-retencion.js` crea el índice parcial de forma idempotente (`Spec025RetencionScriptTests`).
 - **No verificado:** el plazo de prescripción civil de dos años por responsabilidad extracontractual no se pudo confirmar en una fuente oficial en esta sesión; el plazo es de producto.
 
+## Nota de enmienda (2026-12-01, bloqueo en todas las superficies)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (bloqueo en todas las superficies)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** resuelve D-043-01; José pidió el 2026-12-01 revisar la consistencia del bloqueo en todas las superficies autenticadas y resolverlo ahora. Hoy aplican el filtro de R-16 (`TechnicianBlockFilter`, bloqueo en cualquier sentido, después de la caché compartida): `GET /tecnicos`, Explorar, el reparto de solicitudes y las cotizaciones. No lo aplican: `GET /mapa/tecnicos`, `GET /tecnicos/autocompletar`, `GET /busqueda` ni el perfil público `GET /tecnicos/{id}` y sus subrutas (`/servicios`, `/fotos-trabajos`, `/opiniones`, `/llega-a-mi-colonia`).
+- **BLQ-01:** con sesión, `GET /mapa/tecnicos`, `GET /tecnicos/autocompletar` y `GET /busqueda` omiten a los técnicos con un bloqueo en cualquier sentido con quien consulta, con el mismo filtro de R-16 aplicado después de la caché compartida (ninguna clave de caché lleva datos de la persona).
+- **BLQ-02:** con sesión, el perfil público y sus subrutas responden 404 `technician_not_found` si hay un bloqueo en cualquier sentido, igual que si no existiera.
+- **BLQ-03:** sin sesión nada cambia (no hay a quién cruzar). Las respuestas con sesión ya filtradas no se guardan en cachés compartidas.
+- **CA-E01:** Dada una persona que bloqueó a un técnico, cuando consulta el mapa, autocompletar o la búsqueda con sesión, entonces ese técnico no aparece; sin sesión, sí.
+- **CA-E02:** Dado un técnico que bloqueó a la persona, cuando ella abre su perfil o sus subrutas con sesión, entonces responde 404 `technician_not_found`.
+- **CA-E03:** Dadas dos personas distintas consultando la misma búsqueda, cuando una tiene un bloqueo y la otra no, entonces la caché compartida no mezcla sus resultados.
+- **No cambia:** crear, listar ni quitar bloqueos; el bloqueo por conversación (spec 066).
+
+## Nota de enmienda (2026-12-01, reportar respuestas del asistente)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (reportar respuestas del asistente)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01: Google Play pide poder reportar el contenido generado por IA dentro de la app. Se reutiliza el sistema de reportes y moderación existente, sin servicios ni costos nuevos. Las respuestas del asistente no se guardan en el servidor (solo el consumo, `uso_ia`), así que el reporte lleva el texto mostrado.
+- **REP-IA-01 (amplía REP-01):** `referencia.tipo` admite `respuesta_asistente`, con `referencia.texto` (la respuesta mostrada, de 1 a 4000 caracteres) y `referencia.funcion` (`asistente`, `resumen`, `borrador`, `rango`, `bitacora` o `sugerencia_oficio`). En ese tipo `reportadoId` **no se envía** (no hay persona reportada; si llega, 422), `descripcion` es opcional (0 a 500 caracteres, moderada si existe) y `motivo` es uno de `ofensiva`, `peligrosa`, `incorrecta` u `otro`. La evidencia no aplica.
+- **REP-IA-02:** el texto de la respuesta se guarda con la misma protección que `descripcion`, nunca se escribe en los registros y se borra con las reglas de retención de los reportes. Se decide en el panel sin efecto sobre cuentas (spec 053, enmienda del 2026-12-01, PAN-04).
+- **REP-IA-03:** mismos límites de creación de reportes; el aviso de llamar al 911 no aplica a este tipo.
+- **CA-E04:** Dada una respuesta del asistente, cuando la persona la reporta con motivo `ofensiva`, entonces responde 201 y el reporte aparece en la cola del panel con `referencia.tipo = "respuesta_asistente"`.
+- **CA-E05:** Dado un reporte de este tipo con `reportadoId`, o con un texto de 0 o de 4001 caracteres, cuando se envía, entonces responde 422 con el campo sin repetir el valor.
+- **CA-E06:** Dado cualquier registro de la aplicación, cuando se inspecciona tras crear el reporte, entonces no contiene el texto de la respuesta.
+- **No cambia:** los reportes entre personas ni sus efectos.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
@@ -314,3 +338,5 @@ Las pruebas citan el caso como `CA_043_NN` en el nombre (para `python scripts/sd
 - [x] Enmienda 2026-11-28 — nombre: José Julián Hernández Hernández fecha: 2026-11-28
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
 - [x] Enmienda 2026-11-29 (conservación de reportes) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
+- [ ] Enmienda 2026-12-01 (bloqueo en todas las superficies) — nombre: ________ fecha: ________
+- [ ] Enmienda 2026-12-01 (reportar respuestas del asistente) — nombre: ________ fecha: ________
