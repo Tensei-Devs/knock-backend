@@ -1,4 +1,5 @@
 using Asp.Versioning;
+using Knock.Hosting.Http;
 using Knock.Identity.Api.Modules.Panel.Authorization;
 using Knock.Identity.Api.Modules.Panel.Domain;
 using Knock.Identity.Api.Modules.Panel.Dtos;
@@ -24,8 +25,8 @@ internal sealed class PanelCicloController(SesionPanelCicloService lifecycle, Ti
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
     public async Task<IActionResult> Renew(
-        [FromHeader(Name = PanelHttp.MarkerHeader)] string? marker,
-        [FromHeader(Name = "Origin")] string? origin,
+        [FromHeader(Name = PanelHttp.MarkerHeader), OpaqueCredential] string? marker,
+        [FromHeader(Name = "Origin"), OpaqueCredential] string? origin,
         CancellationToken cancellationToken)
     {
         var outcome = await lifecycle.RenewAsync(PanelHttp.RefreshCookie(Request), marker, origin, cancellationToken);
@@ -56,7 +57,7 @@ internal sealed class PanelCicloController(SesionPanelCicloService lifecycle, Ti
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
-    public async Task<IActionResult> Close([FromHeader(Name = PanelHttp.MarkerHeader)] string? marker, CancellationToken cancellationToken)
+    public async Task<IActionResult> Close([FromHeader(Name = PanelHttp.MarkerHeader), OpaqueCredential] string? marker, CancellationToken cancellationToken)
     {
         if (marker != PanelHttp.MarkerValue)
         {

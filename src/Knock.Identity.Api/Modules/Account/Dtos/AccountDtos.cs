@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Knock.Hosting.Http;
 
 namespace Knock.Identity.Api.Modules.Account.Dtos;
 
@@ -6,10 +7,10 @@ namespace Knock.Identity.Api.Modules.Account.Dtos;
 internal sealed record PhoneAvailabilityRequest(string? CelularNuevo = null);
 
 /// <summary>Cuerpo de <c>POST /me/cambio-numero/confirmar</c> (USR-04): solo el token de Firebase del número nuevo; el celular sale del token verificado.</summary>
-internal sealed record ConfirmPhoneChangeRequest(string? FirebaseIdToken = null);
+internal sealed record ConfirmPhoneChangeRequest([property: OpaqueCredential] string? FirebaseIdToken = null);
 
 /// <summary>Cuerpo de <c>POST /recuperacion-acceso</c> (USR-05).</summary>
-internal sealed record AccessRecoveryRequest(string? FirebaseIdToken = null, string? CelularAnterior = null, string? Tipo = null);
+internal sealed record AccessRecoveryRequest([property: OpaqueCredential] string? FirebaseIdToken = null, string? CelularAnterior = null, string? Tipo = null);
 
 /// <summary>Cuerpo de <c>PUT /me/consentimientos</c> (USR-08).</summary>
 internal sealed record UpdateConsentRequest(string? Tipo = null, bool? Vigente = null);
@@ -24,7 +25,7 @@ internal sealed record PendingGroupResponse(int Total, IReadOnlyList<string> Ids
 internal sealed record PendingResponse(PendingGroupResponse Citas, PendingGroupResponse Cotizaciones);
 
 /// <summary>Cuerpo de <c>POST /me/eliminacion</c> (USR-10).</summary>
-internal sealed record DeleteAccountRequest(string? Confirmacion = null, string? FirebaseIdToken = null, string? Motivo = null);
+internal sealed record DeleteAccountRequest(string? Confirmacion = null, [property: OpaqueCredential] string? FirebaseIdToken = null, string? Motivo = null);
 
 /// <summary>Eliminación programada (USR-10): cuándo vence la gracia de 7 días.</summary>
 internal sealed record DeletionScheduledResponse(DateTime EliminarEn);

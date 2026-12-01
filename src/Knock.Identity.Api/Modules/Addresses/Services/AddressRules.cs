@@ -10,6 +10,9 @@ namespace Knock.Identity.Api.Modules.Addresses.Services;
 internal static partial class AddressRules
 {
     public const int StreetMinLength = 8;
+
+    /// <summary>Tope de <c>calleNumero</c> (calle hasta 120 y número hasta 20, más un separador): la spec 040 solo fija el mínimo (KNOCK-266).</summary>
+    public const int StreetMaxLength = 141;
     public const int ColoniaMaxLength = 80;
     public const int ReferencesMaxLength = 200;
 

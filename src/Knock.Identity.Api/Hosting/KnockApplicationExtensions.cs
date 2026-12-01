@@ -18,7 +18,11 @@ internal static class KnockApplicationExtensions
     {
         builder.Services
             .AddKnockLogging(builder.Configuration, typeof(KnockApplicationExtensions).Assembly)
-            .AddControllers(options => options.Filters.Add<ValidationFilter>())
+            .AddControllers(options =>
+            {
+                options.Filters.AddKnockInputGuard(null);
+                options.Filters.Add<ValidationFilter>();
+            })
             .AddInternalControllers();
         builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.TypeInfoResolverChain.Insert(0, IdentityJsonSerializerContext.Default));
         builder.AddKnockSecurity();
