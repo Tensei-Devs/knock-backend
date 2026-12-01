@@ -130,5 +130,5 @@ CA-01 a CA-13 con prueba; `python scripts/sdd_lint.py --trace 060` en OK; OpenAP
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-23
 - [x] Sin conflicto con la constitución
-- [ ] Enmienda 2026-12-01 (cola de apelaciones) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-01 (cola de apelaciones) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)

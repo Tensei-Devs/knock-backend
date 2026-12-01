@@ -364,5 +364,5 @@ Las pruebas citan el caso como `CA_050_NN` en el nombre (para `python scripts/sd
 - [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
-- [ ] Enmienda 2026-12-01 (zona en la agenda) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-01 (zona en la agenda) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

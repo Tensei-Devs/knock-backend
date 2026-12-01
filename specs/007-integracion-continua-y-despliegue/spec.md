@@ -76,5 +76,5 @@ No aplica. Interfaces que fija: los nombres de los checks obligatorios y las eti
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
-- [ ] Enmienda 2026-12-01 (despliegue de lo no desplegado) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-01 (despliegue de lo no desplegado) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

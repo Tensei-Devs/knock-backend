@@ -338,5 +338,5 @@ Las pruebas citan el caso como `CA_043_NN` en el nombre (para `python scripts/sd
 - [x] Enmienda 2026-11-28 — nombre: José Julián Hernández Hernández fecha: 2026-11-28
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
 - [x] Enmienda 2026-11-29 (conservación de reportes) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
-- [ ] Enmienda 2026-12-01 (bloqueo en todas las superficies) — nombre: ________ fecha: ________
-- [ ] Enmienda 2026-12-01 (reportar respuestas del asistente) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-01 (bloqueo en todas las superficies) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
+- [x] Enmienda 2026-12-01 (reportar respuestas del asistente) — nombre: José Julián Hernández Hernández fecha: 2026-12-01

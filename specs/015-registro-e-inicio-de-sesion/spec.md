@@ -120,5 +120,5 @@ Decisiones tomadas en la revisión del 2026-11-04. Quien aprueba la spec las ace
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - [x] Enmienda 2026-11-29 (versión 1.1 del aviso) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
-- [ ] Enmienda 2026-12-01 (versión 1.2 del aviso) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-01 (versión 1.2 del aviso) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
