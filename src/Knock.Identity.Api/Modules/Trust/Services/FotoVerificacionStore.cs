@@ -34,6 +34,9 @@ internal sealed class FotoVerificacionStore(IVerificationBlobStore blobs, Cifrad
     public static bool IsAcceptedImage(ReadOnlySpan<byte> content) =>
         content.Length is > 0 and <= MaxPhotoBytes && (content.StartsWith(_jpegSignature) || content.StartsWith(_pngSignature));
 
+    /// <summary>Tipo de contenido por la firma real del archivo (ya validada al subir): <c>image/png</c> o <c>image/jpeg</c>.</summary>
+    public static string ContentTypeOf(ReadOnlySpan<byte> content) => content.StartsWith(_pngSignature) ? "image/png" : "image/jpeg";
+
     public Task<IReadOnlyList<PhotoLink>> IssueUploadLinksAsync(ObjectId verificationId, IEnumerable<string> types, CancellationToken cancellationToken) =>
         IssueAsync(verificationId, types, LinkLifetime, blobs.IssueQuarantineUploadLinkAsync, cancellationToken);
 

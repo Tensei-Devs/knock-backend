@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Text.Json.Serialization;
+using Knock.Messaging.Api.Modules.Conversaciones.Domain;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Knock.Messaging.Api.Modules.Conversaciones.Dtos;
@@ -15,6 +16,9 @@ internal sealed record Contraparte(string Nombre, string? FotoUrl);
 
 /// <summary>Datos internos para el bloqueo solicitado por un participante (spec 066).</summary>
 internal sealed record ContraparteInterna(string ContraparteUsuarioId, string Etiqueta);
+
+/// <summary>Texto de una conversación para el asistente (spec 052, enmienda 2026-11-30): del más antiguo al más reciente, sin nombres, identificadores, fotos ni fechas.</summary>
+internal sealed record TextoDeConversacionInterno(IReadOnlyList<MensajeParaAsistente> Mensajes);
 
 /// <summary>Cuerpo <c>Conversacion</c> de la spec 030 (§5), visto por quien pide.</summary>
 internal sealed record ConversacionView(

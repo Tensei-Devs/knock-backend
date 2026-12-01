@@ -77,18 +77,16 @@ public class Spec053Tests
         }
     }
 
-    private sealed class FakeLinks : IVerificationPhotoLinks
+    private sealed class FakePhotos : IVerificationPhotoReader
     {
-        public int Issued { get; private set; }
+        public int Reads { get; private set; }
 
-        public TimeSpan? Lifetime { get; private set; }
+        public VerificationPhotoContent? Content { get; set; } = new([0xFF, 0xD8, 0xFF, 0x01], "image/jpeg");
 
-        public Task<IReadOnlyList<VerificationPhotoLink>> IssueAsync(string verificationId, IReadOnlyList<string> photoTypes, TimeSpan lifetime, CancellationToken cancellationToken)
+        public Task<VerificationPhotoContent?> ReadAsync(string verificationId, string photoType, CancellationToken cancellationToken)
         {
-            Issued++;
-            Lifetime = lifetime;
-            IReadOnlyList<VerificationPhotoLink> links = [.. photoTypes.Select(t => new VerificationPhotoLink(t, "https://blob.example/x", DateTime.UtcNow.Add(lifetime)))];
-            return Task.FromResult(links);
+            Reads++;
+            return Task.FromResult(Content);
         }
     }
 
@@ -152,30 +150,46 @@ public class Spec053Tests
         public Task AfterCommitAsync(IReadOnlyList<string> sessionIds, CancellationToken cancellationToken) => Task.CompletedTask;
     }
 
-    private static (VerificationReviewService Service, FakeVerifications Store, FakeLinks Links, FakeBlobs Blobs, FakeAudit Audit) NewVerificationService(bool underReview = true)
+    private sealed record PhotoWorld(VerificationReviewService Service, FakeVerifications Store, FakePhotos Photos, FakeBlobs Blobs, FakeAudit Audit, PanelClock Clock);
+
+    private static (VerificationReviewService Service, FakeVerifications Store, FakePhotos Links, FakeBlobs Blobs, FakeAudit Audit) NewVerificationService(bool underReview = true)
+    {
+        var world = NewPhotoWorld(underReview);
+        return (world.Service, world.Store, world.Photos, world.Blobs, world.Audit);
+    }
+
+    private static PhotoWorld NewPhotoWorld(bool underReview = true)
     {
         var store = new FakeVerifications
         {
             Stored = new ReviewedVerification(ObjectId.Parse(_id), _owner, "basica", underReview ? "en_revision" : "verificada", new DateTime(2026, 11, 20, 0, 0, 0, DateTimeKind.Utc), ["ine_frente", "selfie"], false),
         };
-        var links = new FakeLinks();
+        var photos = new FakePhotos();
         var blobs = new FakeBlobs();
         var audit = new FakeAudit();
         var world = new PanelClock(new DateTimeOffset(2026, 11, 21, 12, 0, 0, TimeSpan.Zero));
         var auditService = new AuditoriaPanel(audit, new PanelIpHasher(PhoneProtectionTestKeys.Keys()), new NoHttpContext(), world, NullLogger<AuditoriaPanel>.Instance);
-        var service = new VerificationReviewService(store, new NoAccessRecoveryReviews(), links, blobs, new PanelApi(auditService), new TrustApi(null!), world, NullLogger<VerificationReviewService>.Instance);
-        return (service, store, links, blobs, audit);
+        var signer = new PhotoTicketSigner(PhoneProtectionTestKeys.Keys(), world);
+        var service = new VerificationReviewService(store, new NoAccessRecoveryReviews(), photos, signer, blobs, new PanelApi(auditService), new TrustApi(null!), world, NullLogger<VerificationReviewService>.Instance);
+        return new PhotoWorld(service, store, photos, blobs, audit, world);
+    }
+
+    private static (string Type, long Expires, string Signature) Ticket(VerificationDetail detail, string type)
+    {
+        var query = System.Web.HttpUtility.ParseQueryString(new Uri("https://x" + detail.Fotos.Single(f => f.Tipo == type).Url).Query);
+        return (type, long.Parse(query["vence"]!, System.Globalization.CultureInfo.InvariantCulture), query["firma"]!);
     }
 
     [Fact]
     public async Task Abrir_Entrega_Enlaces_De_5_Minutos_Y_Registra_Quien_Abre_CA_053_31()
     {
-        var (service, _, links, _, audit) = NewVerificationService();
+        var (service, _, photos, _, audit) = NewVerificationService();
 
         var detail = await service.OpenAsync(_verifier, _id, CancellationToken.None);
 
         detail.Fotos.Should().HaveCount(2);
-        links.Lifetime.Should().Be(TimeSpan.FromMinutes(5));
+        detail.Fotos.Should().OnlyContain(f => f.VenceEn == new DateTime(2026, 11, 21, 12, 5, 0, DateTimeKind.Utc) && f.Url.StartsWith($"/api/v1/admin/verificaciones/{_id}/fotos/{f.Tipo}?vence=", StringComparison.Ordinal));
+        photos.Reads.Should().Be(0);
         audit.Entries.Should().ContainSingle().Which.Should().Match<PanelAuditEntry>(e => e.Evento == "verificacion_abierta" && e.Sub == "verifier-sub" && e.RecursoId == _id);
     }
 
@@ -188,7 +202,7 @@ public class Spec053Tests
         var act = () => service.OpenAsync(_verifier, _id, CancellationToken.None);
 
         (await act.Should().ThrowAsync<DomainException>()).Which.Code.Should().Be("audit_unavailable");
-        links.Issued.Should().Be(0);
+        links.Reads.Should().Be(0);
     }
 
     [Fact]
@@ -227,7 +241,7 @@ public class Spec053Tests
 
         (await open.Should().ThrowAsync<DomainException>()).Which.Kind.Should().Be(DomainErrorKind.Forbidden);
         (await decide.Should().ThrowAsync<DomainException>()).Which.Kind.Should().Be(DomainErrorKind.Forbidden);
-        links.Issued.Should().Be(0);
+        links.Reads.Should().Be(0);
     }
 
     [Fact]
@@ -477,10 +491,133 @@ public class Spec053Tests
     }
 
     [Fact]
-    public async Task Sin_El_Almacen_De_Fotos_De_La_025_Abrir_Falla_Cerrado_Con_503_Spec025_T_04()
+    public async Task Sin_El_Almacen_De_Fotos_De_La_025_Ver_Una_Foto_Falla_Cerrado_Con_503_Spec025_T_04()
     {
-        var act = () => new UnavailableVerificationPhotoLinks().IssueAsync(_id, ["selfie"], TimeSpan.FromMinutes(5), CancellationToken.None);
+        var act = () => new UnavailableVerificationPhotoReader().ReadAsync(_id, "selfie", CancellationToken.None);
 
         (await act.Should().ThrowAsync<DomainException>()).Which.Kind.Should().Be(DomainErrorKind.ServiceUnavailable);
+    }
+
+    private static (string Type, long Expires, string Signature) TicketFor(PanelClock clock, string sub, string type)
+    {
+        var link = new PhotoTicketSigner(PhoneProtectionTestKeys.Keys(), clock).Issue(sub, _id, type);
+        return Ticket(new VerificationDetail(_id, "identidad", "basica", "en_revision", clock.GetUtcNow().UtcDateTime, [link]), type);
+    }
+
+    [Fact]
+    public async Task Ver_Una_Foto_Audita_Quien_La_Ve_Y_Entrega_Los_Bytes_Descifrados_CA_053_F01()
+    {
+        var world = NewPhotoWorld();
+        var (type, expires, signature) = Ticket(await world.Service.OpenAsync(_verifier, _id, CancellationToken.None), "selfie");
+
+        var photo = await world.Service.ReadPhotoAsync(_verifier, _id, type, expires, signature, CancellationToken.None);
+
+        photo.ContentType.Should().Be("image/jpeg");
+        photo.Bytes.Should().Equal(0xFF, 0xD8, 0xFF, 0x01);
+        world.Audit.Entries.Select(e => e.Evento).Should().Equal("verificacion_abierta", "verificacion_foto_vista");
+        world.Audit.Entries[1].Should().Match<PanelAuditEntry>(e => e.Sub == "verifier-sub" && e.Sid == "sid-1" && e.RecursoId == $"{_id}:selfie");
+    }
+
+    [Fact]
+    public async Task Un_Enlace_Vencido_No_Descifra_Ni_Audita_CA_053_F02()
+    {
+        var world = NewPhotoWorld();
+        var (type, expires, signature) = Ticket(await world.Service.OpenAsync(_verifier, _id, CancellationToken.None), "selfie");
+        world.Clock.Advance(TimeSpan.FromMinutes(5) + TimeSpan.FromSeconds(1));
+
+        var act = () => world.Service.ReadPhotoAsync(_verifier, _id, type, expires, signature, CancellationToken.None);
+
+        var error = (await act.Should().ThrowAsync<DomainException>()).Which;
+        (error.Kind, error.Code).Should().Be((DomainErrorKind.Gone, "photo_link_expired"));
+        world.Photos.Reads.Should().Be(0);
+        world.Audit.Entries.Should().ContainSingle();
+    }
+
+    [Theory]
+    [InlineData("otra-persona")]
+    [InlineData("otra-foto")]
+    [InlineData("otra-firma")]
+    [InlineData("otro-vencimiento")]
+    public async Task Un_Enlace_Alterado_O_De_Otra_Persona_No_Descifra_Ni_Audita_CA_053_F03(string change)
+    {
+        var world = NewPhotoWorld();
+        var (type, expires, signature) = Ticket(await world.Service.OpenAsync(_verifier, _id, CancellationToken.None), "selfie");
+        var actor = change == "otra-persona" ? new ReviewActor("otra-persona-sub", "sid-2") : _verifier;
+        type = change == "otra-foto" ? "ine_frente" : type;
+        signature = change == "otra-firma" ? new string('0', signature.Length) : signature;
+        expires += change == "otro-vencimiento" ? 600 : 0;
+
+        var act = () => world.Service.ReadPhotoAsync(actor, _id, type, expires, signature, CancellationToken.None);
+
+        var error = (await act.Should().ThrowAsync<DomainException>()).Which;
+        (error.Kind, error.Code).Should().Be((DomainErrorKind.Forbidden, "photo_link_invalid"));
+        world.Photos.Reads.Should().Be(0);
+        world.Audit.Entries.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task La_Persona_Verificada_No_Ve_Sus_Propias_Fotos_D_05()
+    {
+        var world = NewPhotoWorld();
+        var (type, expires, signature) = TicketFor(world.Clock, _owner, "selfie");
+
+        var act = () => world.Service.ReadPhotoAsync(new ReviewActor(_owner, "sid"), _id, type, expires, signature, CancellationToken.None);
+
+        (await act.Should().ThrowAsync<DomainException>()).Which.Code.Should().Be("self_review_not_allowed");
+        world.Photos.Reads.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Verificacion_Ya_Decidida_O_Con_Fotos_Destruidas_Responde_410_Al_Ver_Una_Foto_CA_053_F04()
+    {
+        var world = NewPhotoWorld();
+        var (type, expires, signature) = Ticket(await world.Service.OpenAsync(_verifier, _id, CancellationToken.None), "selfie");
+        world.Store.Stored = world.Store.Stored! with { State = "verificada" };
+
+        var act = () => world.Service.ReadPhotoAsync(_verifier, _id, type, expires, signature, CancellationToken.None);
+
+        (await act.Should().ThrowAsync<DomainException>()).Which.Code.Should().Be("photos_destroyed");
+        world.Photos.Reads.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Una_Foto_Que_No_Es_De_La_Verificacion_O_Sin_Archivo_Responde_404_CA_053_F05()
+    {
+        var world = NewPhotoWorld();
+        var (type, expires, signature) = Ticket(await world.Service.OpenAsync(_verifier, _id, CancellationToken.None), "selfie");
+        var (foreignType, foreignExpires, foreignSignature) = TicketFor(world.Clock, _verifier.Sub, "ine_reverso");
+        world.Photos.Content = null;
+
+        var missing = () => world.Service.ReadPhotoAsync(_verifier, _id, type, expires, signature, CancellationToken.None);
+        var foreign = () => world.Service.ReadPhotoAsync(_verifier, _id, foreignType, foreignExpires, foreignSignature, CancellationToken.None);
+
+        (await missing.Should().ThrowAsync<DomainException>()).Which.Code.Should().Be("photo_not_found");
+        (await foreign.Should().ThrowAsync<DomainException>()).Which.Code.Should().Be("photo_not_found");
+    }
+
+    [Fact]
+    public async Task Si_No_Se_Puede_Auditar_La_Vista_No_Se_Descifra_Nada_CA_053_F06()
+    {
+        var world = NewPhotoWorld();
+        var (type, expires, signature) = Ticket(await world.Service.OpenAsync(_verifier, _id, CancellationToken.None), "selfie");
+        world.Audit.Fails = true;
+
+        var act = () => world.Service.ReadPhotoAsync(_verifier, _id, type, expires, signature, CancellationToken.None);
+
+        (await act.Should().ThrowAsync<DomainException>()).Which.Code.Should().Be("audit_unavailable");
+        world.Photos.Reads.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData("665f1b2c3d4e5f6071829301", "selfie", 1L, "ab12", true)]
+    [InlineData("665f1b2c3d4e5f6071829301", "ine_frente", 1L, "AB12", true)]
+    [InlineData("no-es-un-id", "selfie", 1L, "ab12", false)]
+    [InlineData("665f1b2c3d4e5f6071829301", "../selfie", 1L, "ab12", false)]
+    [InlineData("665f1b2c3d4e5f6071829301", "selfie", 0L, "ab12", false)]
+    [InlineData("665f1b2c3d4e5f6071829301", "selfie", 1L, "", false)]
+    [InlineData("665f1b2c3d4e5f6071829301", "selfie", 1L, "zz", false)]
+    public void Validador_De_La_Foto_CA_053_F07(string id, string type, long expires, string signature, bool valid)
+    {
+        new PhotoRouteValidator().Validate(new PhotoRoute { Id = id, Tipo = type, Vence = expires, Firma = signature }).IsValid.Should().Be(valid);
     }
 }

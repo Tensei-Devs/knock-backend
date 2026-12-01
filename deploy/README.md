@@ -22,6 +22,26 @@ Apagada por omisión. Encenderla exige la autorización de la persona dueña de 
 3. Comprobar con una foto propia: `fuente = azure_vision`. Compilar la app con `--dart-define=SUGERENCIA_OFICIO=true`.
 4. Apagar: `enable_azure_vision = false` primero en `deploy/apps` y después en `deploy/infra`.
 
+## Descarga de datos propios (spec 039)
+
+Apagada por omisión. El contenedor privado `exportaciones`, su borrado a los 7 días y los dos roles de Identidad ya están descritos en `infra` y `apps`; encenderla exige la autorización de la persona dueña de la suscripción.
+
+1. Comprobar que `infra` y `apps` están aplicados con ese contenedor y esos roles.
+2. Desplegar la imagen de Identidad que contiene el almacén y, en el `tfvars` de `deploy/apps`, `enable_export_storage = true`: agrega `Exportaciones__Blob__Habilitado` y `Exportaciones__Blob__CuentaUrl`. Revisar el plan y aplicar. Los roles pueden tardar unos minutos en valer; mientras, la tarea se reintenta.
+3. Comprobar con una cuenta de prueba propia: pedir la exportación, recibir el aviso y descargar el ZIP con el enlace de `GET /api/v1/me/exportaciones/ultima`.
+4. Apagar: `enable_export_storage = false`.
+
+## Fotos de verificación de identidad (spec 025)
+
+Apagado por omisión. Son datos biométricos: encenderlo exige la autorización de la persona dueña de la suscripción y el aviso de privacidad publicado.
+
+1. Aplicar `deploy/infra`: crea en la cuenta privada (sin lectura anónima, ADR-007) los contenedores `verificaciones-cuarentena` (borrado al día) y `verificaciones`. Revisar el plan: no debe destruir nada.
+2. En el `tfvars` de `deploy/apps`, `enable_verification_storage = true`: agrega `Verificacion__Blob__Habilitado`, `Verificacion__Blob__CuentaUrl` y el rol `Storage Blob Data Contributor` de Identidad sobre los dos contenedores. El flujo completo necesita además `enable_curp_keyvault = true`, `curp_kek_version` y el secreto `curp-hmac-key`. Aplicar; los roles pueden tardar unos minutos en valer.
+3. Comprobar con una cuenta de prueba propia y fotos que no sean de un documento real: crear, subir, confirmar y enviar.
+4. Apagar: `enable_verification_storage = false`. Las rutas que usan las fotos responden 503 y el borrado de blobs queda pendiente mientras siga apagado.
+
+Límites conocidos antes de encender: el panel recibe enlaces al archivo **cifrado** (no puede mostrar la foto; falta el paso de descifrado en el servidor); se registra quién abre una verificación, no cada descarga del blob (el diagnóstico de lecturas tiene costo, EXC-013); y la cuenta conserva 7 días los blobs borrados (borrado suave), también los de la cuarentena, que van sin cifrar.
+
 ## Requisitos
 Terraform >= 1.9, Azure CLI con `az login`, y la región `westus` (las otras permitidas por la suscripción:
 `chilecentral`, `norwayeast`, `francecentral`, `northcentralus`; ADR-006).

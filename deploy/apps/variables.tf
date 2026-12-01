@@ -132,6 +132,12 @@ variable "curp_kek_version" {
   }
 }
 
+variable "enable_export_storage" {
+  description = "Enciende la descarga de datos propios (`Exportaciones:Blob:Habilitado`, spec 039 R-22): Identidad guarda el ZIP en el contenedor privado `exportaciones` y firma el enlace de 24 horas. Apagado por omisión: la exportación no se completa."
+  type        = bool
+  default     = false
+}
+
 variable "enable_oleadas" {
   description = "Enciende el reparto por oleadas de solicitudes (`Oleadas:Habilitado`, spec 028) en Market. Sin esto no corre."
   type        = bool
@@ -140,6 +146,12 @@ variable "enable_oleadas" {
 
 variable "enable_push" {
   description = "Enciende el envío de avisos push por FCM en Mensajería (`Notificaciones:PushHabilitado`, spec 037). Requiere el secreto `fcm-service-account` en Key Vault. Apagado por omisión."
+  type        = bool
+  default     = false
+}
+
+variable "enable_verification_storage" {
+  description = "Enciende el almacenamiento de las fotos de verificación (`Verificacion:Blob:Habilitado`, spec 025 R-08 y ADR-007) y da a Identidad `Storage Blob Data Contributor` solo sobre `verificaciones-cuarentena` y `verificaciones`. Requiere esos contenedores aplicados en `deploy/infra`. Apagado por omisión: Identidad falla cerrado (503)."
   type        = bool
   default     = false
 }

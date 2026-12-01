@@ -6,7 +6,7 @@ namespace Knock.Identity.Api.Modules.Account.Services;
 
 /// <summary>
 /// Contenedor privado <c>exportaciones</c> de la cuenta de almacenamiento privada (spec 039, R-22; ciclo de vida de 7 días en Terraform). Detrás de una interfaz para que el manejador no conozca
-/// el proveedor: la implementación de Azure Blob con enlaces de delegación de usuario llega con el recurso (<c>bloqueo: costo</c> hasta que José autorice el despliegue). Mientras no exista,
+/// el proveedor: la implementación de Azure Blob con enlaces de delegación de usuario es <c>AzureExportStorage</c>, detrás de <c>Exportaciones:Blob:Habilitado</c>. Con el interruptor apagado,
 /// <see cref="UnavailableExportStorage"/> falla cerrado: la tarea se reintenta y nunca se finge que el archivo existe.
 /// </summary>
 internal interface IExportStorage
@@ -27,7 +27,7 @@ internal interface IExportNotice
     Task NotifyReadyAsync(string userId, string sub, string exportKey, CancellationToken cancellationToken);
 }
 
-/// <summary>Sustituto mientras no existe el contenedor: falla cerrado.</summary>
+/// <summary>Sustituto con el interruptor apagado (valor por omisión): falla cerrado.</summary>
 internal sealed class UnavailableExportStorage : IExportStorage
 {
     public Task SaveAsync(string name, byte[] zip, CancellationToken cancellationToken) => throw Unavailable();

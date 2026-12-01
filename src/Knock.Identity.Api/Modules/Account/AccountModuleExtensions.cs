@@ -1,3 +1,6 @@
+using Azure.Core;
+using Azure.Identity;
+using Azure.Storage.Blobs;
 using Knock.Identity.Api.Hosting.Procesos.Outbox;
 using Knock.Identity.Api.Hosting.Procesos.TareasProgramadas;
 using Knock.Identity.Api.Modules.Account.Data;
@@ -59,7 +62,7 @@ public static class AccountModuleExtensions
             client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
         });
         services.TryAddSingleton<IMessagingExport>(provider => provider.GetRequiredService<MessagingExportClient>());
-        services.TryAddSingleton<IExportStorage, UnavailableExportStorage>();
+        services.AddExportStorage();
         services.AddSingleton<IExportNotice, OutboxExportNotice>();
         services.AddSingleton<LatestExportService>();
         services.AddSingleton<IManejadorDeTarea, PrepararExportacionHandler>();
@@ -67,6 +70,26 @@ public static class AccountModuleExtensions
         services.AddSingleton<AccountDeletionService>();
         services.AddSingleton<IManejadorDeTarea, EliminarCuentaHandler>();
         services.AddSingleton<IManejadorDeTarea, VencerRecuperacionHandler>();
+        return services;
+    }
+
+    /// <summary>
+    /// Con <c>Exportaciones:Blob:Habilitado=false</c> (por omisión) queda <see cref="UnavailableExportStorage"/> (falla cerrado) sin tocar Azure; encendido, usa el contenedor privado <c>exportaciones</c>
+    /// con la identidad administrada (el <see cref="TokenCredential"/> registrado o <see cref="DefaultAzureCredential"/>). Un doble registrado antes gana.
+    /// </summary>
+    internal static IServiceCollection AddExportStorage(this IServiceCollection services)
+    {
+        services.AddOptions<ExportBlobOptions>().BindConfiguration(ExportBlobOptions.SectionName).ValidateOnStart();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<ExportBlobOptions>, ExportBlobOptionsValidator>());
+        services.TryAddSingleton<IExportStorage>(provider =>
+        {
+            var options = provider.GetRequiredService<IOptions<ExportBlobOptions>>().Value;
+            return options.Habilitado
+                ? new AzureExportStorage(
+                    new BlobServiceClient(new Uri(options.CuentaUrl), provider.GetService<TokenCredential>() ?? new DefaultAzureCredential()),
+                    provider.GetRequiredService<TimeProvider>())
+                : new UnavailableExportStorage();
+        });
         return services;
     }
 }

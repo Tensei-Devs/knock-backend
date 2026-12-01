@@ -19,13 +19,20 @@ internal interface IUsuariosStore
     Task<(ProfileUpdateOutcome Outcome, UserProfile? Profile)> UpdateProfileAsync(string sub, ProfileUpdate update, DateTime now, CancellationToken cancellationToken);
 }
 
+/// <summary>Marca una cuenta como técnica cuando Mercado registra su perfil (spec 046, R-39); aparte de <see cref="IUsuariosStore"/> para no ampliar lo que el perfil necesita.</summary>
+internal interface ITechnicianMarkStore
+{
+    /// <summary>Pone <c>esTecnico</c> en verdadero, sube <c>version</c> y fija <c>actualizadoEn</c>. Si la cuenta ya lo era o no existe, no cambia nada.</summary>
+    Task MarkTechnicianAsync(string sub, DateTime now, CancellationToken cancellationToken);
+}
+
 /// <summary>
 /// Lectura y escritura del perfil sobre <c>usuarios</c>. Los filtros son tipados del driver y la identidad es siempre el <c>sub</c> del token
 /// (spec 017, R-09). Nunca proyecta el celular cifrado ni su hash.
 /// </summary>
 internal sealed class UsuariosStore(
     [FromKeyedServices(DataExtensions.DatabaseKey)] IMongoDatabase database,
-    IOptions<KnockMongoOptions> mongoOptions) : IUsuariosStore
+    IOptions<KnockMongoOptions> mongoOptions) : IUsuariosStore, ITechnicianMarkStore
 {
     public const string UsersCollection = "usuarios";
     public const string SubField = "sub";
@@ -163,6 +170,15 @@ internal sealed class UsuariosStore(
         var exists = await Users.Find(_filter.Eq(SubField, sub), _findOptions).Project(Builders<BsonDocument>.Projection.Include(StateField))
             .Limit(1).FirstOrDefaultAsync(cancellationToken);
         return (exists is null ? ProfileUpdateOutcome.NotFound : ProfileUpdateOutcome.DeletionScheduled, null);
+    }
+
+    public async Task MarkTechnicianAsync(string sub, DateTime now, CancellationToken cancellationToken)
+    {
+        var set = Builders<BsonDocument>.Update;
+        _ = await Users.UpdateOneAsync(
+            _filter.And(_filter.Eq(SubField, sub), _filter.Ne(IsTechnicianField, true)),
+            set.Combine(set.Set(IsTechnicianField, true), set.Set(UpdatedAtField, new BsonDateTime(now)), set.Inc(VersionField, 1)),
+            cancellationToken: cancellationToken);
     }
 
     /// <summary>Un opcional vacío se borra del documento (spec 017, R-04: omitirlo o mandarlo vacío lo borra).</summary>

@@ -80,6 +80,27 @@ public sealed class Spec027BusquedaHttpTests
     }
 
     [Fact]
+    public async Task Colonia_Sin_Indicador_De_Activa_Se_Busca_Y_La_Inactiva_No_CA_027_01_CA_027_12()
+    {
+        using var factory = await MarketApiFactory.CreateAsync();
+        var colonia = await SeedAsync(factory, 1);
+        var colonias = factory.Database.GetCollection<BsonDocument>("colonias");
+        // Así quedan las colonias de la siembra: sin el campo «activo».
+        await colonias.UpdateOneAsync(Builders<BsonDocument>.Filter.Eq("_id", colonia), Builders<BsonDocument>.Update.Unset("activo"));
+        var inactive = ObjectId.GenerateNewId();
+        await colonias.InsertOneAsync(new BsonDocument { ["_id"] = inactive, ["activo"] = false });
+        using var client = WaitlistHttp.SignedIn(factory);
+
+        using var found = await client.GetAsync(new Uri($"/api/v1/busqueda?q=boiler&coloniaId={colonia}", UriKind.Relative));
+        using var rejected = await client.GetAsync(new Uri($"/api/v1/busqueda?q=boiler&coloniaId={inactive}", UriKind.Relative));
+
+        found.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await found.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("items").GetArrayLength().Should().Be(1);
+        rejected.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+        (await rejected.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString().Should().Be("colonia_not_found");
+    }
+
+    [Fact]
     public async Task Mongo_Caido_Devuelve_503_CA_027_17()
     {
         using var factory = MarketApiFactory.CreateOffline(_ => { });

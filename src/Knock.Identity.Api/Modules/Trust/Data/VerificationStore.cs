@@ -2,6 +2,7 @@ using Knock.Hosting.Data;
 using Knock.Identity.Api.Hosting;
 using Knock.Identity.Api.Modules.Trust.Crypto;
 using Knock.Identity.Api.Modules.Trust.Domain;
+using Knock.Identity.Api.Modules.Trust.Services;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -107,7 +108,7 @@ internal interface IVerificationStore
 /// </summary>
 internal sealed class VerificationStore(
     [FromKeyedServices(DataExtensions.DatabaseKey)] IMongoDatabase database,
-    IOptions<KnockMongoOptions> mongoOptions) : IVerificationStore
+    IOptions<KnockMongoOptions> mongoOptions) : IVerificationStore, IWrappedKeyLookup
 {
     public const string VerificationsCollection = "verificaciones";
     public const string ConsentsCollection = "consentimientos";
@@ -232,6 +233,14 @@ internal sealed class VerificationStore(
         var wrapped = Text(document, "llaveEnvuelta") is { } value ? new WrappedVerificationKey(value, Text(document, "llaveKekVersion") ?? string.Empty) : null;
         return new VerificationForCapture(id, Text(document, "nivel") ?? VerificationLevels.Basic, Text(document, _stateField) ?? VerificationStates.NotVerified,
             Date(document, "capturaVenceEn") ?? DateTime.MinValue, wrapped, Text(document, "curpHmac"), photos);
+    }
+
+    /// <summary>La llave envuelta de una verificación (spec 053, VER-06); <see langword="null"/> si no existe o ya se destruyó al decidir. Nunca sale de Trust sin pasar por Key Vault.</summary>
+    public async Task<WrappedVerificationKey?> FindWrappedKeyAsync(ObjectId id, CancellationToken cancellationToken)
+    {
+        var document = await Verifications.Find(_filter.Eq(_idField, id), FindOptions)
+            .Project(Builders<BsonDocument>.Projection.Include("llaveEnvuelta").Include("llaveKekVersion")).Limit(1).FirstOrDefaultAsync(cancellationToken);
+        return document is not null && Text(document, "llaveEnvuelta") is { } value ? new WrappedVerificationKey(value, Text(document, "llaveKekVersion") ?? string.Empty) : null;
     }
 
     public async Task<bool> MarkPhotoEncryptedAsync(ObjectId id, string type, DateTime confirmedAt, CancellationToken cancellationToken)

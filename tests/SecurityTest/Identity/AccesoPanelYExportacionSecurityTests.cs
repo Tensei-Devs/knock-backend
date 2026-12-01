@@ -5,8 +5,10 @@ using AwesomeAssertions;
 using IdentityApi::Knock.Identity.Api.Modules.Moderation.Dtos;
 using IdentityApi::Knock.Identity.Api.Modules.Moderation.Services;
 using IdentityApi::Knock.Identity.Api.Modules.Panel.Data;
+using IdentityApi::Knock.Identity.Api.Modules.Sesiones.Services;
 using Knock.IntegrationTest.Support;
 using Knock.SecurityTest.Support;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
@@ -30,10 +32,8 @@ public sealed class AccesoPanelYExportacionSecurityTests
     public async Task OnlyTheVerifier_OpensAndDecidesAnotherPersonsVerification_CA_053_03_CA_053_08()
     {
         await using var factory = await SecurityIdentityFactory.CreateAsync(PanelReportKit.HostSettings);
-        await using var app = factory.WithWebHostBuilder(builder =>
-            builder.ConfigureTestServices(services => services.AddSingleton<IVerificationPhotoLinks>(new FakePhotoLinks())));
+        await using var app = await PanelAppAsync(factory);
         using var client = app.CreateClient();
-        await app.Services.GetRequiredService<PanelAuditoriaStore>().EnsureIndexesAsync(CancellationToken.None);
         var owner = TokenForge.Sub();
         var id = await SeedVerificationAsync(factory, owner);
         var verifications = factory.Database.GetCollection<BsonDocument>("verificaciones");
@@ -54,7 +54,7 @@ public sealed class AccesoPanelYExportacionSecurityTests
             using var open = await SecureHttp.SendAsync(client, HttpMethod.Get, _verifications + id, bearer: token);
             using var decide = await SecureHttp.PostJsonAsync(client, _verifications + id + "/decision", new { decision = "aprobada" }, token);
 
-            await SecureHttp.AssertProblemAsync(open, status, owner, FakePhotoLinks.Host);
+            await SecureHttp.AssertProblemAsync(open, status, owner, "/fotos/");
             await SecureHttp.AssertProblemAsync(decide, status, owner);
         }
 
@@ -67,9 +67,49 @@ public sealed class AccesoPanelYExportacionSecurityTests
         using var allowedDecision = await PanelReportKit.SendAsync(client, HttpMethod.Post, _verifications + id + "/decision", verifier, new { decision = "aprobada" });
 
         allowedOpen.StatusCode.Should().Be(HttpStatusCode.OK, "el verificador sí abre");
-        (await allowedOpen.Content.ReadAsStringAsync()).Should().Contain(FakePhotoLinks.Host);
+        (await allowedOpen.Content.ReadAsStringAsync()).Should().Contain($"{_verifications}{id}/fotos/ine_frente?vence=");
         allowedDecision.StatusCode.Should().Be(HttpStatusCode.OK, "el verificador sí decide");
         (await verifications.Find(Builders<BsonDocument>.Filter.Eq("_id", id)).SingleAsync())["estado"].AsString.Should().Be("verificada");
+    }
+
+    [Fact]
+    public async Task OnlyTheVerifier_SeesAPhotoWithALiveSignedLink_AndItIsAudited_CA_053_F01_CA_053_F03_CA_053_F09()
+    {
+        await using var factory = await SecurityIdentityFactory.CreateAsync(PanelReportKit.HostSettings);
+        await using var app = await PanelAppAsync(factory);
+        using var client = app.CreateClient();
+        var owner = TokenForge.Sub();
+        var id = await SeedVerificationAsync(factory, owner);
+        var audit = factory.Database.GetCollection<BsonDocument>("panel_auditoria");
+        var viewed = Builders<BsonDocument>.Filter.Eq("evento", "verificacion_foto_vista") & Builders<BsonDocument>.Filter.Eq("recursoId", $"{id}:ine_frente");
+        var verifier = PanelReportKit.Token(await PanelReportKit.SeedPanelAccountAsync(app.Services, ["verificador"]));
+        var moderator = PanelReportKit.Token(await PanelReportKit.SeedPanelAccountAsync(app.Services, ["moderador"]));
+        using var open = await SecureHttp.SendAsync(client, HttpMethod.Get, _verifications + id, bearer: verifier);
+        var link = System.Text.Json.JsonElement.Parse(await open.Content.ReadAsStringAsync()).GetProperty("fotos")[0].GetProperty("url").GetString()!;
+        var tampered = link[..^1] + (link[^1] == '0' ? '1' : '0');
+        (string? Token, string Url, HttpStatusCode Status)[] refused =
+        [
+            (null, link, HttpStatusCode.Unauthorized),
+            (TokenForge.Valid(owner), link, HttpStatusCode.Unauthorized),
+            (moderator, link, HttpStatusCode.Forbidden),
+            (verifier, tampered, HttpStatusCode.Forbidden),
+        ];
+
+        foreach (var (token, url, status) in refused)
+        {
+            using var denied = await SecureHttp.SendAsync(client, HttpMethod.Get, url, bearer: token);
+
+            await SecureHttp.AssertProblemAsync(denied, status, owner);
+        }
+
+        (await audit.CountDocumentsAsync(viewed)).Should().Be(0, "nadie vio la foto");
+        using var seen = await SecureHttp.SendAsync(client, HttpMethod.Get, link, bearer: verifier);
+
+        seen.StatusCode.Should().Be(HttpStatusCode.OK);
+        seen.Content.Headers.ContentType!.MediaType.Should().Be("image/jpeg");
+        seen.Headers.CacheControl!.NoStore.Should().BeTrue();
+        (await seen.Content.ReadAsByteArrayAsync()).Should().Equal(FakePhotoReader.Photo);
+        (await audit.CountDocumentsAsync(viewed)).Should().Be(1, "queda registrado quién la vio");
     }
 
     [Fact]
@@ -98,6 +138,13 @@ public sealed class AccesoPanelYExportacionSecurityTests
         (await ownRead.Content.ReadAsStringAsync()).Should().Contain("en_preparacion");
     }
 
+    private static async Task<WebApplicationFactory<LoginService>> PanelAppAsync(SecurityIdentityFactory factory)
+    {
+        var app = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services => services.AddSingleton<IVerificationPhotoReader>(new FakePhotoReader())));
+        await app.Services.GetRequiredService<PanelAuditoriaStore>().EnsureIndexesAsync(CancellationToken.None);
+        return app;
+    }
+
     private static async Task<ObjectId> SeedVerificationAsync(SecurityIdentityFactory factory, string owner)
     {
         var id = ObjectId.GenerateNewId();
@@ -122,12 +169,11 @@ public sealed class AccesoPanelYExportacionSecurityTests
         return id;
     }
 
-    private sealed class FakePhotoLinks : IVerificationPhotoLinks
+    private sealed class FakePhotoReader : IVerificationPhotoReader
     {
-        public const string Host = "almacen.invalid";
+        public static readonly byte[] Photo = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3];
 
-        public Task<IReadOnlyList<VerificationPhotoLink>> IssueAsync(string verificationId, IReadOnlyList<string> photoTypes, TimeSpan lifetime, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<VerificationPhotoLink>>(
-                [.. photoTypes.Select(type => new VerificationPhotoLink(type, $"https://{Host}/{verificationId}/{type}", DateTime.UtcNow + lifetime))]);
+        public Task<VerificationPhotoContent?> ReadAsync(string verificationId, string photoType, CancellationToken cancellationToken) =>
+            Task.FromResult<VerificationPhotoContent?>(new VerificationPhotoContent(Photo, "image/jpeg"));
     }
 }

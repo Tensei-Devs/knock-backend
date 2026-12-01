@@ -80,9 +80,9 @@ public sealed class Spec045CambioDeOficioEntregaTests
         handler.Sent.Should().BeEmpty();
     }
 
-    private sealed record Posted(string Path, string Body, string Token);
+    internal sealed record Posted(string Path, string Body, string Token);
 
-    private sealed class Capture(HttpStatusCode answer) : HttpMessageHandler
+    internal sealed class Capture(HttpStatusCode answer) : HttpMessageHandler
     {
         public List<Posted> Sent { get; } = [];
 
@@ -94,7 +94,7 @@ public sealed class Spec045CambioDeOficioEntregaTests
         }
     }
 
-    private sealed class Factory(HttpMessageHandler handler) : IHttpClientFactory
+    internal sealed class Factory(HttpMessageHandler handler) : IHttpClientFactory
     {
         public HttpClient CreateClient(string name) => new(handler, disposeHandler: false) { BaseAddress = new Uri("http://identity.test") };
     }
