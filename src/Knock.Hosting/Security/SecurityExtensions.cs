@@ -1,3 +1,4 @@
+using Knock.Hosting.Http;
 using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.Extensions.Options;
 
@@ -12,7 +13,7 @@ public static class SecurityExtensions
     public static WebApplicationBuilder AddKnockSecurity(this WebApplicationBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
-        builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+        builder.WebHost.ConfigureKestrel(options => options.ApplyKnockLimits());
         builder.Services.AddOptions<SecuritySettings>()
             .BindConfiguration(SecuritySettings.SectionName)
             .ValidateOnStart();
