@@ -12,7 +12,7 @@ public sealed class Spec046PropioHttpTests
 {
     private static readonly string[] _days = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"];
 
-    private static async Task<(string Sub, string Id)> RegisterAsync(Spec020Host host)
+    internal static async Task<(string Sub, string Id)> RegisterAsync(Spec020Host host)
     {
         var sub = Guid.NewGuid().ToString("D");
         using var response = await host.SendAsync(HttpMethod.Post, "/api/v1/tecnicos", sub, new Dictionary<string, object?>

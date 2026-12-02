@@ -133,21 +133,7 @@ internal sealed class AccountStore(
                             .Inc(Fields.VersionField, 1);
                         await Users.UpdateOneAsync(transaction, _filter.Eq(Fields.IdField, ObjectId.Parse(userId)), update, cancellationToken: token);
                         var open = OpenSessionsExcept(userId, currentSessionId, now);
-                        var ids = (await Sessions.Find(transaction, open, _findOptions)
-                                .Project(Builders<BsonDocument>.Projection.Include(Fields.IdField))
-                                .ToListAsync(token))
-                            .Select(document => document[Fields.IdField].AsObjectId)
-                            .ToList();
-                        if (ids.Count > 0)
-                        {
-                            await Sessions.UpdateManyAsync(
-                                transaction,
-                                _filter.In(Fields.IdField, ids),
-                                Builders<BsonDocument>.Update.Set(Fields.RevokedField, true),
-                                cancellationToken: token);
-                        }
-
-                        return ids.Select(id => id.ToString()).ToList();
+                        return await RevokeOpenSessionsAsync(transaction, open, token);
                     },
                     cancellationToken: cancellationToken);
                 return (PhoneChangeOutcome.Changed, revoked);
@@ -453,15 +439,7 @@ internal sealed class AccountStore(
                         await Database.GetCollection<BsonDocument>(_addressesCollection).DeleteManyAsync(transaction, _filter.Eq(Fields.UserIdField, owner), cancellationToken: token);
                         await Database.GetCollection<BsonDocument>(_homeAndCarCollection).DeleteManyAsync(transaction, _filter.Eq(Fields.UserIdField, userId), cancellationToken: token);
                         var open = _filter.And(_filter.Eq(Fields.UserIdField, owner), _filter.Eq(Fields.RevokedField, false));
-                        var ids = (await Sessions.Find(transaction, open, _findOptions).Project(Builders<BsonDocument>.Projection.Include(Fields.IdField)).ToListAsync(token))
-                            .Select(document => document[Fields.IdField].AsObjectId)
-                            .ToList();
-                        if (ids.Count > 0)
-                        {
-                            await Sessions.UpdateManyAsync(transaction, _filter.In(Fields.IdField, ids), Builders<BsonDocument>.Update.Set(Fields.RevokedField, true), cancellationToken: token);
-                        }
-
-                        return (IReadOnlyList<string>?)[.. ids.Select(id => id.ToString())];
+                        return (IReadOnlyList<string>?)await RevokeOpenSessionsAsync(transaction, open, token);
                     },
                     cancellationToken: cancellationToken);
             }
@@ -506,6 +484,19 @@ internal sealed class AccountStore(
             _filter.And(_filter.Eq(Fields.IdField, ObjectId.Parse(userId)), _filter.Eq(Fields.StateField, AccountStates.Deleting)),
             Builders<BsonDocument>.Update.Set(Fields.StateField, AccountStates.Deleted).Set(UpdatedAtField, new BsonDateTime(now)).Inc(Fields.VersionField, 1),
             cancellationToken: cancellationToken);
+
+    private async Task<List<string>> RevokeOpenSessionsAsync(IClientSessionHandle transaction, FilterDefinition<BsonDocument> open, CancellationToken token)
+    {
+        var ids = (await Sessions.Find(transaction, open, _findOptions).Project(Builders<BsonDocument>.Projection.Include(Fields.IdField)).ToListAsync(token))
+            .Select(document => document[Fields.IdField].AsObjectId)
+            .ToList();
+        if (ids.Count > 0)
+        {
+            await Sessions.UpdateManyAsync(transaction, _filter.In(Fields.IdField, ids), Builders<BsonDocument>.Update.Set(Fields.RevokedField, true), cancellationToken: token);
+        }
+
+        return ids.Select(id => id.ToString()).ToList();
+    }
 
     private static FilterDefinition<BsonDocument> OpenSessionsExcept(string userId, string currentSessionId, DateTime now) =>
         _filter.And(

@@ -15,22 +15,6 @@ public sealed class Spec046DejarDeSerTecnicoTests
 {
     private const string _route = "/api/v1/tecnicos/me";
 
-    private static async Task<(string Sub, string Id)> RegisterAsync(Spec020Host host)
-    {
-        var sub = Guid.NewGuid().ToString("D");
-        using var response = await host.SendAsync(HttpMethod.Post, "/api/v1/tecnicos", sub, new Dictionary<string, object?>
-        {
-            ["nombre"] = "Ana Pruebas",
-            ["oficios"] = new[] { Spec020Host.Plumbing },
-            ["atencion"] = "domicilio",
-            ["radioKm"] = 5,
-            ["coloniaId"] = host.ColoniaId.ToString(),
-            ["aceptaTerminos"] = true,
-        });
-        response.StatusCode.Should().Be(HttpStatusCode.Created);
-        return (sub, (await Spec020Host.ReadAsync(response)).GetProperty("id").GetString()!);
-    }
-
     private static Task<HttpResponseMessage> DeleteAsync(Spec020Host host, string sub, object? body = null) =>
         host.SendAsync(HttpMethod.Delete, _route, sub, body ?? new { confirmacion = "ELIMINAR" });
 
@@ -47,7 +31,7 @@ public sealed class Spec046DejarDeSerTecnicoTests
     public async Task Quita_El_Perfil_Retira_Cotizaciones_Cancela_Visitas_Y_Deja_Los_Avisos_CA_046_E01()
     {
         await using var host = await Spec020Host.StartAsync();
-        var (sub, id) = await RegisterAsync(host);
+        var (sub, id) = await Spec046PropioHttpTests.RegisterAsync(host);
         var client = Guid.NewGuid().ToString("D");
         var request = ObjectId.GenerateNewId();
         await host.Database.GetCollection<BsonDocument>("solicitudes").InsertOneAsync(new BsonDocument { { "_id", request }, { "clienteId", client }, { "estado", "cotizando" } });
@@ -79,7 +63,7 @@ public sealed class Spec046DejarDeSerTecnicoTests
     public async Task Una_Cuenta_Sin_Perfil_Responde_404_Y_Repetir_No_Duplica_Avisos_CA_046_E03_CA_046_E04()
     {
         await using var host = await Spec020Host.StartAsync();
-        var (sub, _) = await RegisterAsync(host);
+        var (sub, _) = await Spec046PropioHttpTests.RegisterAsync(host);
 
         using var withoutProfile = await DeleteAsync(host, host.ClientSub);
         using var first = await DeleteAsync(host, sub);
@@ -96,7 +80,7 @@ public sealed class Spec046DejarDeSerTecnicoTests
     public async Task Sin_La_Confirmacion_Responde_422_Y_Con_Una_Visita_En_Curso_409_CA_046_E01()
     {
         await using var host = await Spec020Host.StartAsync();
-        var (sub, id) = await RegisterAsync(host);
+        var (sub, id) = await Spec046PropioHttpTests.RegisterAsync(host);
         await SeedVisitAsync(host, Guid.NewGuid().ToString("D"), sub, ObjectId.Parse(id), "en_curso");
 
         using var unconfirmed = await DeleteAsync(host, sub, new { confirmacion = "eliminar" });
@@ -112,7 +96,7 @@ public sealed class Spec046DejarDeSerTecnicoTests
     public async Task Quien_Dejo_De_Ser_Tecnico_Puede_Registrarse_De_Nuevo_Con_Un_Perfil_Nuevo_PRO_D02()
     {
         await using var host = await Spec020Host.StartAsync();
-        var (sub, oldId) = await RegisterAsync(host);
+        var (sub, oldId) = await Spec046PropioHttpTests.RegisterAsync(host);
         using (var deleted = await DeleteAsync(host, sub))
         {
             deleted.StatusCode.Should().Be(HttpStatusCode.NoContent);
