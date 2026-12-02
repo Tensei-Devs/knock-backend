@@ -45,10 +45,19 @@ internal static class AvisoCatalog
         ["cotizacion_final_respondida"] = new("Cotización final respondida", "Tu cotización final ya tiene respuesta. Revisa la visita.", "visita"),
         ["ajuste_precio_nuevo"] = new("Cambio de precio propuesto", "Te proponen un cambio de precio. Revísalo y responde antes de que venza.", "visita"),
         ["ajuste_precio_respondido"] = new("Cambio de precio respondido", "Tu propuesta de cambio de precio ya tiene respuesta. Revisa la visita.", "visita"),
+        [AvisoRules.AccountUnavailableEvent] = new("Cuenta no disponible", "Esta cuenta ya no está disponible", "inicio"),
+        [AvisoRules.TechnicianUnavailableEvent] = new("Técnico no disponible", "El técnico ya no está disponible", "inicio"),
+        [AvisoRules.VisitReminderEvent] = new("Recordatorio de visita", "Tienes una visita mañana", "visita"),
     }.ToFrozenDictionary(StringComparer.Ordinal);
+
+    private static readonly AvisoPlantilla _reminderOneHour = new("Recordatorio de visita", "Tu visita es en una hora", "visita");
 
     /// <summary>La plantilla del <paramref name="evento"/>, o <see langword="null"/> si no es del catálogo.</summary>
     public static AvisoPlantilla? Find(string evento) => _byEvent.GetValueOrDefault(evento);
+
+    /// <summary>La plantilla del <paramref name="evento"/> según las <paramref name="horas"/> de anticipación: solo <c>visita_recordatorio</c> tiene dos textos (24 horas «mañana», 1 hora «en una hora»).</summary>
+    public static AvisoPlantilla? Find(string evento, int? horas) =>
+        evento == AvisoRules.VisitReminderEvent && horas == 1 ? _reminderOneHour : Find(evento);
 
     /// <summary>Los eventos que tienen plantilla (todos los del catálogo salvo <c>sesion_revocada</c>).</summary>
     public static IReadOnlyCollection<string> Events => _byEvent.Keys;

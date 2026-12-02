@@ -43,6 +43,9 @@ internal static partial class AvisoRules
         ["cotizacion_final_respondida"] = "visitas",
         ["ajuste_precio_nuevo"] = "visitas",
         ["ajuste_precio_respondido"] = "visitas",
+        [AccountUnavailableEvent] = "sistema",
+        [TechnicianUnavailableEvent] = "sistema",
+        [VisitReminderEvent] = "visitas",
     };
 
     public const string SessionRevokedEvent = "sesion_revocada";
@@ -67,6 +70,24 @@ internal static partial class AvisoRules
 
     /// <summary>Aviso de seguridad de texto fijo a la cuenta cuando alguien pide recuperar su acceso con otro número (spec 039, SEL-03 a): categoría <c>seguridad</c>, no apagable, sin el número nuevo ni rol.</summary>
     public const string RecoveryRequestedEvent = "recuperacion_solicitada";
+
+    /// <summary>Aviso de texto fijo a la contraparte de una persona cuya cuenta se eliminó (spec 039, ELI-04; spec 037, PRE-02): categoría <c>sistema</c>, sin nombre ni datos; el rol es el de quien lo recibe.</summary>
+    public const string AccountUnavailableEvent = "cuenta_no_disponible";
+
+    /// <summary>Aviso de texto fijo al cliente cuando el técnico ya no está disponible (spec 039, ELI-04; spec 046, PRO-D01): categoría <c>sistema</c>.</summary>
+    public const string TechnicianUnavailableEvent = "tecnico_no_disponible";
+
+    /// <summary>Recordatorio de texto fijo de una visita confirmada (spec 050, REC-01; spec 037, PRE-02): categoría <c>visitas</c>, 24 horas o 1 hora antes según <c>horas</c>.</summary>
+    public const string VisitReminderEvent = "visita_recordatorio";
+
+    /// <summary>Horas de anticipación que acepta <see cref="VisitReminderEvent"/> (spec 054, TAR-03).</summary>
+    public static readonly IReadOnlyList<int> ReminderHours = [24, 1];
+
+    /// <summary>Categorías que la persona no puede apagar (spec 044, D-06 y enmienda del 2026-11-24).</summary>
+    private static readonly string[] _alwaysOnCategories = ["seguridad", "sistema"];
+
+    /// <summary>Categoría que viene apagada si la persona nunca eligió nada (spec 044, R-13).</summary>
+    private const string _offByDefaultCategory = "promociones";
 
     public const string ClientRole = "cliente";
 
@@ -100,6 +121,9 @@ internal static partial class AvisoRules
         ["cotizacion_final_respondida"] = TechnicianRole,
         ["ajuste_precio_nuevo"] = ClientRole,
         ["ajuste_precio_respondido"] = TechnicianRole,
+        [AccountUnavailableEvent] = null,
+        [TechnicianUnavailableEvent] = ClientRole,
+        [VisitReminderEvent] = null,
     };
 
     /// <summary>Si el evento es del catálogo cerrado (los de la carga v1 o <c>sesion_revocada</c>).</summary>
@@ -113,6 +137,14 @@ internal static partial class AvisoRules
 
     /// <summary>Los campos que la carga v1 puede llevar y ningún otro (R-04).</summary>
     public static readonly IReadOnlyList<string> PayloadFields = ["v", "tipo", "evento", "recurso", "aviso", "conversacion"];
+
+    /// <summary>
+    /// Si la persona quiere recibir el push de la <paramref name="category"/> (spec 037, PRE-01): seguridad y sistema siempre; si no, lo que guardó o el valor por omisión (promociones apagada, las demás
+    /// encendidas). Misma regla que <c>NoticeRules.Effective</c> de la spec 044, que este módulo no puede referenciar (CA-037-10).
+    /// </summary>
+    public static bool PreferenceEnabled(string category, IReadOnlyDictionary<string, bool>? stored) =>
+        _alwaysOnCategories.Contains(category, StringComparer.Ordinal)
+        || (stored is not null && stored.TryGetValue(category, out var value) ? value : !string.Equals(category, _offByDefaultCategory, StringComparison.Ordinal));
 
     public static bool TryGetType(string evento, out string tipo) => _typeByEvent.TryGetValue(evento ?? "", out tipo!);
 

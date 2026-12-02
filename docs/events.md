@@ -58,6 +58,8 @@ Mercado escribe cada evento en `outbox` en la misma transacción que el cambio d
 
 Si falta el destinatario o el recurso de una persona, se avisa a las demás y el mensaje queda `fallido`. Al encender la bandeja se entregan los eventos que sigan `pendiente`, sin filtro por antigüedad; no se reenvía `cotizacion_vencida` de los vencimientos que ya quedaron `entregado`.
 
+**Avisos nuevos del catálogo (spec 037, enmienda del 2026-12-01, PRE-02):** `cuenta_no_disponible` (categoría `sistema`, `rol` el de quien lo recibe; «Esta cuenta ya no está disponible»), `tecnico_no_disponible` (categoría `sistema`, `rol` `cliente`; «El técnico ya no está disponible») y `visita_recordatorio` (categoría `visitas`, ambos roles; el cuerpo lleva `horas` 24 o 1: «Tienes una visita mañana» o «Tu visita es en una hora»). Las preferencias de la categoría se consultan antes del push (PRE-01): con la categoría apagada el aviso se guarda y no hay push; `seguridad` y `sistema` no se apagan.
+
 **Limpieza (spec 054, R-11):** al quedar `entregado` o `hecha`, Mercado escribe `limpiarEn` a 14 días; al quedar `fallido` o `fallida`, a 90. Lo borra el índice TTL de `db/054`. Los documentos que ya estaban en un estado terminal sin ese campo no se rellenan.
 
 | Evento | Spec | Cuándo | `datos` |

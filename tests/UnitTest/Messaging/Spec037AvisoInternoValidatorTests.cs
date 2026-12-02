@@ -56,4 +56,23 @@ public sealed class Spec037AvisoInternoValidatorTests
     {
         _validator.Validate(new AvisoInterno("e1", "sesion_revocada", null, null, null, null)).IsValid.Should().BeFalse();
     }
+
+    [Theory]
+    [InlineData("visita_recordatorio", 24, true)]
+    [InlineData("visita_recordatorio", 1, true)]
+    [InlineData("visita_recordatorio", 5, false)]
+    [InlineData("visita_recordatorio", null, false)]
+    [InlineData("cuenta_no_disponible", 24, false)]
+    [InlineData("cuenta_no_disponible", null, true)]
+    public void VisitReminderNeedsItsHoursAndNoOtherTypeCarriesThem_CA_037_E01(string tipo, int? horas, bool valid)
+    {
+        _validator.Validate(new AvisoInterno("e1", tipo, "sub-1", "cliente", _resource, null, horas)).IsValid.Should().Be(valid);
+    }
+
+    [Fact]
+    public void TechnicianUnavailableGoesOnlyToTheClient_CA_037_E01()
+    {
+        _validator.Validate(new AvisoInterno("e1", "tecnico_no_disponible", "sub-1", "cliente", _resource, null)).IsValid.Should().BeTrue();
+        _validator.Validate(new AvisoInterno("e1", "tecnico_no_disponible", "sub-1", "tecnico", _resource, null)).IsValid.Should().BeFalse();
+    }
 }
