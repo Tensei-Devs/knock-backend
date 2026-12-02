@@ -140,8 +140,10 @@ public sealed class Spec060ColaApelacionesTests
 
         response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
         var raw = await response.Content.ReadAsStringAsync();
-        System.Text.Json.JsonElement.Parse(raw).GetProperty("errors").TryGetProperty(field, out _).Should().BeTrue();
-        raw.Should().NotContain(value);
+        var errors = System.Text.Json.JsonElement.Parse(raw).GetProperty("errors");
+        errors.TryGetProperty(field, out _).Should().BeTrue();
+        // Se revisan los errores y no el cuerpo entero: el traceId es hexadecimal al azar y puede contener «51».
+        errors.GetRawText().Should().NotContain(value);
     }
 
     [Fact]
