@@ -119,6 +119,8 @@ public class Spec053Tests
 
         public Task<DecidedReportParties?> FindPartiesAsync(ObjectId id, CancellationToken cancellationToken) => Task.FromResult(Parties);
 
+        public Task<ReportDetailRecord?> FindDetailAsync(ObjectId id, CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public string? Priority { get; private set; }
 
         public async Task<ReportDecisionStoreResult> DecideAsync(ReportDecisionRecord decision, Func<StoreTransaction, DecidedReportParties, Task<string>> applyEffects, Func<StoreTransaction, Task> writeAudit, CancellationToken cancellationToken)

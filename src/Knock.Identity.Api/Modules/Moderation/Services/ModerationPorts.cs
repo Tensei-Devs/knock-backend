@@ -42,6 +42,25 @@ internal sealed class NoVerificationBlobs : IVerificationBlobPurger
     public Task PurgeBlobsAsync(string verificationId, CancellationToken cancellationToken) => Task.CompletedTask;
 }
 
+/// <summary>
+/// Enlaces de lectura de la evidencia de un reporte (spec 053, PAN-02; spec 043, R-20): para cada imagen, su enlace y cuándo vence (de 5 minutos si la imagen es privada, spec 032, R-16). Quien emite el
+/// enlace lo registra como acceso.
+/// </summary>
+internal interface IReportEvidenceLinks
+{
+    Task<IReadOnlyList<ReportEvidenceLink>> CreateAsync(IReadOnlyList<string> evidenceIds, string requesterSub, CancellationToken cancellationToken);
+}
+
+/// <summary>
+/// Sin una vía hacia las imágenes de la evidencia no hay enlaces que entregar: el detalle trae la lista vacía y no inventa ninguno. Las imágenes de un reporte se guardan hoy como identificadores de 24
+/// hexadecimales que Mercado, dueño del almacenamiento de imágenes (spec 032), no conoce; mientras una spec no fije cómo se suben y se leen, ninguna implementación real reemplaza a esta.
+/// </summary>
+internal sealed class NoReportEvidenceLinks : IReportEvidenceLinks
+{
+    public Task<IReadOnlyList<ReportEvidenceLink>> CreateAsync(IReadOnlyList<string> evidenceIds, string requesterSub, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<ReportEvidenceLink>>([]);
+}
+
 /// <summary>Resultado de decidir una recuperación de acceso (spec 039).</summary>
 internal enum RecoveryDecisionOutcome
 {

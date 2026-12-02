@@ -8,8 +8,27 @@ using MongoDB.Driver;
 
 namespace Knock.Identity.Api.Modules.Moderation.Data;
 
-/// <summary>Un reporte en la cola: motivo y texto, nunca las personas ni sus datos (spec 053, R-19).</summary>
-internal sealed record QueuedReport(ObjectId Id, string Reason, string Text, string? Severity, string State, DateTime CreatedAt, int Rank, string? Priority = null);
+/// <summary>La referencia de un reporte (spec 043, R-20): qué solicitud, visita u opinión es; el texto y la función solo existen en un reporte de una respuesta del asistente (REP-IA-01).</summary>
+internal sealed record ReportReferenceRecord(string Kind, string? Id, string? Text = null, string? Function = null);
+
+/// <summary>La apelación de un reporte (spec 043, R-14; spec 060): de dónde viene, cuándo se presentó, si ya se resolvió y su texto, que solo sale en el detalle (spec 053, PAN-02).</summary>
+internal sealed record ReportAppealRecord(string Origin, DateTime PresentedAt, string? Decision, string Text);
+
+/// <summary>Un reporte en la cola: motivo y texto, nunca las personas ni sus datos (spec 053, R-19), con su referencia y su apelación (PAN-01).</summary>
+internal sealed record QueuedReport(
+    ObjectId Id,
+    string Reason,
+    string Text,
+    string? Severity,
+    string State,
+    DateTime CreatedAt,
+    int Rank,
+    string? Priority = null,
+    ReportReferenceRecord? Reference = null,
+    ReportAppealRecord? Appeal = null);
+
+/// <summary>El detalle de un reporte (spec 053, PAN-02): el reporte de la cola y los identificadores de su evidencia.</summary>
+internal sealed record ReportDetailRecord(QueuedReport Report, IReadOnlyList<string> EvidenceIds);
 
 /// <summary>Las dos partes del reporte decidido. Solo las usa el servicio para avisar a cada una sin revelar a la otra y para impedir que el moderador decida un reporte que lo involucra.</summary>
 internal sealed record DecidedReportParties(string ReporterId, string? ReportedId, string Reason);
@@ -27,6 +46,9 @@ internal sealed record ReportDecisionStoreResult(DecisionStoreOutcome Outcome, D
 internal interface IReportReviewStore
 {
     Task<IReadOnlyList<QueuedReport>> ListAsync(string? severity, IReadOnlyList<string> states, DateTime from, DateTime to, ReviewCursor? after, int take, CancellationToken cancellationToken);
+
+    /// <summary>El reporte completo para el panel (PAN-02); <see langword="null"/> si no existe.</summary>
+    Task<ReportDetailRecord?> FindDetailAsync(ObjectId id, CancellationToken cancellationToken);
 
     /// <summary>Las partes de un reporte pendiente, para negar la decisión si el moderador es una de ellas (spec 059, R-07). <see langword="null"/> si no existe.</summary>
     Task<DecidedReportParties?> FindPartiesAsync(ObjectId id, CancellationToken cancellationToken);
@@ -102,17 +124,62 @@ internal sealed class ReportReviewStore(
         var documents = await pipeline
             .Sort(Builders<BsonDocument>.Sort.Ascending(_rankField).Ascending(_createdField).Ascending(_idField))
             .Limit(take)
-            .Project(Builders<BsonDocument>.Projection.Include("motivo").Include("descripcion").Include(_severityField).Include(_stateField).Include(_createdField).Include(_rankField).Include(_priorityField))
+            .Project(Builders<BsonDocument>.Projection.Include("motivo").Include("descripcion").Include(_severityField).Include(_stateField).Include(_createdField).Include(_rankField).Include(_priorityField).Include("referencia.tipo").Include("referencia.id").Include("apelacion.origen").Include("apelacion.creadoEn").Include("apelacion.resuelta.decision"))
             .ToListAsync(cancellationToken);
-        return [.. documents.Select(d => new QueuedReport(
-            d[_idField].AsObjectId,
-            d["motivo"].AsString,
-            d["descripcion"].AsString,
-            d.TryGetValue(_severityField, out var s) && s.IsString ? s.AsString : null,
-            d[_stateField].AsString,
-            d[_createdField].ToUniversalTime(),
-            d[_rankField].ToInt32(),
-            d.TryGetValue(_priorityField, out var p) && p.IsString ? p.AsString : null))];
+        return [.. documents.Select(ToQueued)];
+    }
+
+    public async Task<ReportDetailRecord?> FindDetailAsync(ObjectId id, CancellationToken cancellationToken)
+    {
+        var d = await Reports.Find(_filter.Eq(_idField, id), new FindOptions { MaxTime = mongoOptions.Value.QueryMaxTime }).Limit(1).FirstOrDefaultAsync(cancellationToken);
+        if (d is null)
+        {
+            return null;
+        }
+
+        d[_rankField] = ReportSeverities.Rank(d.TryGetValue(_severityField, out var severity) && severity.IsString ? severity.AsString : null);
+        var evidence = d.TryGetValue("evidencia", out var list) && list.IsBsonArray ? [.. list.AsBsonArray.Where(x => x.IsString).Select(x => x.AsString)] : Array.Empty<string>();
+        return new ReportDetailRecord(ToQueued(d, withDetail: true), evidence);
+    }
+
+    private static QueuedReport ToQueued(BsonDocument d) => ToQueued(d, withDetail: false);
+
+    private static QueuedReport ToQueued(BsonDocument d, bool withDetail) => new(
+        d[_idField].AsObjectId,
+        d["motivo"].AsString,
+        d["descripcion"].AsString,
+        d.TryGetValue(_severityField, out var s) && s.IsString ? s.AsString : null,
+        d[_stateField].AsString,
+        d[_createdField].ToUniversalTime(),
+        d[_rankField].ToInt32(),
+        d.TryGetValue(_priorityField, out var p) && p.IsString ? p.AsString : null,
+        ToReference(d, withDetail),
+        ToAppeal(d, withDetail));
+
+    private static ReportReferenceRecord? ToReference(BsonDocument d, bool withDetail)
+    {
+        if (!d.TryGetValue("referencia", out var value) || value is not BsonDocument reference || !reference.TryGetValue("tipo", out var kind) || !kind.IsString)
+        {
+            return null;
+        }
+
+        string? Text(string name) => withDetail && reference.TryGetValue(name, out var item) && item.IsString ? item.AsString : null;
+        return new ReportReferenceRecord(kind.AsString, reference.TryGetValue("id", out var id) && id.IsString ? id.AsString : null, Text("texto"), Text("funcion"));
+    }
+
+    private static ReportAppealRecord? ToAppeal(BsonDocument d, bool withDetail)
+    {
+        if (!d.TryGetValue("apelacion", out var value) || value is not BsonDocument appeal)
+        {
+            return null;
+        }
+
+        var resolved = appeal.TryGetValue("resuelta", out var r) && r is BsonDocument document ? document : null;
+        return new ReportAppealRecord(
+            appeal.TryGetValue("origen", out var origin) && origin.IsString ? origin.AsString : "sesion",
+            appeal.TryGetValue("creadoEn", out var at) && at.IsValidDateTime ? at.ToUniversalTime() : DateTime.MinValue,
+            resolved is not null && resolved.TryGetValue("decision", out var decision) && decision.IsString ? decision.AsString : null,
+            withDetail && appeal.TryGetValue("texto", out var text) && text.IsString ? text.AsString : string.Empty);
     }
 
     public async Task<DecidedReportParties?> FindPartiesAsync(ObjectId id, CancellationToken cancellationToken)

@@ -117,6 +117,7 @@ internal static class ModerationErrorCodes
     public const string PhotoNotFoundCode = "photo_not_found";
     public const string PhotoLinkInvalidCode = "photo_link_invalid";
     public const string PhotoLinkExpiredCode = "photo_link_expired";
+    public const string InvalidReportIdCode = "invalid_report_id";
 }
 
 /// <summary>Nombres de los eventos de auditoría de esta spec (R-17 y R-22): sin celular, motivo ni datos de la persona.</summary>
@@ -127,6 +128,27 @@ internal static class ModerationAuditEvents
     public const string VerificationDecided = "verificacion_decidida";
     public const string RecoveryDecided = "recuperacion_decidida";
     public const string ReportDecided = "reporte_decidido";
+
+    /// <summary>El panel abrió el detalle de un reporte (spec 053, PAN-02): quién y qué reporte, nunca los textos.</summary>
+    public const string ReportViewed = "reporte_consultado";
+}
+
+/// <summary>
+/// Estado de la apelación de un reporte como lo ve el panel (spec 053, PAN-01): <c>aceptada</c> o <c>rechazada</c> según la resolución de la spec 060 y <c>pendiente</c> si no hay resolución guardada, que es el caso de
+/// toda apelación de origen <c>sesion</c>: esa se decide con REP-05 y su resultado es el estado del propio reporte.
+/// </summary>
+internal static class ReportAppealStates
+{
+    public const string Pending = "pendiente";
+    public const string Accepted = "aceptada";
+    public const string Rejected = "rechazada";
+
+    public static string From(string? decision) => decision switch
+    {
+        "aceptar" => Accepted,
+        "rechazar" => Rejected,
+        _ => Pending,
+    };
 }
 
 /// <summary>Reglas de entrada comunes de las colas y las decisiones (spec 053, R-16, R-18 y R-20).</summary>

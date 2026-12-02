@@ -24,6 +24,7 @@ public static class ModerationModuleExtensions
         services.TryAddSingleton<IRecoverySessionClosures, NoRecoverySessionClosures>();
         services.AddSingleton<IAccessRecoveryReviews, AccessRecoveryReviewStore>();
         services.TryAddSingleton<IReportDecisionEffects, ReportDecisionEffects>();
+        services.TryAddSingleton<IReportEvidenceLinks, NoReportEvidenceLinks>();
         services.AddSingleton<VerificationReviewService>();
         services.AddSingleton<ReportReviewService>();
         return services;
