@@ -25,6 +25,7 @@ internal static partial class AvisoRules
         ["visita_afectada"] = "visitas",
         [ReportDecidedEvent] = "sistema",
         [ReviewHiddenEvent] = "sistema",
+        [ReviewCreatedEvent] = "visitas",
         [TechnicianAbsentEvent] = "visitas",
         ["solicitud_cancelada"] = "cotizaciones",
         ["solicitud_vencida"] = "cotizaciones",
@@ -51,6 +52,9 @@ internal static partial class AvisoRules
     /// <summary>Aviso de texto fijo al técnico cuando una opinión suya se oculta (spec 061, R-07a): sin motivo ni datos de la opinión.</summary>
     public const string ReviewHiddenEvent = "opinion_oculta";
 
+    /// <summary>Aviso de texto fijo al técnico cuando recibe una opinión nueva (spec 051, AVI-01 y AVI-02): sin calificación, texto, fotos ni nombre de quien la escribió.</summary>
+    public const string ReviewCreatedEvent = "opinion_nueva";
+
     /// <summary>Aviso de texto fijo al técnico cuando el cliente reporta que no llegó a su visita (spec 064, R-07, R-08 y D-01): sin nombre ni datos del cliente ni de la visita, sin acusar y sin penalización.</summary>
     public const string TechnicianAbsentEvent = "tecnico_no_se_presento";
 
@@ -74,6 +78,7 @@ internal static partial class AvisoRules
         ["visita_afectada"] = ClientRole,
         [ReportDecidedEvent] = null,
         [ReviewHiddenEvent] = TechnicianRole,
+        [ReviewCreatedEvent] = TechnicianRole,
         [TechnicianAbsentEvent] = TechnicianRole,
         ["solicitud_cancelada"] = TechnicianRole,
         ["solicitud_vencida"] = ClientRole,

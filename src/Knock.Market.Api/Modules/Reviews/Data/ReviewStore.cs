@@ -177,7 +177,9 @@ internal sealed class ReviewStore(
                 }
 
                 await RecalculateAsync(transaction, review.TechnicianId, token);
-                await AddEventAsync(transaction, ReviewRules.CreatedEvent, id.ToString(), review.VisitId, review.TechnicianId, nowUtc, token);
+                var owner = await Technicians.Find(transaction, Builders<BsonDocument>.Filter.Eq(_id, review.TechnicianId), _find).Project(Builders<BsonDocument>.Projection.Include("usuarioId")).FirstOrDefaultAsync(token);
+                var ownerUserId = owner is not null && owner.TryGetValue("usuarioId", out var user) && user.IsString ? user.AsString : null;
+                await AddEventAsync(transaction, ReviewRules.CreatedEvent, id.ToString(), review.VisitId, review.TechnicianId, nowUtc, token, ownerUserId);
                 return id;
             }, cancellationToken: cancellationToken);
         }
@@ -375,7 +377,7 @@ internal sealed class ReviewStore(
     }
 
     /// <summary>Buzón de salida en la misma transacción; el evento solo lleva identificadores (R-19).</summary>
-    private async Task AddEventAsync(IClientSessionHandle session, string type, string aggregateId, ObjectId? visitId, ObjectId? technicianId, DateTime nowUtc, CancellationToken cancellationToken)
+    private async Task AddEventAsync(IClientSessionHandle session, string type, string aggregateId, ObjectId? visitId, ObjectId? technicianId, DateTime nowUtc, CancellationToken cancellationToken, string? technicianUserId = null)
     {
         var data = new BsonDocument();
         if (visitId is not null)
@@ -386,6 +388,12 @@ internal sealed class ReviewStore(
         if (technicianId is not null)
         {
             data.Add(_technician, technicianId.Value.ToString());
+        }
+
+        if (technicianUserId is not null)
+        {
+            // Solo identificadores: el aviso de opinión nueva (spec 051, AVI-01) necesita a quién entregarlo, nunca la calificación ni el texto.
+            data.Add("tecnicoUsuarioId", technicianUserId);
         }
 
         await database.GetCollection<BsonDocument>("outbox").InsertOneAsync(session, DocumentoDeBandeja.Nuevo($"{type}:{aggregateId}", type, aggregateId, data, nowUtc), cancellationToken: cancellationToken);
