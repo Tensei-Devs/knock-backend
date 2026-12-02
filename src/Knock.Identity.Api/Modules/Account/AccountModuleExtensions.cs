@@ -8,6 +8,7 @@ using Knock.Identity.Api.Modules.Account.Domain;
 using Knock.Identity.Api.Modules.Account.Services;
 using Knock.Identity.Api.Modules.HomeAndCar.Services;
 using Knock.Identity.Api.Modules.Moderation.Services;
+using Knock.Identity.Api.Modules.Sesiones.Services;
 using Knock.Identity.Api.Modules.Usuarios.Services;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
@@ -63,13 +64,23 @@ public static class AccountModuleExtensions
             client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
         });
         services.TryAddSingleton<IMessagingExport>(provider => provider.GetRequiredService<MessagingExportClient>());
+        services.TryAddSingleton<IMessagingDeletion>(provider => provider.GetRequiredService<MessagingExportClient>());
         services.AddExportStorage();
         services.AddSingleton<IExportNotice, OutboxExportNotice>();
         services.AddSingleton<LatestExportService>();
         services.AddSingleton<IManejadorDeTarea, PrepararExportacionHandler>();
         services.AddSingleton<PendingService>();
+        services.AddSingleton<IEliminacionesStore, EliminacionesStore>();
+        // Firebase Authentication (spec 039, FIR-04): con `Firebase:ServiceAccount` borra usuarios por UID; sin ella la eliminación completa responde 503 `firebase_unavailable` antes de borrar nada.
+        services.TryAddSingleton<IFirebaseUsers>(provider => string.IsNullOrWhiteSpace(provider.GetRequiredService<IConfiguration>()["Firebase:ServiceAccount"])
+            ? new UnconfiguredFirebaseUsers()
+            : new FirebaseUsers(provider.GetRequiredService<IConfiguration>()));
+        services.TryAddSingleton<IFirebaseAccountEraser, FirebaseAccountEraser>();
+        services.TryAddSingleton<IFirebaseUidRegistry, FirebaseUidRegistry>();
+        services.AddSingleton<AccountErasureService>();
         services.AddSingleton<AccountDeletionService>();
         services.AddSingleton<IManejadorDeTarea, EliminarCuentaHandler>();
+        services.AddSingleton<IManejadorDeTarea, VerificarEliminacionesHandler>();
         services.AddSingleton<IManejadorDeTarea, VencerRecuperacionHandler>();
         return services;
     }

@@ -17,6 +17,7 @@
 | T-10 | `docs/endpoints.md`, `docs/events.md`, contrato de Mensajería (con autorización) y `Memoria.md` | R-14, R-15 | T-08 | T-09 | Erick | hecha (conciliada 2026-11-25 contra `sprint-05` 4fe975ce, solo documentación): rutas de conversaciones en `docs/endpoints.md` y en `docs/rate-limit-matrix.md` (`conversaciones-crear` 20/h, `conversaciones-mensajes` 30/min, iguales a `MessagingRateLimits`), `MensajeNuevo` en `docs/events.md` y `docs/openapi.messaging.v1.json`; Memoria de KNOCK-73 |
 
 **Qué bloquea:** T-01 (Mercado) bloquea T-04 y todo el envío; la spec 031 bloquea la fusión de T-06 (no su desarrollo); la 026 fusionada bloquea T-08. **Qué va en paralelo:** T-01, T-02 y T-03 desde el primer día; T-06 (Guillermo) y T-07 (Erick) a la vez.
+| T-30 | **Persona eliminada (enmienda 2026-12-01, ELI-C01).** Conversaciones `cerrada_por_eliminacion` en solo lectura (409 `conversation_closed`), `personaEliminada` en lista y detalle, sin el nombre de la persona eliminada | ELI-C01 · CA-E01 | T-06 | — | por asignar | hecha (`ConversacionesStore.CloseForDeletionAsync`, `CuentaEliminadaService`; `Spec030PersonaEliminadaTests`) |
 
 ## Definición de terminado
 - Los criterios de aceptación de `spec.md` están cubiertos por pruebas en verde.

@@ -14,5 +14,12 @@ internal sealed class CatalogAccountEraser([FromKeyedServices(CatalogModuleExten
         await database.GetCollection<BsonDocument>("oficios_pedidos").DeleteManyAsync(owner, cancellationToken);
     }
 
+    public async Task<bool> HasDataAsync(string sub, CancellationToken cancellationToken)
+    {
+        var owner = Builders<BsonDocument>.Filter.Eq("usuarioId", sub);
+        return await database.GetCollection<BsonDocument>("listas_espera").Find(owner).Limit(1).AnyAsync(cancellationToken)
+            || await database.GetCollection<BsonDocument>("oficios_pedidos").Find(owner).Limit(1).AnyAsync(cancellationToken);
+    }
+
     public Task DissociateAsync(string sub, string pseudonym, CancellationToken cancellationToken) => Task.CompletedTask;
 }

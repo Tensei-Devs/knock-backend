@@ -50,6 +50,9 @@ internal static class MarketRateLimits
     /// <summary>Registro como técnico: 5 por hora por persona (spec 046, R-52).</summary>
     public const string RegisterTechnicianPolicy = "tecnicos-registro";
 
+    /// <summary>Eliminar el perfil de técnico: 3 por hora por persona (spec 046, PRO-D03).</summary>
+    public const string DeleteTechnicianPolicy = "tecnicos-eliminar";
+
     /// <summary>Mapa y Explorar: 60 por minuto por IP (spec 046, R-52); son públicos.</summary>
     public const string MapPolicy = "tecnicos-mapa";
     public const string ExplorePolicy = "tecnicos-explorar";
@@ -87,6 +90,7 @@ internal static class MarketRateLimits
                 .PerSubject(PriceAdjustmentPolicy, 10, TimeSpan.FromMinutes(1))
                 .PerSubject(AdjustmentDecisionPolicy, 20, TimeSpan.FromMinutes(1))
                 .PerSubject(RegisterTechnicianPolicy, 5, TimeSpan.FromHours(1))
+                .PerSubject(DeleteTechnicianPolicy, 3, TimeSpan.FromHours(1))
                 .PerClient(MapPolicy, MapPolicy, 60, TimeSpan.FromMinutes(1))
                 .PerClient(ExplorePolicy, ExplorePolicy, 60, TimeSpan.FromMinutes(1))
                 .PerSubject(AssistantAiPolicy, 10, TimeSpan.FromMinutes(1))

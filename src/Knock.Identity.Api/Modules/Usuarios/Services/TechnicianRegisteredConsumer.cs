@@ -40,7 +40,6 @@ internal sealed class TechnicianRegisteredConsumer(ITechnicianMarkStore store, P
     public async Task ConsumeAsync(TechnicianRegisteredEventBody evento, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(evento);
-        await store.MarkTechnicianAsync(evento.UsuarioId!, clock.GetUtcNow().UtcDateTime, cancellationToken);
-        _ = await cache.TryForgetAsync(evento.UsuarioId!, cancellationToken);
+        await TechnicianMark.ApplyAsync(store, cache, clock, evento.UsuarioId!, marked: true, cancellationToken);
     }
 }

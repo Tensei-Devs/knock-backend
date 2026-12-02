@@ -37,6 +37,12 @@ internal sealed class FakeMarketAccountClient : IMarketAccountClient
         return Task.CompletedTask;
     }
 
+    public Task<bool> IsDeletionPendingAsync(string sub, CancellationToken cancellationToken)
+    {
+        EnsureUp();
+        return Task.FromResult(false);
+    }
+
     private void EnsureUp()
     {
         if (Down)

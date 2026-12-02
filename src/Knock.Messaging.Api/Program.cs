@@ -12,6 +12,7 @@ using Knock.Messaging.Api.Modules.Avisos;
 using Knock.Messaging.Api.Modules.Bloqueos;
 using Knock.Messaging.Api.Modules.Chat;
 using Knock.Messaging.Api.Modules.Conversaciones;
+using Knock.Messaging.Api.Modules.Cuenta;
 using Knock.Messaging.Api.Modules.Moderation;
 using Knock.Messaging.Api.Modules.Notices;
 using Serilog;
@@ -55,6 +56,8 @@ builder.Services.AddAvisosModule();
 builder.Services.AddNoticesModule();
 // Spec 043 (R-23): proyección mínima de bloqueos alimentada por los eventos de Identidad.
 builder.Services.AddBloqueosModule();
+// Spec 039 (ELI-02): borrado y verificación de lo de una persona eliminada.
+builder.Services.AddCuentaModule();
 
 var app = builder.Build();
 

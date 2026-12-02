@@ -14,6 +14,8 @@ internal sealed class AvisoInternoValidator : AbstractValidator<AvisoInterno>
         RuleFor(request => request.EventoId).NotEmpty().MaximumLength(_maxIdentifier).Must(value => value is null || !value.Contains('|', StringComparison.Ordinal))
             .WithMessage("Invalid event id.");
         RuleFor(request => request.Tipo).Must(value => AvisoRules.IsCatalogType(value) && value != AvisoRules.NewMessageEvent).WithMessage("Invalid type.");
+        RuleFor(request => request.Horas).Must((request, hours) => request.Tipo == AvisoRules.VisitReminderEvent ? hours is { } h && AvisoRules.ReminderHours.Contains(h) : hours is null)
+            .WithMessage("Invalid hours.");
         When(request => request.Tipo == AvisoRules.SessionRevokedEvent, () =>
             RuleFor(request => request.Sid).NotEmpty().MaximumLength(_maxIdentifier).WithMessage("Invalid session."));
         When(request => request.Tipo != AvisoRules.SessionRevokedEvent && AvisoRules.IsCatalogType(request.Tipo), () =>

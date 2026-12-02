@@ -150,6 +150,12 @@ variable "enable_push" {
   default     = false
 }
 
+variable "enable_firebase_user_deletion" {
+  description = "Enciende el borrado del usuario en Firebase Authentication al eliminar una cuenta (spec 039, FIR-04): entrega a Identidad el secreto `fcm-service-account` (el mismo de Mensajería) como `Firebase__ServiceAccount` y su permiso de lectura. Requiere que esa cuenta de servicio tenga el rol «Firebase Authentication Admin». Apagado por omisión: la eliminación completa responde 503 `firebase_unavailable` antes de borrar nada."
+  type        = bool
+  default     = false
+}
+
 variable "enable_verification_storage" {
   description = "Enciende el almacenamiento de las fotos de verificación (`Verificacion:Blob:Habilitado`, spec 025 R-08 y ADR-007) y da a Identidad `Storage Blob Data Contributor` solo sobre `verificaciones-cuarentena` y `verificaciones`. Requiere esos contenedores aplicados en `deploy/infra`. Apagado por omisión: Identidad falla cerrado (503)."
   type        = bool
