@@ -81,7 +81,7 @@ public partial class SesionesIndexesAndLimitTests
                 Keys: IndexKeyRegex().Matches(m.Groups["key"].Value).Select(k => k.Groups[1].Value).ToArray(),
                 Unique: m.Groups["opts"].Value.Contains("unique: true", StringComparison.Ordinal),
                 Expire: ExpireRegex().Match(m.Groups["opts"].Value) is { Success: true } e ? int.Parse(e.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : (int?)null,
-                Name: Regex.Match(m.Groups["opts"].Value, "name:\\s*\"([^\"]+)\"").Groups[1].Value))
+                Name: IndexNameRegex().Match(m.Groups["opts"].Value).Groups[1].Value))
             .ToList();
         var actual = new Dictionary<string, Dictionary<string, BsonDocument>>
         {
