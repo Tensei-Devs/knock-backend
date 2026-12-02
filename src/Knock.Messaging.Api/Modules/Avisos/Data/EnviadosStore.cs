@@ -36,8 +36,10 @@ internal sealed class EnviadosStore(IMongoDatabase database) : IEnviadosStore
             ["resultado"] = "pendiente",
             ["creadoEn"] = new BsonDateTime(DateTime.UtcNow),
         };
-        for (var attempt = 1; ; attempt++)
+        var attempt = 0;
+        while (true)
         {
+            attempt++;
             try
             {
                 await _sent.InsertOneAsync(document, cancellationToken: cancellationToken);
