@@ -120,5 +120,5 @@ No aplica: la pila del CI arranca con bases vacías y se destruye con `down -v` 
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-20
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
-- [ ] Enmienda 2026-12-02 (trazabilidad de TC-BUG-001-04) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-02 (trazabilidad de TC-BUG-001-04) — nombre: José Julián Hernández Hernández fecha: 2026-12-02
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Firmada (tras el merge)

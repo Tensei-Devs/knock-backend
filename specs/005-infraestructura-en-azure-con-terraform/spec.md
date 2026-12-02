@@ -94,5 +94,5 @@ No expone endpoints. Interfaces que fija: variables de Terraform (réplicas, tam
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - [x] Enmienda 2026-11-30 (trazabilidad por comando) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
-- [ ] Enmienda 2026-12-02 (trazabilidad de CA-01 y CA-02) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-02 (trazabilidad de CA-01 y CA-02) — nombre: José Julián Hernández Hernández fecha: 2026-12-02
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
