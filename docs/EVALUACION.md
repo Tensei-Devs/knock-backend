@@ -26,7 +26,7 @@ Comprobado en vivo el 2-dic, sin sesión: `/health`, `/health/ready` y `/api/v1/
 | Load balancer | El ingreso integrado de Container Apps reparte entre réplicas; no hay un balanceador aparte y con una sola réplica no hay reparto. | `deploy/modules/service/` |
 | IaC | Terraform (`deploy/infra`, `deploy/database`, `deploy/apps`, `deploy/edge` y `deploy/modules`). Crear la infraestructura y desplegar son pasos separados; eliminar lo desplegado y la infraestructura se hace con `terraform destroy` según los pasos documentados, sin un flujo automático ni una ejecución registrada. El pipeline no ejecuta `terraform apply`. | `deploy/README.md`, `.github/workflows/ci-deploy.yml` |
 | SSL/TLS | HTTPS termina en el ingreso de Container Apps y HTTP responde 301 a HTTPS. El gateway envía `Strict-Transport-Security` (comprobado el 2-dic). Dev corre como `Development`; Redis va sin TLS en la red interna. | `src/Knock.Hosting/Security/`, `deploy/apps/variables.tf` |
-| CDN de imágenes | **No hay CDN desplegado.** El módulo de Front Door existe, pero la suscripción lo rechazó. | `docs/memoria/2026-11-21-KNOCK-296-cdn-no-desplegado.md` |
+| CDN de imágenes | **Requisito escrito no cumplido: no hay CDN desplegado.** El módulo de Front Door existe, pero la suscripción lo rechazó. | `docs/memoria/2026-11-21-KNOCK-296-cdn-no-desplegado.md` |
 | Observabilidad | Application Insights, Log Analytics, una alerta métrica de peticiones fallidas, OpenTelemetry y registros con Serilog con redacción de datos sensibles. No se ha comprobado que la alerta se dispare. | `deploy/modules/shared/`, `src/Knock.Hosting/` |
 | IA en el producto | Asistente sobre Azure OpenAI y sugerencia de oficio a partir de una foto sobre Azure AI Vision, con respaldo por plantillas o palabras. El 1-dic ambos respondieron desde un teléfono contra dev. No es un agente autónomo y **no se entrena un modelo propio** (ningún proyecto referencia ML.NET). | `deploy/apps/main.tf`, `src/Knock.Market.Api/` |
 | Moderación | Content Safety habilitado en Market y Mensajería de dev, incluida la moderación del chat. **No se ha probado en vivo** que una foto indebida se rechace. | `src/Knock.Market.Api/Modules/Moderation/`, `src/Knock.Messaging.Api/` |
@@ -93,7 +93,7 @@ Fuera de esa cuenta: `/health` del gateway, `/health/ready` y el hub `/hubs/chat
 |---|---|---|---|---|---|
 | Numeradas | 67 | 1336 | 1282 | 43 | 11 |
 
-Sin verificación: 004 CA-02; 005 CA-01 y CA-02; 008 CA-03; 014 CA-03; 020 CA-E01 a CA-E05, y 052 CA-23. Varios tienen una enmienda de trazabilidad firmada que espera su fusión (#527); el 004 CA-02 (revisión obligatoria en las ramas) **no se cumple** hasta configurar las reglas. Las specs de defectos e históricas no se volvieron a medir.
+Sin verificación: 004 CA-02; 005 CA-01 y CA-02; 008 CA-03; 014 CA-03; 020 CA-E01 a CA-E05, y 052 CA-23. Varios tienen una enmienda de trazabilidad firmada que ya está fusionada en `sprint-05` (#527; las cifras de esta tabla son anteriores); el 004 CA-02 (revisión obligatoria en las ramas) **no se cumple** hasta configurar las reglas. Las specs de defectos e históricas no se volvieron a medir.
 
 ## Pruebas
 
@@ -115,6 +115,39 @@ Métodos declarados en el código de `4069be4b` (un `Theory` ejecuta varios caso
 Cobertura combinada del CI: **76.6 % de líneas y 66.9 % de ramas** (mínimos: 60 % y 50 %). SonarCloud mide aparte (90.3 % en `main`) y no se comparan.
 
 **Mutación (Stryker):** informativa, no bloquea; no hay una puntuación del proyecto completo (sin medir). Además existen pruebas de humo en `tests/smoke/` y guiones k6 en `tests/perf/`, que el CI no ejecuta; no hay resultados de carga contra la nube (sin medir).
+
+## Decisiones, alcance, riesgos y pendientes
+
+### Decisiones de arquitectura
+
+- Inteligencia artificial con servicios de la nube: la sugerencia de oficio usa Azure AI Vision y el asistente usa Azure OpenAI. El requisito escrito (punto 19) permite usar las funciones de la nube elegida y pide crear las propias solo si la nube no las ofrece; por eso no entrenamos un modelo propio.
+- Redis dentro del entorno de contenedores, sin TLS interno: no tiene ingreso externo, exige contraseña guardada en Key Vault y no persiste datos. El tráfico entre los servicios y Redis viaja sin cifrar dentro del entorno.
+- Base de datos con acceso de red público filtrado: el plan gratuito no incluye red privada. Toda conexión exige credenciales y TLS, cada servicio tiene su propia cadena en Key Vault con permisos por secreto y el cortafuegos del clúster solo admite los servicios de Azure y las direcciones de administración.
+- Firma de tokens con llave compartida (HS256): la llave vive en Key Vault y el panel usa una llave distinta de la de la aplicación. No usamos llaves asimétricas.
+
+### Alcance de la evaluación
+
+- Requisito escrito que no cumplimos: publicar las imágenes en la CDN de la nube (punto 15). La suscripción de estudiante y el costo cero no incluyen CDN; las imágenes se sirven desde el almacenamiento de Azure con caché larga.
+- Controles de nuestra matriz que no encontramos en los requisitos escritos ni en las preguntas de evaluación: cortafuegos de aplicaciones web y prueba de penetración independiente. Siguen como no cumplidos en la matriz. Sí hacemos análisis estático, de dependencias, de secretos y de contenedores, un escaneo dinámico básico, límites de peticiones y validación de entradas, que no equivalen a una prueba de penetración.
+- Textos legales: son parte del alcance académico, están publicados y no tienen revisión de un profesional del derecho.
+
+### Riesgos residuales
+
+- Un componente comprometido dentro del entorno de contenedores podría observar el tráfico a Redis.
+- La base depende de las credenciales y de las reglas del cortafuegos: una credencial filtrada podría usarse desde una dirección permitida.
+- Quien obtenga la llave compartida podría firmar tokens; la mitigación es su custodia y rotación.
+- Si Redis se reinicia, una sesión cerrada puede seguir válida hasta 15 minutos.
+- Sin cortafuegos de aplicaciones ni prueba de penetración puede haber fallos que los análisis automáticos no detecten.
+
+### Pendientes de validación y cierre (temporales)
+
+- Publicación final en la rama principal, despliegue y comprobación de los cuatro servicios.
+- Cambio de infraestructura para eliminar cuentas en Firebase.
+- Recorrido completo en teléfono físico.
+- Activar y validar App Check y los demás controles del teléfono.
+- Reglas de protección obligatoria de las ramas.
+- Dos instancias por servicio, el paso de eliminación del despliegue como ejecución registrada y la tabla de versionamiento por escrito.
+- Cifras finales de SonarCloud.
 
 ## Avance del proyecto
 
