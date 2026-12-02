@@ -71,18 +71,28 @@ internal sealed partial class AccessRecoveryService(
         }
 
         var createdAt = timeProvider.GetUtcNow().UtcDateTime;
+        var recentActivity = await store.HasRecentActivityAsync(account.Id, createdAt - RecoveryRules.RecentActivityWindow, createdAt, cancellationToken);
         var created = await store.CreateRecoveryCaseIfNoneOpenAsync(
             new RecoveryCase(
                 account.Id,
                 phones.Protect(identity.PhoneNumber, account.Id),
                 newHash,
                 input.Type,
-                createdAt),
+                createdAt)
+            {
+                RecentActivity = recentActivity,
+            },
             cancellationToken);
         if (created)
         {
             // Un caso sin decidir vence a los 7 días (R-21): la tarea se programa solo con el caso nuevo; reintentos de la misma petición no duplican nada.
             await outbox.EnqueueRecoveryExpiryAsync(account.Id, createdAt, cancellationToken);
+
+            // SEL-03 a: la cuenta recibe un aviso de seguridad de texto fijo, sin el número nuevo; el evento es determinista por caso, así que repetirlo no duplica el aviso.
+            if (await store.FindOpenRecoveryIdAsync(account.Id, cancellationToken) is { } recoveryId)
+            {
+                await outbox.EnqueueRecoveryRequestedNoticeAsync(account.Sub, recoveryId, cancellationToken);
+            }
         }
 
         LogCase(logger, created);

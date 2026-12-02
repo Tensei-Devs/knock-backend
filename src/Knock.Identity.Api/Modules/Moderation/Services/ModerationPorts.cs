@@ -82,6 +82,32 @@ internal interface IAccessRecoveryReviews
     Task<RecoveryDecisionOutcome> DecideAsync(ObjectId id, bool approved, string deciderSub, Func<StoreTransaction, Task> writeAudit, CancellationToken cancellationToken);
 }
 
+/// <summary>El caso de recuperación tal como lo abre el panel (spec 053, VER-04; spec 039, SEL-01 y SEL-03): sin fotos, sin biometría y sin el número nuevo.</summary>
+internal sealed record RecoveryDetailRecord(
+    ObjectId Id,
+    string OwnerSub,
+    string AccountType,
+    string State,
+    DateTime CreatedAt,
+    bool RecentActivity,
+    string? VerificationState,
+    DateTime? VerifiedAt,
+    DateTime? ExecuteAfter);
+
+/// <summary>Lectura de un caso de recuperación para abrirlo en el panel (spec 039, SEL-01 y SEL-03).</summary>
+internal interface IAccessRecoveryDetails
+{
+    /// <summary><see langword="null"/> si no existe un caso con ese identificador.</summary>
+    Task<RecoveryDetailRecord?> FindDetailAsync(ObjectId id, CancellationToken cancellationToken);
+}
+
+/// <summary>Ejecuta las recuperaciones aprobadas que esperan sus 24 horas (spec 039, SEL-03 c; tarea <c>EjecutarRecuperacion</c> de la spec 054).</summary>
+internal interface IRecoveryExecution
+{
+    /// <summary><see langword="true"/> si cambió el número y cerró las sesiones; <see langword="false"/> si el caso ya no espera (lo rechazó el titular, venció o ya se ejecutó) o su plazo no se cumple.</summary>
+    Task<bool> ExecuteWaitingAsync(ObjectId id, CancellationToken cancellationToken);
+}
+
 /// <summary>Sin la spec 039 la cola de recuperaciones está vacía y ningún identificador es una recuperación.</summary>
 internal sealed class NoAccessRecoveryReviews : IAccessRecoveryReviews
 {

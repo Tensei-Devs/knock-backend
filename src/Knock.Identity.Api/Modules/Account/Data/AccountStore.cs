@@ -39,6 +39,7 @@ internal sealed class AccountStore(
     public const string LastExportField = "exportacionUltima";
     public const string NewPhoneField = "celularNuevoProtegido";
     public const string RecoveryTypeField = "tipo";
+    public const string RecentActivityField = "actividadReciente";
 
     private const int _maxWriteConflictAttempts = 6;
     private const int _maxConsentAttempts = 5;
@@ -175,6 +176,7 @@ internal sealed class AccountStore(
                 { "hashVersion", recoveryCase.NewPhoneHash.KeyVersion },
             })
             .SetOnInsert(RecoveryTypeField, recoveryCase.Type)
+            .SetOnInsert(RecentActivityField, recoveryCase.RecentActivity)
             .SetOnInsert(Fields.CreatedAtField, created)
             .SetOnInsert(UpdatedAtField, created);
         var open = _filter.And(
@@ -187,6 +189,42 @@ internal sealed class AccountStore(
             new FindOneAndUpdateOptions<BsonDocument> { IsUpsert = true, ReturnDocument = ReturnDocument.Before, MaxTime = mongoOptions.Value.QueryMaxTime },
             cancellationToken);
         return before is null;
+    }
+
+    public async Task<bool> HasRecentActivityAsync(string userId, DateTime since, DateTime now, CancellationToken cancellationToken) =>
+        await Sessions.Find(
+                _filter.Eq(Fields.UserIdField, ObjectId.Parse(userId))
+                & _filter.Eq("revocada", false)
+                & _filter.Gt("venceEn", new BsonDateTime(now))
+                & _filter.Gte("ultimaActividad", new BsonDateTime(since)),
+                _findOptions)
+            .Project(Builders<BsonDocument>.Projection.Include("_id")).Limit(1).AnyAsync(cancellationToken);
+
+    public async Task<string?> FindOpenRecoveryIdAsync(string userId, CancellationToken cancellationToken)
+    {
+        var open = await Recoveries.Find(_filter.Eq(Fields.UserIdField, ObjectId.Parse(userId)) & _filter.Eq(Fields.StateField, RecoveryStates.Pending), _findOptions)
+            .Project(Builders<BsonDocument>.Projection.Include("_id")).Limit(1).FirstOrDefaultAsync(cancellationToken);
+        return open?["_id"].AsObjectId.ToString();
+    }
+
+    public async Task<RecoveryRejectOutcome> RejectRecoveryByHolderAsync(string userId, string recoveryId, DateTime now, CancellationToken cancellationToken)
+    {
+        if (!ObjectId.TryParse(recoveryId, out var id))
+        {
+            return RecoveryRejectOutcome.NotFound;
+        }
+
+        var owned = _filter.And(_filter.Eq("_id", id), _filter.Eq(Fields.UserIdField, ObjectId.Parse(userId)));
+        var rejected = await Recoveries.UpdateOneAsync(
+            owned & _filter.In(Fields.StateField, new[] { RecoveryStates.Pending, RecoveryStates.ApprovedWaiting }),
+            Builders<BsonDocument>.Update.Set(Fields.StateField, RecoveryStates.RejectedByHolder).Set("rechazadoPorTitularEn", new BsonDateTime(now)).Set(UpdatedAtField, new BsonDateTime(now)),
+            cancellationToken: cancellationToken);
+        if (rejected.ModifiedCount == 1)
+        {
+            return RecoveryRejectOutcome.Rejected;
+        }
+
+        return await Recoveries.Find(owned, _findOptions).Limit(1).AnyAsync(cancellationToken) ? RecoveryRejectOutcome.NotPending : RecoveryRejectOutcome.NotFound;
     }
 
     public async Task<bool> ExpireRecoveryAsync(string userId, long createdAtSeconds, DateTime now, CancellationToken cancellationToken)

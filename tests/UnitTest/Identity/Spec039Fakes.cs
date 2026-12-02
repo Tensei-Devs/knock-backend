@@ -61,6 +61,14 @@ internal sealed class Spec039Outbox : IAccountOutbox
         return Task.CompletedTask;
     }
 
+    public List<(string Sub, string RecoveryId)> RecoveryNotices { get; } = [];
+
+    public Task EnqueueRecoveryRequestedNoticeAsync(string accountSub, string recoveryId, CancellationToken cancellationToken)
+    {
+        RecoveryNotices.Add((accountSub, recoveryId));
+        return Task.CompletedTask;
+    }
+
     public List<(string UserId, DateTime CreatedAt)> RecoveryExpiryTasks { get; } = [];
 
     public Task EnqueueRecoveryExpiryAsync(string userId, DateTime createdAt, CancellationToken cancellationToken)

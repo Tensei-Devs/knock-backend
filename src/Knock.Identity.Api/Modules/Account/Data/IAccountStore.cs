@@ -31,6 +31,18 @@ internal interface IAccountStore
     /// </summary>
     Task<bool> CreateRecoveryCaseIfNoneOpenAsync(RecoveryCase recoveryCase, CancellationToken cancellationToken);
 
+    /// <summary>Si la cuenta tiene al menos una sesión no revocada ni vencida con <c>ultimaActividad</c> desde <paramref name="since"/> (spec 039, SEL-03 b).</summary>
+    Task<bool> HasRecentActivityAsync(string userId, DateTime since, DateTime now, CancellationToken cancellationToken);
+
+    /// <summary>Identificador del caso <c>pendiente</c> de la persona, para el aviso <c>recuperacion_solicitada</c>; <c>null</c> si no hay.</summary>
+    Task<string?> FindOpenRecoveryIdAsync(string userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// La persona titular rechaza su caso <c>pendiente</c> o <c>aprobada_en_espera</c>: pasa a <c>rechazado_por_titular</c> en una sola operación condicionada al estado. <see cref="RecoveryRejectOutcome.NotFound"/> si el caso
+    /// no existe o no es de esa persona (no se distingue); <see cref="RecoveryRejectOutcome.NotPending"/> si ya se ejecutó, venció o se decidió (spec 039, SEL-03).
+    /// </summary>
+    Task<RecoveryRejectOutcome> RejectRecoveryByHolderAsync(string userId, string recoveryId, DateTime now, CancellationToken cancellationToken);
+
     /// <summary>
     /// Pasa a <c>vencida</c> el caso <c>pendiente</c> de la persona creado en el segundo Unix <paramref name="createdAtSeconds"/> (spec 039, R-21; tarea <c>VencerRecuperacion</c>). Falso si ya se decidió
     /// o no existe: la tarea es idempotente.

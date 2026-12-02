@@ -74,7 +74,23 @@ internal sealed class PhotoRoute
     public string? Firma { get; set; }
 }
 
-internal sealed record VerificationDetail(string Id, string Tipo, string Nivel, string Estado, DateTime EnviadaEn, IReadOnlyList<VerificationPhotoLink> Fotos);
+/// <summary>Verificación de la persona técnica de un caso de recuperación: estado y fecha, nunca fotos ni biometría (spec 039, SEL-01).</summary>
+internal sealed record RecoveryVerificationInfo(string Estado, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateTime? VerificadaEn);
+
+/// <summary>
+/// Detalle de una verificación o de un caso de recuperación. Un caso de recuperación no trae fotos; trae <c>ActividadReciente</c> (sí o no, sin fechas ni dispositivos), la verificación de la persona técnica y, si espera
+/// sus 24 horas, <c>EjecutaDespuesDe</c> (spec 039, SEL-01 y SEL-03).
+/// </summary>
+internal sealed record VerificationDetail(
+    string Id,
+    string Tipo,
+    string Nivel,
+    string Estado,
+    DateTime EnviadaEn,
+    IReadOnlyList<VerificationPhotoLink> Fotos,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? ActividadReciente = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RecoveryVerificationInfo? Verificacion = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateTime? EjecutaDespuesDe = null);
 
 /// <summary>Cuerpo de <c>POST /admin/verificaciones/{id}/decision</c> (R-08 y R-18). Ningún campo acepta el identificador de otra persona (R-23).</summary>
 internal sealed class VerificationDecisionBody

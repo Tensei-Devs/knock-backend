@@ -32,6 +32,7 @@ internal static partial class AvisoRules
         ["cotizacion_vencida"] = "cotizaciones",
         [NewMessageEvent] = "mensajes",
         [ExportReadyEvent] = "sistema",
+        [RecoveryRequestedEvent] = "seguridad",
         ["reprogramacion_propuesta"] = "visitas",
         ["visita_reprogramada"] = "visitas",
         ["reprogramacion_sin_cambio"] = "visitas",
@@ -64,6 +65,9 @@ internal static partial class AvisoRules
     /// <summary>Aviso de texto fijo y sin enlace de que la exportación de los datos propios está lista (spec 039, R-22, enmienda del 2026-11-23): no distingue rol; la app pide el enlace al abrirlo.</summary>
     public const string ExportReadyEvent = "exportacion_lista";
 
+    /// <summary>Aviso de seguridad de texto fijo a la cuenta cuando alguien pide recuperar su acceso con otro número (spec 039, SEL-03 a): categoría <c>seguridad</c>, no apagable, sin el número nuevo ni rol.</summary>
+    public const string RecoveryRequestedEvent = "recuperacion_solicitada";
+
     public const string ClientRole = "cliente";
 
     public const string TechnicianRole = "tecnico";
@@ -85,6 +89,7 @@ internal static partial class AvisoRules
         ["cotizacion_vencida"] = TechnicianRole,
         [NewMessageEvent] = null,
         [ExportReadyEvent] = null,
+        [RecoveryRequestedEvent] = null,
         ["reprogramacion_propuesta"] = null,
         ["visita_reprogramada"] = null,
         ["reprogramacion_sin_cambio"] = null,
@@ -104,7 +109,7 @@ internal static partial class AvisoRules
     /// <summary>Si <paramref name="rol"/> corresponde a <paramref name="tipo"/> (R-11).</summary>
     public static bool RoleMatches(string tipo, string? rol) =>
         _roleByEvent.TryGetValue(tipo, out var expected)
-        && (rol is null ? tipo is ReportDecidedEvent or ExportReadyEvent : rol is ClientRole or TechnicianRole && (expected is null || expected == rol));
+        && (rol is null ? tipo is ReportDecidedEvent or ExportReadyEvent or RecoveryRequestedEvent : rol is ClientRole or TechnicianRole && (expected is null || expected == rol));
 
     /// <summary>Los campos que la carga v1 puede llevar y ningún otro (R-04).</summary>
     public static readonly IReadOnlyList<string> PayloadFields = ["v", "tipo", "evento", "recurso", "aviso", "conversacion"];

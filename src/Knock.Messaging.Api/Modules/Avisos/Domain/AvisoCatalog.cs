@@ -33,6 +33,7 @@ internal static class AvisoCatalog
         ["solicitud_vencida"] = new("Solicitud vencida", "Tu solicitud venció sin que eligieras una cotización.", "solicitud"),
         ["cotizacion_vencida"] = new("Cotización vencida", "Una de tus cotizaciones venció.", "cotizacion"),
         [AvisoRules.NewMessageEvent] = new("Mensaje nuevo", "Tienes un mensaje nuevo.", "conversacion"),
+        [AvisoRules.RecoveryRequestedEvent] = new("Recuperación de acceso solicitada", "Alguien pidió recuperar el acceso a tu cuenta con otro número. Si no fuiste tú, recházalo.", "recuperacion"),
         [AvisoRules.ExportReadyEvent] = new("Tu exportación está lista", "Ya está lista la exportación de tus datos. Ábrela desde la app para descargarla.", "exportacion"),
         ["reprogramacion_propuesta"] = new("Propuesta de nueva fecha", "Te proponen cambiar la fecha de una visita. Responde antes de que venza.", "visita"),
         ["visita_reprogramada"] = new("Visita reprogramada", "Cambió la fecha de una visita. Revísala en la app.", "visita"),

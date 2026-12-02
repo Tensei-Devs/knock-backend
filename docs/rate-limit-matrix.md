@@ -214,7 +214,7 @@ Todas las políticas con nombre usan el contador compartido en Redis con respald
 | `exportaciones-ultima` | `MeExportacionesController` (GET `ultima`) | 30 por hora (valor propuesto) | `sub` |
 | `eliminacion` | `MeEliminacionController` | 5 por hora | `sub` |
 | `bloqueos` | `BloqueosController` (POST y DELETE) | 30 por hora | `sub` |
-| `reportes` | `ReportesController` (crear y apelar) | 10 por hora | `sub` |
+| `reportes` | `ReportesController` (crear y apelar) y `MeRecuperacionesController` (rechazo del titular, spec 039 SEL-03) | 10 por hora | `sub` |
 | `seguridad-leer` | `BloqueosController` y `ReportesController` (lecturas propias) | 120 por minuto | `sub` |
 | `verificacion-crear` | `MeVerificacionController` | 3 por hora | `sub` |
 | `panel-lectura` | `AdminVerificacionesController` (cola, VER-03), `AdminReportesController` (cola, REP-04, y detalle, PAN-02) y `AdminApelacionesController` (lista, APE-01) | 120 por minuto | `sid` del token del panel |

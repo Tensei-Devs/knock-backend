@@ -25,7 +25,8 @@ internal sealed partial class VerificationReviewService(
     IPanelApi panel,
     ITrustApi trust,
     TimeProvider clock,
-    ILogger<VerificationReviewService> logger)
+    ILogger<VerificationReviewService> logger,
+    IAccessRecoveryDetails? recoveryDetails = null)
 {
     /// <summary>VER-03: la cola, de la más antigua a la más reciente, con el estado <c>en_revision</c> por omisión y los últimos 30 días (R-16).</summary>
     public async Task<VerificationQueuePage> ListAsync(VerificationQueueQuery query, CancellationToken cancellationToken)
@@ -48,12 +49,33 @@ internal sealed partial class VerificationReviewService(
     public async Task<VerificationDetail> OpenAsync(ReviewActor actor, string id, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(actor);
+        if (await store.FindAsync(ObjectId.Parse(id), cancellationToken) is null && recoveryDetails is not null && await recoveryDetails.FindDetailAsync(ObjectId.Parse(id), cancellationToken) is { } recovery)
+        {
+            return await OpenRecoveryAsync(actor, id, recovery, cancellationToken);
+        }
+
         var verification = await FindViewableAsync(actor, id, cancellationToken);
 
         // La auditoría va antes que los enlaces: si no se puede registrar quién los abrió, nadie los recibe (R-17 y R-22).
         await panel.RecordActionAsync(ModerationAuditEvents.VerificationOpened, PanelApiAuditValues.ResultAllowed, actor.Sub, actor.Sid, PanelApiPermissions.VerificationReview, id, cancellationToken);
         IReadOnlyList<VerificationPhotoLink> issued = [.. verification.PhotoTypes.Select(type => tickets.Issue(actor.Sub, id, type))];
         return new VerificationDetail(id, ReviewKinds.Identity, verification.Level, verification.State, verification.SentAt, issued);
+    }
+
+    /// <summary>
+    /// Abre un caso de recuperación (spec 039, SEL-01 y SEL-03): estado, si la cuenta tuvo actividad reciente (sí o no), la verificación de la persona técnica (estado y fecha) y, si espera sus 24 horas, cuándo se ejecuta.
+    /// Nunca fotos ni biometría ni el número nuevo. Quien decide no puede ser la persona de la cuenta (D-05); la apertura se audita antes de entregar el detalle.
+    /// </summary>
+    private async Task<VerificationDetail> OpenRecoveryAsync(ReviewActor actor, string id, RecoveryDetailRecord recovery, CancellationToken cancellationToken)
+    {
+        if (string.Equals(actor.Sub, recovery.OwnerSub, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new DomainException(DomainErrorKind.Forbidden, "A person cannot review their own recovery.", CommonErrorCodes.SelfReview);
+        }
+
+        await panel.RecordActionAsync(ModerationAuditEvents.VerificationOpened, PanelApiAuditValues.ResultAllowed, actor.Sub, actor.Sid, PanelApiPermissions.VerificationReview, id, cancellationToken);
+        var verification = recovery.VerificationState is { } state ? new RecoveryVerificationInfo(state, recovery.VerifiedAt) : null;
+        return new VerificationDetail(id, ReviewKinds.Recovery, recovery.AccountType, recovery.State, recovery.CreatedAt, [], recovery.RecentActivity, verification, recovery.ExecuteAfter);
     }
 
     /// <summary>
