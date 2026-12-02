@@ -391,6 +391,24 @@ Las pruebas citan el caso como `CA_039_NN` en el nombre (para `python scripts/sd
 - **Decisiones tomadas sin consulta:** reutilizar la misma cuenta de servicio de FCM en lugar de crear otra (alternativa: una cuenta propia con el rol mínimo de administrador de usuarios, que exige crear y rotar otra llave).
 - **No cambia:** la baja con 7 días ni la eliminación del perfil de técnico.
 
+## Nota de enmienda (2026-12-01, UID exacto de Firebase)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (UID exacto de Firebase)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** José confirmó el 2026-12-02 que la cuenta de servicio de Firebase tiene los roles necesarios y pidió que el borrado se ligue **al UID exacto** de la persona, para que un número reasignado nunca borre a otra cuenta. **Sustituye FIR-02 y la parte de búsqueda por celular de FIR-03** de la enmienda «borrado en Firebase Authentication».
+- **UID-01 · Guardar el UID:** Identidad guarda en la cuenta los UID de Firebase (`firebaseUids`, hasta 5, cifrados con el cifrado de campos que ya usa) de los ID tokens que **verifica**: en el registro y el inicio de sesión (`POST /auth/firebase`), en el cambio de número (`/me/cambio-numero/confirmar`, que agrega el UID del número nuevo sin quitar el anterior), al aprobarse una recuperación de acceso y en la re-autenticación de la eliminación. Un UID repetido no se vuelve a agregar. Ningún registro ni evento lo lleva.
+- **UID-02 · Borrar por UID, nunca por celular:** la eliminación completa llama `DeleteUserAsync(uid)` para **cada UID guardado**. Un usuario que ya no existe en Firebase se da por borrado. El celular de la cuenta no se usa para decidir qué usuario de Firebase borrar, de modo que un número reasignado a otra persona no puede provocar el borrado de otra cuenta. Los reintentos usan siempre los mismos UID.
+- **UID-03 · Cuentas anteriores sin UID guardado:** como el `sub` se deriva del UID de la primera entrada (`UserIdDerivation.Derive`), único camino permitido: buscar por celular (`GetUserByPhoneNumberAsync`) y borrar **solo si `Derive(uid)` coincide con el `sub` de la cuenta**. Si no coincide (número reasignado, cambio de número anterior a esta enmienda), no se borra nada: se deja el registro `firebase_sin_coincidencia` (nivel `Warning`, solo `usuarioId`), el paso se da por resuelto para no bloquear la eliminación y la revisión queda para soporte.
+- **UID-04 · «Eliminar ahora» y el UID:** si la solicitud trae `firebaseIdToken`, su UID verificado se agrega a la cuenta antes de ejecutar la eliminación (solo si ya estaba guardado o si `Derive(uid)` coincide con el `sub`).
+- **UID-05 · Solo el perfil de técnico:** no se toca ningún UID ni usuario de Firebase (spec 046).
+- **UID-06 · Qué se conserva:** los UID guardados se borran con la cuenta en el mismo paso en que se borra el celular, después de confirmar Firebase.
+- **UID-07 · Aviso de privacidad (1.2):** agrega que Knock guarda el identificador de autenticación de Firebase de la cuenta mientras exista, para poder eliminarlo, y lo borra con ella.
+- **CA-E12:** Dada una cuenta cuyo número fue reasignado a otro usuario de Firebase, cuando se elimina, entonces el usuario nuevo no se borra.
+- **CA-E13:** Dada una cuenta con UID guardado, cuando se elimina aunque el celular ya no coincida, entonces se borra ese UID y los reintentos usan el mismo.
+- **CA-E14:** Dada una cuenta anterior sin UID, cuando el celular da un usuario cuyo `Derive` coincide con el `sub`, entonces se borra; si no coincide, no se borra nada y queda `firebase_sin_coincidencia`.
+- **CA-E15:** Dado un cambio de número, cuando se confirma, entonces la cuenta conserva el UID anterior y agrega el nuevo.
+- **CA-E16:** Dado cualquier registro o evento, cuando se inspecciona, entonces no contiene un UID de Firebase.
+- **No cambia:** la baja con 7 días, la confirmación por servicio ni FIR-01, FIR-04 y FIR-05.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
@@ -400,4 +418,5 @@ Las pruebas citan el caso como `CA_039_NN` en el nombre (para `python scripts/sd
 - [x] Enmienda 2026-12-01 (sin comparación de selfie) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - [x] Enmienda 2026-12-01 (eliminar ahora y verificación) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - [x] Enmienda 2026-12-01 (borrado en Firebase Authentication) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
+- [ ] Enmienda 2026-12-01 (UID exacto de Firebase) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
