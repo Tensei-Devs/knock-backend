@@ -14,6 +14,8 @@ name: ci-deploy
 #   los cuatro servicios (CA-03 de la spec 007; autorizado por el Tech Lead el 2026-11-10). Costo cero: solo
 #   az CLI en el runner, sin recursos ni secretos nuevos. Todo se busca dentro de RESOURCE_GROUP.
 # - Un despliegue a la vez (grupo de concurrencia fijo): dos fusiones seguidas se encolan, no corren en paralelo.
+# - KNOCK-288: cada imagen publicada se firma sin llave (cosign, OIDC de GitHub) con su SBOM atestado, y el despliegue
+#   verifica la firma de este workflow en main antes de actualizar.
 # - Acciones fijadas por SHA (scripts/ci/pin_actions.py).
 
 on:
@@ -171,6 +173,36 @@ jobs:
       - name: "Push a ACR (etiqueta: SHA completo del commit)"
         if: needs.detect.outputs[matrix.salida] == 'true'
         run: docker push "${IMAGEN}"
+      # KNOCK-288: firma sin llave (OIDC de GitHub) de la imagen publicada, por digest, y atestación de su SBOM.
+      - name: Digest de la imagen publicada
+        id: digest
+        if: needs.detect.outputs[matrix.salida] == 'true'
+        run: |
+          set -euo pipefail
+          digest="$(docker inspect --format '{{index .RepoDigests 0}}' "${IMAGEN}")"
+          [[ "$digest" =~ @sha256:[0-9a-f]{64}$ ]] || { echo "::error::No se obtuvo el digest de ${IMAGEN}"; exit 1; }
+          echo "ref=${digest}" >> "$GITHUB_OUTPUT"
+      - name: Instalar cosign
+        if: needs.detect.outputs[matrix.salida] == 'true'
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Firmar la imagen
+        if: needs.detect.outputs[matrix.salida] == 'true'
+        env:
+          REF: ${{ steps.digest.outputs.ref }}
+        run: cosign sign --yes "$REF"
+      - name: SBOM de la imagen publicada (CycloneDX) y atestación
+        if: needs.detect.outputs[matrix.salida] == 'true'
+        env:
+          REF: ${{ steps.digest.outputs.ref }}
+          NOMBRE: ${{ matrix.imagen }}
+        run: |
+          set -euo pipefail
+          mkdir -p sbom
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/sbom:/sbom" \
+            ghcr.io/aquasecurity/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c \
+            image --format cyclonedx --output "/sbom/${NOMBRE}.cdx.json" --quiet "${IMAGEN}"
+          jq -e '.bomFormat == "CycloneDX" and ((.components // []) | length > 0)' "sbom/${NOMBRE}.cdx.json" > /dev/null
+          cosign attest --yes --type cyclonedx --predicate "sbom/${NOMBRE}.cdx.json" "$REF"
 
   deploy:
     name: Desplegar en Container Apps
@@ -190,6 +222,21 @@ jobs:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Instalar cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Verificar la firma de las imágenes que se van a desplegar
+        env:
+          CAMBIOS: ${{ toJSON(needs.detect.outputs) }}
+          IDENTIDAD: https://github.com/${{ github.repository }}/.github/workflows/ci-deploy.yml@refs/heads/main
+        run: |
+          set -euo pipefail
+          az acr login --name "${ACR_NAME}" --output none
+          for svc in gateway identity messaging market; do
+            [ "$(jq -r --arg s "$svc" '.[$s]' <<<"$CAMBIOS")" = "true" ] || continue
+            cosign verify --certificate-identity "$IDENTIDAD" --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+              "${ACR_REGISTRY}/knock-$svc:${SHA}" > /dev/null
+            echo "::notice::firma verificada de knock-$svc:${SHA}"
+          done
       - name: Actualizar la imagen de los servicios que cambiaron
         env:
           CAMBIOS: ${{ toJSON(needs.detect.outputs) }}
@@ -300,6 +347,27 @@ jobs:
           for svc in gateway identity messaging market; do
             if ! az acr repository show --name "${ACR_NAME}" --image "knock-$svc:${IMAGE_TAG}" --output none 2>/dev/null; then
               echo "::error::knock-$svc:${IMAGE_TAG} no existe en ${ACR_NAME}: no se despliega nada"; exit 1
+            fi
+          done
+      - name: Instalar cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      # Las imágenes anteriores a la firma no la tienen: para revertir a una de ellas hay que definir a propósito la variable
+      # PERMITIR_REVERSION_SIN_FIRMA=true y quitarla después.
+      - name: Verificar la firma de las cuatro imágenes
+        env:
+          IDENTIDAD: https://github.com/${{ github.repository }}/.github/workflows/ci-deploy.yml@refs/heads/main
+          SIN_FIRMA: ${{ vars.PERMITIR_REVERSION_SIN_FIRMA }}
+        run: |
+          set -euo pipefail
+          az acr login --name "${ACR_NAME}" --output none
+          for svc in gateway identity messaging market; do
+            if cosign verify --certificate-identity "$IDENTIDAD" --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+              "${ACR_REGISTRY}/knock-$svc:${IMAGE_TAG}" > /dev/null; then
+              echo "::notice::firma verificada de knock-$svc:${IMAGE_TAG}"
+            elif [ "$SIN_FIRMA" = "true" ]; then
+              echo "::warning::knock-$svc:${IMAGE_TAG} sin firma válida: se permite por PERMITIR_REVERSION_SIN_FIRMA"
+            else
+              echo "::error::knock-$svc:${IMAGE_TAG} sin firma válida: no se despliega nada"; exit 1
             fi
           done
       - name: Desplegar la etiqueta en los cuatro servicios
