@@ -373,6 +373,24 @@ Las pruebas citan el caso como `CA_039_NN` en el nombre (para `python scripts/sd
 - **Decisiones tomadas sin consulta:** (1) la verificación la hace cada servicio con una ruta interna propia, sin tocar la base de otro; (2) la eliminación inmediata ejecuta primero y confirma después, en lugar de esperar a todos antes de borrar; (3) la contraparte recibe un aviso en lugar de un correo.
 - **No cambia:** la baja con 7 días de gracia ni su cancelación.
 
+## Nota de enmienda (2026-12-01, borrado en Firebase Authentication)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (borrado en Firebase Authentication)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-02: la eliminación definitiva incluye el registro de la persona en Firebase Authentication. **Sustituye ELI-06** de la enmienda «eliminar ahora y verificación».
+- **FIR-01 · Qué se borra:** al ejecutar una eliminación completa (inmediata o al vencer la gracia), Identidad borra el usuario de Firebase Authentication del proyecto de Knock con el SDK de administración (`FirebaseAdmin`, paquete que Identidad ya usa para validar tokens). **Quien solo elimina su perfil de técnico (spec 046) conserva su usuario de Firebase y su acceso como cliente.**
+- **FIR-02 · Cómo se ubica:** Identidad no guarda el UID de Firebase (el `sub` se deriva de él y no se puede invertir). Por eso el borrado se hace **antes** de borrar el celular: Identidad descifra el celular de la cuenta, busca al usuario por número (`GetUserByPhoneNumberAsync`) y lo borra por UID (`DeleteUserAsync`). Si Firebase responde que el usuario no existe, se considera borrado (idempotente). El celular cifrado de la cuenta **solo se borra después** de confirmar el borrado en Firebase; mientras tanto la cuenta está `eliminando` e inutilizable (sin sesiones, sin inicio de sesión posible).
+- **FIR-03 · Confirmación y reintentos:** el borrado en Firebase es una condición más del servicio `identidad` en la confirmación por servicio (ELI-02): `identidad` no pasa a `confirmado` hasta que Firebase confirme y el celular se haya borrado. Un fallo (red, cuota, 5xx) deja la cuenta `eliminando` y la tarea `VerificarEliminaciones` (spec 054) lo reintenta. Un 403 de Firebase (permiso insuficiente) se registra como `Error` con el código, sin credenciales ni datos personales, y no se descarta.
+- **FIR-04 · Credencial:** la cuenta de servicio de Firebase Admin que ya usa Mensajería para FCM (`fcm-service-account` en Key Vault) se entrega a Identidad como secreto de la Container App (variable `Firebase__ServiceAccount`, del mismo secreto de Key Vault, sin copias ni valores en el repositorio ni en los registros). Es una variable de configuración nueva en Terraform (`enable_firebase_user_deletion`, apagada por omisión) que solo agrega la referencia al secreto y el permiso de lectura sobre ese secreto; sin ella, la eliminación completa responde 503 `firebase_unavailable` antes de borrar nada (falla cerrado). La cuenta de servicio necesita permiso para administrar usuarios de Firebase Authentication (rol «Firebase Authentication Admin», incluido en el rol predeterminado de Firebase Admin SDK).
+- **FIR-05 · Registros:** ningún registro, evento ni auditoría lleva el celular ni el UID; solo `usuarioId`, el resultado y el código de error.
+- **FIR-06 · Aviso de privacidad (1.2):** agrega que al eliminar la cuenta también se elimina el registro de autenticación en Firebase (Google). La página `/eliminar-cuenta/` lo menciona.
+- **CA-E07:** Dada una cuenta con usuario en Firebase, cuando se elimina por completo, entonces el usuario de Firebase ya no existe, el celular cifrado se borró después de ese paso y la eliminación no se completa antes.
+- **CA-E08:** Dado un fallo de Firebase, cuando corre la tarea, entonces la cuenta sigue `eliminando`, conserva su celular cifrado hasta lograrlo y se reintenta.
+- **CA-E09:** Dado un usuario que ya no existe en Firebase, cuando se reintenta, entonces el paso se da por hecho sin error.
+- **CA-E10:** Dado quien elimina solo su perfil de técnico, cuando termina, entonces su usuario de Firebase sigue existiendo y puede iniciar sesión como cliente.
+- **CA-E11:** Dado `enable_firebase_user_deletion` apagado, cuando se pide una eliminación completa, entonces responde 503 `firebase_unavailable` y no borra nada.
+- **Decisiones tomadas sin consulta:** reutilizar la misma cuenta de servicio de FCM en lugar de crear otra (alternativa: una cuenta propia con el rol mínimo de administrador de usuarios, que exige crear y rotar otra llave).
+- **No cambia:** la baja con 7 días ni la eliminación del perfil de técnico.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
@@ -381,4 +399,5 @@ Las pruebas citan el caso como `CA_039_NN` en el nombre (para `python scripts/sd
 - [x] Enmienda 2026-11-26 (rutas internas) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - [x] Enmienda 2026-12-01 (sin comparación de selfie) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - [x] Enmienda 2026-12-01 (eliminar ahora y verificación) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
+- [ ] Enmienda 2026-12-01 (borrado en Firebase Authentication) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
