@@ -3,7 +3,7 @@
 #   terraform -chdir=deploy/apps init -backend=false
 #   terraform -chdir=deploy/apps test -var-file=envs/evaluacion.tfvars -var resource_group_name=rg-prueba -var subscription_id=00000000-0000-0000-0000-000000000000 -var image_tag=prueba
 # El perfil se reconoce por `var.aspnetcore_environment` (Production = evaluacion; Development = dev), asi que un archivo sirve a los dos.
-# Discrepancia anotada: la spec pide 1 replica en dev, pero por decision de #277 dev escala a cero (min 0, max 1); aqui dev se prueba con max = 1.
+# La spec pide 1 replica en dev; desde KNOCK-296 dev.tfvars fija min = max = 1 (antes escalaba a cero por #277). Aqui dev se prueba con max = 1.
 
 mock_provider "azurerm" {}
 

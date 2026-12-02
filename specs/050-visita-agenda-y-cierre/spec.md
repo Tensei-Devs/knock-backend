@@ -346,9 +346,23 @@ Las pruebas citan el caso como `CA_050_NN` en el nombre (para `python scripts/sd
 - **CA-59:** Dada una persona ajena a la visita, cuando la consulta, entonces recibe el mismo 404 que si no existiera.
 - Cambio aditivo del contrato. Los avisos de reprogramación se definen en la spec 054 (enmienda del 2026-11-27). La tarea se agrega a `task.md` en el PR que la implemente.
 
+## Nota de enmienda (2026-12-01, zona en la agenda)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (zona en la agenda)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01 (B6): la agenda del técnico muestra los trabajos como pines en el mapa, como la pantalla 49 de la maqueta. `GET /api/v1/agenda` no trae ninguna ubicación (`AgendaItem`: `id`, `estado`, `modalidad`, `fechaHora`, `dia`, `hora`, `precio`). La descripción del proyecto fija que «los pines de la agenda del técnico solo marcan la zona aproximada».
+- **AGE-01 (amplía VIS-02):** cada elemento agrega `zona` (`{ lat, lng }`) = el centro de la colonia de la solicitud según el catálogo de colonias (`coloniaId`, spec 020 R-02). Nunca la dirección ni un punto derivado de ella.
+- **AGE-02:** `zona` es `null` para las citas en taller (el técnico ya conoce su taller) y cuando la colonia no tiene centro registrado; en ese caso el elemento sigue en la lista sin pin.
+- **AGE-03:** la respuesta conserva `Cache-Control: private, no-store` y no cambia el rango, el orden ni la paginación (R-24).
+- **CA-E01:** Dada una visita a domicilio en una colonia con centro registrado, cuando el técnico consulta su agenda, entonces el elemento trae `zona` igual al centro de esa colonia.
+- **CA-E02:** Dada una visita con dirección conocida, cuando se compara `zona` con las coordenadas de esa dirección, entonces no coinciden (es el centro de la colonia).
+- **CA-E03:** Dada una cita en taller, cuando se consulta la agenda, entonces `zona` es `null`.
+- **Decisiones tomadas sin consulta:** el centro de la colonia, sin redondeo adicional (alternativa: el punto de la dirección redondeado; descartada porque deja rastro de la dirección).
+- **No cambia:** las demás rutas de visitas.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
+- [x] Enmienda 2026-12-01 (zona en la agenda) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
