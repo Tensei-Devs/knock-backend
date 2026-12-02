@@ -16,29 +16,38 @@ internal sealed class SafetyApi(AccountSuspension suspension, ISuspensionStore s
     public const string NoticeEvent = "ReporteDecidido";
     public const string HideEvent = "TecnicoOcultado";
 
-    public async Task<ReportActionResult> ApplyReportDecisionAsync(StoreTransaction transaction, ReportAction action, string reportId, string reporterId, string reportedId, string deciderSub, CancellationToken cancellationToken)
+    public async Task<ReportActionResult> ApplyReportDecisionAsync(StoreTransaction transaction, ReportAction action, string reportId, string reporterId, string? reportedId, string deciderSub, CancellationToken cancellationToken)
     {
         IReadOnlyList<string> sessionIds = [];
         var reportedIsClient = false;
         var events = new List<EventoDeOutbox>();
+        if (reportedId is null)
+        {
+            action = ReportAction.NotifyOnly;
+        }
+
         if (action == ReportAction.Suspend)
         {
-            var suspended = await suspension.ApplySuspensionAsync(transaction, reportedId, reportId, deciderSub, "preventiva", cancellationToken);
+            var suspended = await suspension.ApplySuspensionAsync(transaction, reportedId!, reportId, deciderSub, "preventiva", cancellationToken);
             sessionIds = suspended.SessionIds;
             reportedIsClient = suspended.Outcome == SuspensionOutcome.NotTechnician;
         }
         else if (action == ReportAction.Warn)
         {
-            sessionIds = await ApplyGradualAsync(transaction, reportId, reportedId, deciderSub, cancellationToken);
+            sessionIds = await ApplyGradualAsync(transaction, reportId, reportedId!, deciderSub, cancellationToken);
         }
         else if (action == ReportAction.Hide)
         {
             var hideId = OutboxReglas.BuildId(HideEvent, reportId, 1);
-            events.Add(new EventoDeOutbox(hideId, HideEvent, "market", new BsonDocument { ["eventoId"] = hideId, ["usuarioId"] = reportedId, ["reporteId"] = reportId }));
+            events.Add(new EventoDeOutbox(hideId, HideEvent, "market", new BsonDocument { ["eventoId"] = hideId, ["usuarioId"] = reportedId!, ["reporteId"] = reportId }));
         }
 
         events.Add(Notice(reportId, reporterId, "reportante", action));
-        events.Add(Notice(reportId, reportedId, "reportado", action));
+        if (reportedId is not null)
+        {
+            events.Add(Notice(reportId, reportedId, "reportado", action));
+        }
+
         await store.AddEventsAsync(transaction, events, clock.GetUtcNow().UtcDateTime, cancellationToken);
         return new ReportActionResult(sessionIds, reportedIsClient);
     }

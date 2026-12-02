@@ -85,13 +85,13 @@ public sealed class Spec054SinDestinoMercadoTests
         answer.StatusCode.Should().Be(HttpStatusCode.OK);
 
         var outbox = host.Database.GetCollection<BsonDocument>("outbox");
-        foreach (var tipo in new[] { "SolicitudCreada", "VisitaConfirmada", "VisitaCerrada", "OpinionCreada", "OpinionRespondida" })
+        foreach (var tipo in new[] { "SolicitudCreada", "VisitaConfirmada", "VisitaCerrada", "OpinionRespondida" })
         {
             var stored = await outbox.Find(Builders<BsonDocument>.Filter.Eq("tipo", tipo)).SingleAsync();
             AssertSinDestino(stored, stored["_id"].AsString, tipo, stored["creadoEn"].ToUniversalTime());
         }
 
-        foreach (var tipo in new[] { "CotizacionElegida", "CotizacionAceptada" })
+        foreach (var tipo in new[] { "CotizacionElegida", "CotizacionAceptada", "OpinionCreada" })
         {
             var stored = await outbox.Find(Builders<BsonDocument>.Filter.Eq("tipo", tipo)).SingleAsync();
             stored["estado"].AsString.Should().Be("pendiente", $"{tipo} tiene entrega registrada");

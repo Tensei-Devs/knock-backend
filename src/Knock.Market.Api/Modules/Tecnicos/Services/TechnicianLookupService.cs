@@ -112,7 +112,24 @@ internal sealed class TechnicianLookupService(
         return center is { } point && DistanceKm(lat, lon, point.Latitude, point.Longitude) <= radius;
     }
 
-    public async Task<AutocompleteResponse> AutocompleteAsync(string text, CancellationToken cancellationToken)
+    public Task<AutocompleteResponse> AutocompleteAsync(string text, CancellationToken cancellationToken) => AutocompleteAsync(text, null, cancellationToken);
+
+    /// <summary>
+    /// Igual, y con sesión omite los negocios y servicios de técnicos con un bloqueo en cualquier sentido con <paramref name="viewer"/> (spec 043, enmienda 2026-12-01, BLQ-01), después de la caché compartida.
+    /// </summary>
+    public async Task<AutocompleteResponse> AutocompleteAsync(string text, string? viewer, CancellationToken cancellationToken)
+    {
+        var shared = await AutocompleteSharedAsync(text, cancellationToken);
+        if (blockFilter is null || string.IsNullOrWhiteSpace(viewer))
+        {
+            return shared;
+        }
+
+        var hidden = await blockFilter.HiddenAsync(viewer, shared.Sugerencias.Where(s => s.Id is not null).Select(s => s.Id!), cancellationToken);
+        return hidden.Count == 0 ? shared : new AutocompleteResponse([.. shared.Sugerencias.Where(s => s.Id is null || !hidden.Contains(s.Id))]);
+    }
+
+    private async Task<AutocompleteResponse> AutocompleteSharedAsync(string text, CancellationToken cancellationToken)
     {
         var normalized = Normalize(text);
         var key = $"tecnicos:autocompletar:{normalized}";

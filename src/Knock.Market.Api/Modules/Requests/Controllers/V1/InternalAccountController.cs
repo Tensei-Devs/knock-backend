@@ -1,4 +1,5 @@
 using Asp.Versioning;
+using Knock.Contracts.Accounts;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Requests.Dtos;
 using Knock.Market.Api.Modules.Requests.Services;
@@ -76,6 +77,14 @@ internal sealed class InternalAccountController(AccountDataService service) : Bu
         await service.AccountDeletedAsync(usuarioId, cancellationToken);
         return Accepted();
     }
+
+    /// <summary>Responde <c>{ pendiente: false }</c> solo si Mercado ya no guarda datos personales ni archivos de la persona (spec 039, ELI-02).</summary>
+    [HttpGet("eliminacion/verificacion")]
+    [ProducesResponseType<VerificacionDeEliminacion>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, ProblemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, ProblemJson)]
+    public async Task<IActionResult> DeletionVerification(string usuarioId, CancellationToken cancellationToken) =>
+        NotTheTokenPerson(usuarioId) ?? Ok(new VerificacionDeEliminacion(await service.HasPersonalDataAsync(usuarioId, cancellationToken)));
 
     private ObjectResult? NotTheTokenPerson(string usuarioId) =>
         usuarioId.Length is > 0 and <= MaxPersonLength && string.Equals(User.FindFirst(PersonClaim)?.Value, usuarioId, StringComparison.Ordinal)

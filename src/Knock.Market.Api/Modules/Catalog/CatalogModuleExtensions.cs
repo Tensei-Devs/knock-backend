@@ -48,6 +48,7 @@ public static class CatalogModuleExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<BusquedaStore>();
         services.AddSingleton<IBusquedaSource, BusquedaSource>();
+        services.AddScoped<BusquedaBloqueos>();
         services.AddSingleton<BusquedaService>(sp => new BusquedaService(
             sp.GetRequiredService<IBusquedaSource>(), sp.GetRequiredService<ISearchResponseCache>(),
             sp.GetRequiredService<IFiltroDatosPersonales>(), sp.GetRequiredService<TimeProvider>(),

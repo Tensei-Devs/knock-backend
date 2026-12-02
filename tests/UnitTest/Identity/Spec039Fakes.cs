@@ -61,6 +61,14 @@ internal sealed class Spec039Outbox : IAccountOutbox
         return Task.CompletedTask;
     }
 
+    public List<(string Sub, string RecoveryId)> RecoveryNotices { get; } = [];
+
+    public Task EnqueueRecoveryRequestedNoticeAsync(string accountSub, string recoveryId, CancellationToken cancellationToken)
+    {
+        RecoveryNotices.Add((accountSub, recoveryId));
+        return Task.CompletedTask;
+    }
+
     public List<(string UserId, DateTime CreatedAt)> RecoveryExpiryTasks { get; } = [];
 
     public Task EnqueueRecoveryExpiryAsync(string userId, DateTime createdAt, CancellationToken cancellationToken)
@@ -75,9 +83,20 @@ internal sealed class Spec039Outbox : IAccountOutbox
         return Task.CompletedTask;
     }
 
-    public Task EnqueueAccountDeletedAsync(string accountSub, CancellationToken cancellationToken)
+    public List<(string Sub, string Destination, int Version)> AccountDeletedEvents { get; } = [];
+
+    public List<DateTime> DeletionChecks { get; } = [];
+
+    public Task EnqueueAccountDeletedAsync(string accountSub, string destination, int version, CancellationToken cancellationToken)
     {
         AccountDeleted.Add(accountSub);
+        AccountDeletedEvents.Add((accountSub, destination, version));
+        return Task.CompletedTask;
+    }
+
+    public Task EnqueueDeletionCheckAsync(DateTime due, CancellationToken cancellationToken)
+    {
+        DeletionChecks.Add(due);
         return Task.CompletedTask;
     }
 
@@ -108,6 +127,14 @@ internal sealed class Spec039Market : IMarketAccountClient
         EnsureUp();
         Cancelled.Add(sub);
         return Task.CompletedTask;
+    }
+
+    public bool DeletionPending { get; set; }
+
+    public Task<bool> IsDeletionPendingAsync(string sub, CancellationToken cancellationToken)
+    {
+        EnsureUp();
+        return Task.FromResult(DeletionPending);
     }
 
     private void EnsureUp()

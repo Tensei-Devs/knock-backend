@@ -1,3 +1,5 @@
+using MongoDB.Bson;
+
 namespace Knock.Identity.Api.Modules.Safety.Domain;
 
 /// <summary>Estados de una apelación de suspensión tal como los ve la persona (spec 060, R-09).</summary>
@@ -13,6 +15,52 @@ internal static class AppealOrigins
 {
     public const string Session = "sesion";
     public const string Suspension = "suspension";
+}
+
+/// <summary>Una apelación de la lista del panel, tal como sale del almacén (spec 060, APE-01): sin el texto.</summary>
+internal sealed record QueuedAppeal(ObjectId ReportId, string Decision, DateTime PresentedAtUtc, DateTime? ResolvedAtUtc, string? Severity, bool SamePerson)
+{
+    public string State => Decision switch
+    {
+        AppealDecisions.Accept => AppealStates.Accepted,
+        AppealDecisions.Reject => AppealStates.Rejected,
+        _ => AppealStates.Pending,
+    };
+}
+
+/// <summary>Cursor de la lista de apelaciones del panel (spec 060, APE-01): la fecha de presentación y el <c>_id</c> del último elemento entregado, en base64url. Uno ilegible es 400.</summary>
+internal readonly record struct AppealQueueCursor(DateTime At, ObjectId Id)
+{
+    public static AppealQueueCursor? Parse(string? cursor)
+    {
+        if (string.IsNullOrEmpty(cursor))
+        {
+            return null;
+        }
+
+        try
+        {
+            var parts = System.Text.Encoding.UTF8.GetString(Microsoft.AspNetCore.WebUtilities.WebEncoders.Base64UrlDecode(cursor)).Split('|');
+            if (parts.Length == 2 && long.TryParse(parts[0], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var ticks)
+                && parts[1].Length == 24 && ObjectId.TryParse(parts[1], out var id))
+            {
+                return new AppealQueueCursor(new DateTime(ticks, DateTimeKind.Utc), id);
+            }
+        }
+        catch (FormatException)
+        {
+            // Un cursor mal formado se trata igual que uno inválido: 400 sin repetir el valor.
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            // Ticks fuera de rango: mismo tratamiento.
+        }
+
+        throw new Knock.Identity.Api.Common.Errors.DomainException(Knock.Identity.Api.Common.Errors.DomainErrorKind.BadRequest, "The cursor is not valid.", SafetyErrorCodes.InvalidCursorCode);
+    }
+
+    public string Encode() =>
+        Microsoft.AspNetCore.WebUtilities.WebEncoders.Base64UrlEncode(System.Text.Encoding.UTF8.GetBytes(At.Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture) + "|" + Id));
 }
 
 /// <summary>Decisiones del panel sobre una apelación de suspensión (spec 060, §5).</summary>

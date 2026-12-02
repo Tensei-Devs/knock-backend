@@ -31,6 +31,18 @@ internal interface IAccountStore
     /// </summary>
     Task<bool> CreateRecoveryCaseIfNoneOpenAsync(RecoveryCase recoveryCase, CancellationToken cancellationToken);
 
+    /// <summary>Si la cuenta tiene al menos una sesión no revocada ni vencida con <c>ultimaActividad</c> desde <paramref name="since"/> (spec 039, SEL-03 b).</summary>
+    Task<bool> HasRecentActivityAsync(string userId, DateTime since, DateTime now, CancellationToken cancellationToken);
+
+    /// <summary>Identificador del caso <c>pendiente</c> de la persona, para el aviso <c>recuperacion_solicitada</c>; <c>null</c> si no hay.</summary>
+    Task<string?> FindOpenRecoveryIdAsync(string userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// La persona titular rechaza su caso <c>pendiente</c> o <c>aprobada_en_espera</c>: pasa a <c>rechazado_por_titular</c> en una sola operación condicionada al estado. <see cref="RecoveryRejectOutcome.NotFound"/> si el caso
+    /// no existe o no es de esa persona (no se distingue); <see cref="RecoveryRejectOutcome.NotPending"/> si ya se ejecutó, venció o se decidió (spec 039, SEL-03).
+    /// </summary>
+    Task<RecoveryRejectOutcome> RejectRecoveryByHolderAsync(string userId, string recoveryId, DateTime now, CancellationToken cancellationToken);
+
     /// <summary>
     /// Pasa a <c>vencida</c> el caso <c>pendiente</c> de la persona creado en el segundo Unix <paramref name="createdAtSeconds"/> (spec 039, R-21; tarea <c>VencerRecuperacion</c>). Falso si ya se decidió
     /// o no existe: la tarea es idempotente.
@@ -77,9 +89,28 @@ internal interface IAccountStore
     Task<bool> CancelDeletionAsync(string userId, DateTime now, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Borra los datos personales de la cuenta y cierra sus sesiones en una sola transacción, condicionada a que siga <c>eliminacion_programada</c> con la gracia vencida
-    /// (<c>eliminarEn</c> menor o igual que <paramref name="now"/>). La cuenta queda <c>eliminada</c> sin celular legible ni perfil. <c>null</c> si no se cumple la condición
-    /// (cancelada, ya borrada o gracia vigente); si se cumple, los ids de las sesiones que cerró para cancelarlos en Redis.
+    /// Borra los datos personales de la cuenta y cierra sus sesiones en una sola transacción. Con <paramref name="immediate"/> falso la condición es que siga <c>eliminacion_programada</c> con la gracia vencida
+    /// (<c>eliminarEn</c> menor o igual que <paramref name="now"/>); con verdadero basta con que esté <c>activa</c> o <c>eliminacion_programada</c> (spec 039, ELI-01). La cuenta queda <c>eliminando</c>, sin perfil, direcciones ni sesiones;
+    /// solo conserva el celular cifrado hasta que se confirme el borrado externo (<see cref="RemovePhoneAsync"/>). <c>null</c> si no se cumple la condición (cancelada, ya borrada o gracia vigente); si se cumple, los ids de las
+    /// sesiones que cerró para cancelarlos en Redis.
     /// </summary>
-    Task<IReadOnlyList<string>?> EraseAccountAsync(string userId, DateTime now, CancellationToken cancellationToken);
+    Task<IReadOnlyList<string>?> EraseAccountAsync(string userId, DateTime now, bool immediate, CancellationToken cancellationToken);
+
+    /// <summary>Los UID de Firebase de la cuenta, cifrados tal como están guardados (<c>firebaseUids</c>); vacío si no hay.</summary>
+    Task<IReadOnlyList<string>> ReadFirebaseUidsAsync(string userId, CancellationToken cancellationToken);
+
+    /// <summary>Agrega un UID cifrado con una escritura atómica (<c>$push</c>): dos inicios de sesión a la vez no se pisan y la lista no tiene tope.</summary>
+    Task PushFirebaseUidAsync(string userId, string cipher, CancellationToken cancellationToken);
+
+    /// <summary>Quita solo los UID cifrados indicados (<c>$pull</c>); el resto no cambia.</summary>
+    Task PullFirebaseUidsAsync(string userId, IReadOnlyList<string> ciphers, CancellationToken cancellationToken);
+
+    /// <summary>El celular cifrado y la versión de su llave, o <see langword="null"/> si la cuenta ya no lo conserva.</summary>
+    Task<(byte[] Ciphertext, int KeyVersion)?> ReadPhoneCiphertextAsync(string userId, CancellationToken cancellationToken);
+
+    /// <summary>Borra el celular cifrado de una cuenta <c>eliminando</c> (spec 039, ELI-02): el último dato personal que Identidad conserva. Idempotente.</summary>
+    Task RemovePhoneAsync(string userId, DateTime now, CancellationToken cancellationToken);
+
+    /// <summary>Pasa la cuenta de <c>eliminando</c> a <c>eliminada</c> cuando los tres servicios confirmaron (spec 039, ELI-02). Idempotente.</summary>
+    Task CompleteDeletionAsync(string userId, DateTime now, CancellationToken cancellationToken);
 }

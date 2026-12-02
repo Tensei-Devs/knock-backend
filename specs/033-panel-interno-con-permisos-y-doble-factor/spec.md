@@ -351,7 +351,17 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - **Responsable:** KNOCK-75 está sin asignar en Jira; la ficha nombra a Alexis.
 - **Sprint:** Jira la tiene en Sprint 5; la spec 023 de frontend también. No es requisito de la demo del Sprint 4.
 
+## Nota de enmienda (2026-12-01, trazabilidad de la auditoría)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (trazabilidad de la auditoría)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** resuelve D-033-01 (`docs/firmas/decisiones-pendientes.md`), aprobado por José el 2026-12-01 «siempre que se conserve trazabilidad suficiente». Las acciones del panel que ocurren en otro servicio (catálogo y opiniones en Mercado) llegan a `panel_auditoria` por la bandeja de salida y no traen los valores anteriores y nuevos de cada campo.
+- **AUD-01 (precisa R-23):** para las acciones auditadas por evento, el documento lleva `fecha`, `tipo`, `evento` (el `eventoId` del origen), `resultado`, `sub`, `permiso`, `recursoId` (p. ej. la clave del oficio o el id de la opinión), la acción y el `correlationId`. No guarda el detalle campo a campo ni copia valores: el estado vigente vive en el servicio dueño y el `eventoId` permite ubicar la operación en su bandeja de salida mientras se conserve.
+- **AUD-02 (trazabilidad suficiente):** con `sub`, `recursoId`, `evento`, `fecha` y `correlationId` se puede responder quién hizo qué, sobre qué recurso y cuándo, y ligarlo con los registros de la aplicación. Una prueba lo comprueba para una alta de oficio y para ocultar una opinión.
+- **CA-E01:** Dado un oficio modificado desde el panel, cuando se consulta `panel_auditoria`, entonces hay un documento con `sub`, `recursoId` (la clave), `evento`, `fecha` y `correlationId`, y sin celular, tokens ni valores de los campos.
+- **No cambia:** la auditoría de acceso, sesión y permisos de Identidad.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-12
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-12-01 (trazabilidad de la auditoría) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)

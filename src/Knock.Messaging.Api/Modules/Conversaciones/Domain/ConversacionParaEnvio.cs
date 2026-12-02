@@ -9,7 +9,8 @@ internal sealed record ConversacionParaEnvio(
     string SolicitudId,
     string TecnicoId,
     string ClienteId,
-    string TecnicoUsuarioId)
+    string TecnicoUsuarioId,
+    bool PersonaEliminada = false)
 {
     /// <summary><c>cliente</c> o <c>tecnico</c> si <paramref name="sub"/> participa; <see langword="null"/> si es ajeno (sin distinguir «no existe» de «es ajena»).</summary>
     public string? RolDe(string? sub)

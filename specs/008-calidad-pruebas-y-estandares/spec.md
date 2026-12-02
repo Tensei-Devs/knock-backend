@@ -56,7 +56,18 @@ No aplica.
 ## 9. Riesgos y dudas abiertas
 - Ninguna duda abierta por ahora; se agregan aquí las que surjan al revisar la spec.
 
+## Nota de enmienda (2026-11-30, trazabilidad: verificación por comando de CA-02 y CA-04)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-30» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: conciliación de trazabilidad de la rama `test/KNOCK-266-trace-reconcile-backend` (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** `python scripts/sdd_lint.py --trace` informa estos casos sin una prueba que los nombre. CA-02 la hace cumplir el umbral del CI y CA-04 el script de trazabilidad; ninguno de los dos es código C#. El script acepta la marca «(comando)» en la columna Verificación de una fila de tabla, con la salida del comando como evidencia.
+- **Texto vigente:** los criterios no cambian; solo se declara cómo se verifica cada uno.
+
+| Caso | Verificación |
+|---|---|
+| CA-02 | Verificación (comando): `python scripts/check_coverage.py --cobertura <informe> --min 60 --min-branch 50` (el comando del trabajo «API — cobertura combinada», con `MIN_LINES: 60` y `MIN_BRANCHES: 50` en `ci-pr.yml`). Con un informe de 55 % de líneas y 45 % de ramas imprime «ERROR: la cobertura está por debajo del mínimo» y termina con salida 1; con 65 % y 55 % termina con salida 0. |
+| CA-04 | Verificación (comando): `python scripts/test_sdd_lint.py` → `Ran 22 tests ... OK` (salida 0). Incluye `test_missing_case_fails`: un criterio sin prueba que lo nombre hace que `sdd_lint.py --trace` informe DRIFT y termine con salida 1. |
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-11-30 (trazabilidad por comando) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

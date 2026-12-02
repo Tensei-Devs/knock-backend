@@ -5,14 +5,14 @@ using Xunit;
 namespace Knock.UnitTest.Identity;
 
 /// <summary>
-/// Spec 015, enmienda 2026-11-29 (versión 1.1 del aviso): las tres versiones del aviso que registra Identidad van juntas y son las de la página publicada y la app.
+/// Spec 015, enmiendas 2026-11-29 (versión 1.1) y 2026-12-01 (versión 1.2 del aviso): las tres versiones del aviso que registra Identidad van juntas y son las de la página publicada y la app.
 /// </summary>
 public class Spec015VersionDelAvisoTests
 {
     [Theory]
-    [InlineData("Consentimientos", "AvisoPrivacidad", "1.1")]
-    [InlineData("Consentimientos", "Opcionales", "1.1")]
-    [InlineData("Verificacion", "AvisoVersion", "1.1")]
+    [InlineData("Consentimientos", "AvisoPrivacidad", "1.2")]
+    [InlineData("Consentimientos", "Opcionales", "1.2")]
+    [InlineData("Verificacion", "AvisoVersion", "1.2")]
     [InlineData("Consentimientos", "Terminos", "1.0")]
     public void Version_Configurada_CA_015_E01(string section, string key, string expected)
     {

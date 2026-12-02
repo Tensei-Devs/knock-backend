@@ -7,7 +7,8 @@ name: ci-deploy
 # - Autenticación Azure por OIDC con azure/login: sin secretos permanentes; Client/Tenant/
 #   Subscription llegan por variables de repositorio (vars.AZURE_*). Permisos mínimos por job.
 # - Sin `az acr build` ni ACR Tasks: el build sale del runner (docker/build-push-action).
-# - Solo se construye el servicio que cambió en el commit (detect; Knock.Contracts afecta a todos).
+# - Solo se construye el servicio que cambió desde la imagen que corre en su Container App (detect, spec 007 DEP-01;
+#   Knock.Contracts y Knock.Hosting afectan a todos). Si la imagen viva no se puede comparar, se reconstruye.
 # - Sin etiqueta `latest`: la única etiqueta es el SHA completo.
 # - Después del push actualiza los Container Apps que cambiaron y corre la prueba de humo contra
 #   los cuatro servicios (CA-03 de la spec 007; autorizado por el Tech Lead el 2026-11-10). Costo cero: solo
@@ -57,6 +58,10 @@ jobs:
       && github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # id-token: solo para leer en Azure qué imagen corre cada servicio (DEP-01).
+    permissions:
+      contents: read
+      id-token: write
     outputs:
       gateway: ${{ steps.d.outputs.gateway }}
       identity: ${{ steps.d.outputs.identity }}
@@ -68,30 +73,36 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
           persist-credentials: false
+      # Spec 007, DEP-01 (enmienda del 2026-12-01): se compara cada servicio contra la imagen que corre en su Container App
+      # (la etiqueta es el SHA del commit). Así un servicio que cambió en una fusión que no llegó a desplegarse (#490) se
+      # reconstruye en la siguiente, aunque esa no lo toque. Solo lectura en Azure; si no se puede leer, se reconstruye.
+      - name: Login en Azure (OIDC, solo lectura de las imágenes vivas)
+        uses: Azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - id: d
         run: |
-          # Detección equivalente a la de ci-pr (los outputs tienen el mismo significado).
-          # - Commit de merge (flujo normal de PRs a main): HEAD~1 es el primer padre y el diff
-          #   cubre enteros los cambios del PR, sin omitir commits anteriores del push.
-          # - Push lineal a main: sin el `before` del push no se puede delimitar cuántos commits
-          #   trajo; se reconstruye todo (dirección segura: nunca se omite un servicio cambiado).
-          NP=$(git rev-list --parents -n 1 HEAD 2>/dev/null | wc -w)
-          if [ "${NP:-0}" -ge 3 ]; then
-            CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo "__ALL__")
-          else
-            CHANGED="__ALL__"
-          fi
           # Un cambio en los contratos compartidos (Knock.Contracts), en las bibliotecas técnicas (Knock.Hosting, Knock.Hosting.Data y Knock.Hosting.Mvc) o en archivos compartidos
           # de compilación (Directory.Build.*, Directory.Packages.props, global.json,
           # NuGet.config, *.sln/*.slnx, *.props/*.targets) afecta a los cuatro servicios.
           SHARED='^src/Knock\.Contracts/|^src/Knock\.Hosting(\.Data|\.Mvc)?/|^Directory\.|\.(slnx?|props|targets)$|^global\.json$|^[Nn]u[Gg]et\.config$'
-          hit() { [ "$CHANGED" = "__ALL__" ] || grep -qE "$1" <<<"$CHANGED"; }
-          {
-            echo "gateway=$(hit "^src/Knock\.Gateway/|$SHARED" && echo true || echo false)"
-            echo "identity=$(hit "^src/Knock\.Identity\.Api/|$SHARED" && echo true || echo false)"
-            echo "messaging=$(hit "^src/Knock\.Messaging\.Api/|$SHARED" && echo true || echo false)"
-            echo "market=$(hit "^src/Knock\.Market\.Api/|$SHARED" && echo true || echo false)"
-          } >> "$GITHUB_OUTPUT"
+          declare -A DIR=([gateway]='Knock\.Gateway' [identity]='Knock\.Identity\.Api' [messaging]='Knock\.Messaging\.Api' [market]='Knock\.Market\.Api')
+          for svc in gateway identity messaging market; do
+            image=$(az containerapp show --name "knock-$svc" --resource-group "$RESOURCE_GROUP" --query "properties.template.containers[0].image" -o tsv 2>/dev/null || true)
+            live="${image##*:}"
+            if [[ "$live" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "${live}^{commit}" 2>/dev/null && git merge-base --is-ancestor "$live" HEAD; then
+              if git diff --name-only "$live" HEAD | grep -qE "^src/${DIR[$svc]}/|$SHARED"; then
+                echo "$svc=true" >> "$GITHUB_OUTPUT"; echo "$svc: cambió desde la imagen viva ${live:0:8}"
+              else
+                echo "$svc=false" >> "$GITHUB_OUTPUT"; echo "$svc: sin cambios desde la imagen viva ${live:0:8}"
+              fi
+            else
+              # Dirección segura: sin imagen legible o con una etiqueta que no es un commit anterior de main.
+              echo "$svc=true" >> "$GITHUB_OUTPUT"; echo "$svc: imagen viva no comparable ('${live:-sin leer}'); se reconstruye"
+            fi
+          done
 
   publish:
     name: Build, Trivy y push a ACR

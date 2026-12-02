@@ -25,7 +25,7 @@ internal interface IDestinatariosDeAviso
 internal sealed record PersonasDeVisita(string? TechnicianUserId, string? CancelledBy);
 
 /// <summary>Un aviso del catálogo (<see cref="Aviso"/>) para una persona con su rol y su recurso; si falta la persona, el rol o el recurso, ese aviso no se puede armar.</summary>
-internal sealed record DestinoDeAviso(string Aviso, string? Rol, string? Destinatario, string? Recurso);
+internal sealed record DestinoDeAviso(string Aviso, string? Rol, string? Destinatario, string? Recurso, int? Horas = null);
 
 /// <summary>Cómo un evento del buzón de Mercado se convierte en avisos del catálogo cerrado de la spec 037 (§4): cuáles, a quién, con qué rol y de dónde salen la persona y el recurso.</summary>
 internal sealed record AvisoDeEvento(

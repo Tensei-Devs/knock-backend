@@ -11,6 +11,7 @@ using DispatchOutcome = messaging::Knock.Messaging.Api.Modules.Avisos.Push.Dispa
 using IAvisosEnApp = messaging::Knock.Messaging.Api.Modules.Avisos.Push.IAvisosEnApp;
 using IDeviceTokens = messaging::Knock.Messaging.Api.Modules.Avisos.Push.IDeviceTokens;
 using IEnviadosStore = messaging::Knock.Messaging.Api.Modules.Avisos.Push.IEnviadosStore;
+using IPreferenciasDeAvisos = messaging::Knock.Messaging.Api.Modules.Avisos.Push.IPreferenciasDeAvisos;
 using IPresenceReader = messaging::Knock.Messaging.Api.Modules.Avisos.Push.IPresenceReader;
 using IPushSender = messaging::Knock.Messaging.Api.Modules.Avisos.Push.IPushSender;
 using NoOpPushSender = messaging::Knock.Messaging.Api.Modules.Avisos.Push.NoOpPushSender;
@@ -216,9 +217,10 @@ public sealed class Spec037DespachoTests
     [Fact]
     public void Catalog_EveryDispatchableEventHasFixedTextWithinTheLengthLimits_R_14()
     {
-        string[] expected = ["solicitud_nueva", "solicitud_sin_tecnicos", "cotizacion_nueva", "cotizacion_aceptada", "visita_afectada", "reporte_decidido", "opinion_oculta", "tecnico_no_se_presento", "solicitud_cancelada", "solicitud_vencida", "cotizacion_vencida", "mensaje_nuevo", "exportacion_lista",
+        string[] expected = ["solicitud_nueva", "solicitud_sin_tecnicos", "cotizacion_nueva", "cotizacion_aceptada", "visita_afectada", "reporte_decidido", "opinion_oculta", "opinion_nueva", "tecnico_no_se_presento", "solicitud_cancelada", "solicitud_vencida", "cotizacion_vencida", "mensaje_nuevo", "exportacion_lista", "recuperacion_solicitada",
             "reprogramacion_propuesta", "visita_reprogramada", "reprogramacion_sin_cambio", "visita_cancelada", "cliente_ausente", "visita_terminada",
-            "cotizacion_final_nueva", "cotizacion_final_respondida", "ajuste_precio_nuevo", "ajuste_precio_respondido"];
+            "cotizacion_final_nueva", "cotizacion_final_respondida", "ajuste_precio_nuevo", "ajuste_precio_respondido",
+            "cuenta_no_disponible", "tecnico_no_disponible", "visita_recordatorio"];
         AvisoCatalog.Events.Should().BeEquivalentTo(expected);
         foreach (var evento in AvisoCatalog.Events)
         {
@@ -289,6 +291,78 @@ public sealed class Spec037DespachoTests
     }
 
     [Fact]
+    public async Task Dispatch_CategoryTurnedOff_KeepsTheNoticeAndSendsNoPush_CA_037_E01()
+    {
+        var harness = new Harness();
+        harness.Preferences.Off.Add("visitas");
+
+        (await harness.Dispatcher.DispatchAsync(new AvisoEvent("evt-r1", "visita_recordatorio", _person, _resource, null, "cliente", 24), CancellationToken.None)).Should().Be(DispatchOutcome.PreferenceOff);
+
+        harness.InApp.Created.Should().ContainSingle().Which.Tipo.Should().Be("visitas");
+        harness.Sender.Calls.Should().Be(0);
+        harness.Store.Reserved.Should().BeEmpty("sin push no se reserva el envío");
+    }
+
+    [Theory]
+    [InlineData("seguridad", "recuperacion_solicitada")]
+    [InlineData("sistema", "cuenta_no_disponible")]
+    public async Task Dispatch_SecurityAndSystemNotices_AreSentEvenIfEveryOtherCategoryIsOff_CA_037_E02(string category, string evento)
+    {
+        var harness = new Harness();
+        harness.Preferences.AllOtherOff = true;
+
+        (await harness.Dispatcher.DispatchAsync(new AvisoEvent("evt-s1", evento, _person, _resource, null, "cliente"), CancellationToken.None)).Should().Be(DispatchOutcome.Sent);
+
+        harness.Preferences.Asked.Should().ContainSingle().Which.Should().Be(category);
+        harness.Sender.Calls.Should().Be(1);
+    }
+
+    [Fact]
+    public void Preference_WithoutRecord_UsesTheCatalogDefaultAndNeverTurnsOffSecurityOrSystem_CA_037_E01()
+    {
+        AvisoRules.PreferenceEnabled("visitas", null).Should().BeTrue();
+        AvisoRules.PreferenceEnabled("promociones", null).Should().BeFalse();
+        AvisoRules.PreferenceEnabled("visitas", new Dictionary<string, bool> { ["visitas"] = false }).Should().BeFalse();
+        AvisoRules.PreferenceEnabled("mensajes", new Dictionary<string, bool> { ["visitas"] = false }).Should().BeTrue();
+        AvisoRules.PreferenceEnabled("sistema", new Dictionary<string, bool> { ["sistema"] = false }).Should().BeTrue();
+        AvisoRules.PreferenceEnabled("seguridad", new Dictionary<string, bool> { ["seguridad"] = false }).Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("cuenta_no_disponible", "sistema", "Esta cuenta ya no está disponible")]
+    [InlineData("tecnico_no_disponible", "sistema", "El técnico ya no está disponible")]
+    public void NewCatalogTypes_HaveTheFixedTextAndCategory_PRE_02(string evento, string category, string text)
+    {
+        AvisoRules.TryGetType(evento, out var tipo).Should().BeTrue();
+        tipo.Should().Be(category);
+        AvisoCatalog.Find(evento)!.Text.Should().Be(text);
+    }
+
+    [Theory]
+    [InlineData(24, "Tienes una visita mañana")]
+    [InlineData(1, "Tu visita es en una hora")]
+    public void VisitReminder_UsesTheTextOfItsHours_PRE_02(int hours, string text)
+    {
+        AvisoRules.TryGetType("visita_recordatorio", out var tipo).Should().BeTrue();
+        tipo.Should().Be("visitas");
+        AvisoCatalog.Find("visita_recordatorio", hours)!.Text.Should().Be(text);
+    }
+
+    [Theory]
+    [InlineData("cuenta_no_disponible", "cliente", true)]
+    [InlineData("cuenta_no_disponible", "tecnico", true)]
+    [InlineData("cuenta_no_disponible", null, false)]
+    [InlineData("tecnico_no_disponible", "cliente", true)]
+    [InlineData("tecnico_no_disponible", "tecnico", false)]
+    [InlineData("visita_recordatorio", "cliente", true)]
+    [InlineData("visita_recordatorio", "tecnico", true)]
+    [InlineData("visita_recordatorio", null, false)]
+    public void NewCatalogTypes_AcceptTheRolesOfTheirRecipients_PRE_02(string evento, string? rol, bool expected)
+    {
+        AvisoRules.RoleMatches(evento, rol).Should().Be(expected);
+    }
+
+    [Fact]
     public async Task Dispatch_InvalidEvent_CreatesNoInAppNotice_R_14()
     {
         var harness = new Harness();
@@ -304,7 +378,7 @@ public sealed class Spec037DespachoTests
         public Harness(bool enabled = true, TimeProvider? clock = null)
         {
             Clock = clock ?? new FixedClock();
-            Dispatcher = new DespachadorDeAvisos(new PushOptions(enabled), Sender, Store, new Presence(this), Devices, InApp, Clock);
+            Dispatcher = new DespachadorDeAvisos(new PushOptions(enabled), Sender, Store, new Presence(this), Devices, InApp, Preferences, Clock);
         }
 
         public bool Present { get; set; }
@@ -318,6 +392,8 @@ public sealed class Spec037DespachoTests
         public FakeDevices Devices { get; } = new();
 
         public FakeInApp InApp { get; } = new();
+
+        public FakePreferences Preferences { get; } = new();
 
         public DespachadorDeAvisos Dispatcher { get; }
 
@@ -450,6 +526,22 @@ public sealed class Spec037DespachoTests
         {
             Deleted.Add(deviceToken);
             return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakePreferences : IPreferenciasDeAvisos
+    {
+        public HashSet<string> Off { get; } = [];
+
+        public bool AllOtherOff { get; set; }
+
+        public List<string> Asked { get; } = [];
+
+        public Task<bool> IsEnabledAsync(string person, string category, CancellationToken cancellationToken)
+        {
+            Asked.Add(category);
+            var stored = AllOtherOff ? new Dictionary<string, bool> { ["visitas"] = false, ["mensajes"] = false, ["cotizaciones"] = false, ["sistema"] = false, ["seguridad"] = false } : Off.ToDictionary(c => c, _ => false);
+            return Task.FromResult(AvisoRules.PreferenceEnabled(category, stored));
         }
     }
 }

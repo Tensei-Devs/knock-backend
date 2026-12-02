@@ -129,7 +129,8 @@ internal sealed class MensajesStore(
                 document["solicitudId"].AsString,
                 document["tecnicoId"].AsString,
                 document["clienteId"].AsString,
-                document["tecnicoUsuarioId"].AsString);
+                document["tecnicoUsuarioId"].AsString,
+                document.GetValue("personaEliminada", false).ToBoolean());
     }
 
     public async Task GuardarPermisoAsync(string conversacionId, PermisoVigente permiso, DateTime ahoraUtc, CancellationToken cancellationToken)

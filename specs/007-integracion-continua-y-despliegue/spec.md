@@ -63,7 +63,18 @@ No aplica. Interfaces que fija: los nombres de los checks obligatorios y las eti
 ## 9. Riesgos y dudas abiertas
 - Ninguna duda abierta por ahora; se agregan aquí las que surjan al revisar la spec.
 
+## Nota de enmienda (2026-12-01, despliegue de lo no desplegado)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (despliegue de lo no desplegado)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** la auditoría del 2026-12-01 encontró que la fusión #490 a `main` (`7999c4ea`) no disparó `ci-pr` ni `ci-deploy`. La fusión siguiente (`2a0164c3`) solo reconstruyó lo que cambió respecto de su primer padre (`git diff HEAD~1 HEAD`), así que Mensajería quedó con la imagen `fb710d09`, sin la ruta interna que usa el asistente (KNOCK-99). Esto incumple R-05 («al fusionar, el pipeline construye la imagen… y despliega»). José autorizó el 2026-12-01 corregir `ci-deploy.yml`.
+- **DEP-01 (precisa R-05):** al desplegar desde `main`, cada servicio se compara contra el commit de la imagen que corre en su Container App (la etiqueta de la imagen es el SHA). Se reconstruye y despliega todo servicio cuyo código o cuyas bibliotecas compartidas cambiaron entre ese commit y el de `main`. Si no se puede leer la imagen viva o su etiqueta no es un SHA del historial, se reconstruyen los cuatro (dirección segura).
+- **CA-05:** Dado un servicio que cambió en una fusión que no llegó a desplegarse, cuando se fusiona a `main` otro cambio que no lo toca, entonces `ci-deploy` lo reconstruye y despliega.
+- **CA-06:** Dado un servicio cuya imagen viva ya corresponde a un commit sin cambios posteriores en su código, cuando corre `ci-deploy`, entonces no se reconstruye.
+- **Decisiones tomadas sin consulta:** comparar contra la imagen viva y no contra la última corrida verde de `ci-deploy` (alternativa: guardar el último SHA desplegado como variable del repositorio).
+- **No cambia:** la detección de cambios de los PR (R-01) ni los escaneos.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-12-01 (despliegue de lo no desplegado) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

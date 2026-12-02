@@ -20,6 +20,7 @@ public static class UsuariosModuleExtensions
         services.AddSingleton<IUsuariosStore>(provider => provider.GetRequiredService<UsuariosStore>());
         services.AddSingleton<ITechnicianMarkStore>(provider => provider.GetRequiredService<UsuariosStore>());
         services.AddSingleton<TechnicianRegisteredConsumer>();
+        services.AddSingleton<TechnicianDeletedConsumer>();
         services.AddSingleton<IUsuariosApi, UsuariosApi>();
         services.AddSingleton<DemoClientSeeder>();
         services.AddHostedService<DemoSeedStartup>();

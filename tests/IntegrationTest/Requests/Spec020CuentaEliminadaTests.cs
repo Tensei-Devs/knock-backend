@@ -45,7 +45,7 @@ public sealed class Spec020CuentaEliminadaTests
         Collection(host, collection).CountDocumentsAsync(Builders<BsonDocument>.Filter.Eq(field, value));
 
     [Fact]
-    public async Task AccountDeleted_ErasesUsageNotesWaitlistsAndBlocks_OnlyOfThatPerson_CA_020_E06()
+    public async Task AccountDeleted_ErasesUsageNotesWaitlistsAndBlocks_OnlyOfThatPerson_CA_020_E06_CA_024_E01()
     {
         await using var host = await Spec020Host.StartAsync(Settings());
         var person = Guid.NewGuid().ToString("D");

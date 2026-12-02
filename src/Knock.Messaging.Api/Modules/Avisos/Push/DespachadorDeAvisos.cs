@@ -13,6 +13,7 @@ internal enum DispatchOutcome
     Sent,
     Failed,
     Limited,
+    PreferenceOff,
 }
 
 /// <summary>Registro de envíos (<c>notifications.enviados</c>): índice único de deduplicación y resultado sin identificadores de recurso (R-06).</summary>
@@ -32,6 +33,13 @@ internal interface IEnviadosStore
 
     /// <summary>Envíos de la persona desde <paramref name="sinceUtc"/> (límite por persona y hora, R-12).</summary>
     Task<int> CountRecentAsync(string person, DateTime sinceUtc, CancellationToken cancellationToken);
+}
+
+/// <summary>Preferencias de avisos por categoría de la persona (spec 037, PRE-01): solo lectura de <c>preferencias_avisos</c>, con una caché de un minuto por persona.</summary>
+internal interface IPreferenciasDeAvisos
+{
+    /// <summary>Si la persona quiere el push de la <paramref name="category"/>; sin registro rige el valor por omisión (<see cref="AvisoRules.PreferenceEnabled"/>).</summary>
+    Task<bool> IsEnabledAsync(string person, string category, CancellationToken cancellationToken);
 }
 
 /// <summary>Presencia en vivo <c>chat:presencia:{sub}</c> (R-08).</summary>
@@ -62,11 +70,11 @@ internal interface IAvisosEnApp
 }
 
 /// <summary>Evento entregado al despachador. <c>Rol</c> es <c>cliente</c> o <c>tecnico</c> del cuerpo de la ruta interna, o <see langword="null"/> si el tipo no distingue rol (<c>reporte_decidido</c>).</summary>
-internal sealed record AvisoEvent(string EventoId, string Evento, string Destinatario, string? Recurso, string? Conversacion, string? Rol = null);
+internal sealed record AvisoEvent(string EventoId, string Evento, string Destinatario, string? Recurso, string? Conversacion, string? Rol = null, int? Horas = null);
 
 /// <summary>
 /// Núcleo del despachador (spec 037 R-04 a R-09 y R-14). No lee colecciones de otros servicios: recibe el evento ya entregado. Primero crea siempre el aviso dentro de la app (no depende del
-/// interruptor del push ni de los dispositivos, enmienda del 2026-11-24); después, solo si el interruptor está encendido, decide y envía el push. Con el interruptor apagado el push no envía ni registra nada.
+/// interruptor del push, de las preferencias ni de los dispositivos, enmienda del 2026-11-24); después, solo si el interruptor está encendido y la categoría no está apagada (PRE-01), decide y envía el push. Con el interruptor apagado el push no envía ni registra nada.
 /// </summary>
 internal sealed class DespachadorDeAvisos(
     PushOptions options,
@@ -75,6 +83,7 @@ internal sealed class DespachadorDeAvisos(
     IPresenceReader presence,
     IDeviceTokens devices,
     IAvisosEnApp inApp,
+    IPreferenciasDeAvisos preferences,
     TimeProvider clock)
 {
     public const int MaxAttempts = 3;
@@ -92,6 +101,11 @@ internal sealed class DespachadorDeAvisos(
         if (!options.Enabled)
         {
             return DispatchOutcome.Disabled;
+        }
+
+        if (!await preferences.IsEnabledAsync(evento.Destinatario, payload["tipo"], cancellationToken))
+        {
+            return DispatchOutcome.PreferenceOff;
         }
 
         if (evento.Evento == AvisoRules.NewMessageEvent && await SuppressedNewMessageAsync(evento, cancellationToken) is { } suppressed)
@@ -151,10 +165,10 @@ internal sealed class DespachadorDeAvisos(
         return DispatchOutcome.Grouped;
     }
 
-    /// <summary>Spec 037 R-14: el aviso dentro de la app existe aunque el push no se envíe (sin dispositivos, presencia, ventana, límite o interruptor apagado). Texto fijo; nada de la otra parte.</summary>
+    /// <summary>Spec 037 R-14: el aviso dentro de la app existe aunque el push no se envíe (sin dispositivos, presencia, ventana, límite, preferencia apagada o interruptor apagado). Texto fijo; nada de la otra parte.</summary>
     private async Task CreateInAppNoticeAsync(AvisoEvent evento, string tipo, CancellationToken cancellationToken)
     {
-        var template = AvisoCatalog.Find(evento.Evento);
+        var template = AvisoCatalog.Find(evento.Evento, evento.Horas);
         if (template is null)
         {
             return;

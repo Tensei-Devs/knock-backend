@@ -26,6 +26,7 @@
 ## Ruta crítica y trabajo en paralelo
 - Ruta crítica: T-01 y T-02 → T-04 → T-05 → T-06 → T-09.
 - En paralelo: T-03 con T-04; T-07 y T-08 mientras T-06 corre.
+| T-30 | **Preferencias y avisos nuevos (enmienda 2026-12-01, PRE-01 a PRE-03).** Consulta de `preferencias_avisos` con caché de 1 minuto antes del push (`seguridad` y `sistema` no se apagan), tipos `cuenta_no_disponible`, `tecnico_no_disponible` y `visita_recordatorio` en `AvisoCatalog`, borrado de dispositivos, avisos y preferencias por persona y su verificación | PRE-01 a PRE-03 · CA-E01 a CA-E03 | T-05 | — | por asignar | hecha (`PreferenciasDeAvisosStore`, `AvisosDePersonaStore`; pruebas `CA_037_E01` a `CA_037_E03` en `Spec037DespachoTests`, `Spec037AvisoInternoValidatorTests`, `Spec037DespachoIntegrationTests` y `Spec039CuentaEliminadaMensajeriaTests`) |
 
 ## Definición de terminado
 - Los criterios de aceptación de `spec.md` están cubiertos por pruebas en verde (`python scripts/sdd_lint.py --trace 037` sin `FALTA`).

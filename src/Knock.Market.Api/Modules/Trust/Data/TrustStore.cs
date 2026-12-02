@@ -40,6 +40,10 @@ internal sealed class TrustStore(
 
     private readonly FindOptions _findOptions = new() { MaxTime = mongoOptions.Value.QueryMaxTime };
 
+    /// <summary>Si la persona todavía tiene técnicos de confianza guardados (verificación de la eliminación, spec 039, ELI-02).</summary>
+    public Task<bool> HasAnyAsync(string clientId, CancellationToken cancellationToken) =>
+        Trusted.Find(Builders<BsonDocument>.Filter.Eq(_clientField, clientId)).Limit(1).AnyAsync(cancellationToken);
+
     private IMongoCollection<BsonDocument> Trusted => database.GetCollection<BsonDocument>(TrustedCollection);
 
     private IMongoCollection<BsonDocument> Technicians => database.GetCollection<BsonDocument>(TechniciansCollection);

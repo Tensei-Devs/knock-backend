@@ -21,9 +21,14 @@ internal static class AvisosDeVisita
         new("CancelacionTardia", CancelledAsync),
         new("ClienteAusente", (_, data, _) => Ready(DatosDeAviso.ToRole("cliente_ausente", data, DatosDeAviso.Client))),
         new("VisitaTerminada", (_, data, _) => Ready(DatosDeAviso.ToRole("visita_terminada", data, DatosDeAviso.Client))),
+        new("VisitaRecordatorio", (_, data, _) => Ready(Reminder(data, DatosDeAviso.Client), Reminder(data, DatosDeAviso.Technician))),
     ];
 
     private static Task<DestinoDeAviso[]> Ready(params DestinoDeAviso[] targets) => Task.FromResult(targets);
+
+    /// <summary>El recordatorio de la visita (spec 050, REC-01) para un rol: las horas de anticipación (24 o 1) viajan hasta el texto fijo del aviso.</summary>
+    private static DestinoDeAviso Reminder(BsonDocument data, string role) =>
+        DatosDeAviso.ToRole("visita_recordatorio", data, role) with { Horas = data.TryGetValue("horas", out var hours) && hours.IsInt32 ? hours.AsInt32 : null };
 
     private static DestinoDeAviso ToProposer(BsonDocument data) =>
         DatosDeAviso.ToRole("reprogramacion_sin_cambio", data, DatosDeAviso.Text(data, _proposedByField));

@@ -32,7 +32,8 @@ internal sealed record ConversacionView(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? MotivoCierre,
     bool ContactoVisible,
     string AvisoSeguridad,
-    int NoLeidos);
+    int NoLeidos,
+    bool PersonaEliminada);
 
 /// <summary>Resultado de crear: la conversación y si se creó (201) o ya existía (200).</summary>
 internal sealed record ConversacionCreada(ConversacionView Conversacion, bool Creada);
@@ -50,7 +51,8 @@ internal sealed record ConversacionItem(
     string Servicio,
     string Estado,
     UltimoMensajeView? UltimoMensaje,
-    int NoLeidos);
+    int NoLeidos,
+    bool PersonaEliminada);
 
 /// <summary>Página de <c>GET /conversaciones</c>: sin conversaciones, <c>items: []</c> y <c>totalNoLeidos: 0</c>.</summary>
 internal sealed record ConversacionPage(IReadOnlyList<ConversacionItem> Items, int TotalNoLeidos, string? NextCursor);

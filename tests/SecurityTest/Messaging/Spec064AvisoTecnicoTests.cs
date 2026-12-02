@@ -51,30 +51,6 @@ public sealed class Spec064AvisoTecnicoTests
     }
 
     [Fact]
-    public async Task Aviso_Con_Datos_Extra_Rol_Cliente_O_Sin_Permiso_Se_Rechaza_Sin_Repetir_El_Texto_CA_064_08()
-    {
-        var marketKey = RandomNumberGenerator.GetBytes(32);
-        await using var host = await SecurityMessagingFactory.CreateAsync(new Dictionary<string, string?>
-        {
-            ["Security:InternalTokens:MarketKey"] = Convert.ToBase64String(marketKey),
-            ["Security:InternalTokens:IdentityKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
-        });
-        using var client = host.CreateClient();
-        var visit = ObjectId.GenerateNewId().ToString();
-        var extra = "extra-" + Convert.ToHexString(RandomNumberGenerator.GetBytes(12));
-        var credential = Spec037InternoAvisosSeguridadTests.Mint("knock-market", marketKey, _type);
-        static string Id() => "TecnicoNoSePresento:" + Guid.NewGuid().ToString("N");
-
-        using var withText = await SecureHttp.PostJsonAsync(
-            client, _path, new { eventoId = Id(), tipo = _type, destinatarioId = Guid.NewGuid().ToString("D"), rol = "tecnico", recurso = visit, texto = extra }, credential);
-        using var clientRole = await SecureHttp.PostJsonAsync(
-            client, _path, new { eventoId = Id(), tipo = _type, destinatarioId = Guid.NewGuid().ToString("D"), rol = "cliente", recurso = visit }, credential);
-        using var otherPermission = await SecureHttp.PostJsonAsync(
-            client, _path, new { eventoId = Id(), tipo = _type, destinatarioId = Guid.NewGuid().ToString("D"), rol = "tecnico", recurso = visit }, Spec037InternoAvisosSeguridadTests.Mint("knock-market", marketKey, "opinion_oculta"));
-
-        withText.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
-        clientRole.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
-        otherPermission.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-        (await withText.Content.ReadAsStringAsync()).Should().NotContain(extra);
-    }
+    public Task Aviso_Con_Datos_Extra_Rol_Cliente_O_Sin_Permiso_Se_Rechaza_Sin_Repetir_El_Texto_CA_064_08() =>
+        AvisoTecnicoRechazos.DatosExtraRolClienteOSinPermisoSeRechazanAsync(_type, "TecnicoNoSePresento");
 }

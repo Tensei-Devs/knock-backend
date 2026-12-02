@@ -13,7 +13,7 @@ namespace Knock.Market.Api.Modules.Catalog.Controllers.V1;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/busqueda")]
 [Authorize]
-internal sealed class BusquedaController(BusquedaService service, IValidator<BusquedaQuery> validator) : ControllerBase
+internal sealed class BusquedaController(BusquedaService service, IValidator<BusquedaQuery> validator, BusquedaBloqueos blocks) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType<BusquedaResponse>(StatusCodes.Status200OK)]
@@ -49,6 +49,6 @@ internal sealed class BusquedaController(BusquedaService service, IValidator<Bus
             return new EmptyResult();
         }
         Response.Headers.CacheControl = "private, max-age=30";
-        return Ok(BusquedaResponse.From(result.Response!));
+        return Ok(BusquedaResponse.From(await blocks.FilterAsync(User.FindFirst("sub")?.Value, result.Response!, cancellationToken)));
     }
 }

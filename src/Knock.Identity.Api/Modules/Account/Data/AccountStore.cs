@@ -38,7 +38,12 @@ internal sealed class AccountStore(
     public const string ExportRequestedAtField = "exportacionSolicitadaEn";
     public const string LastExportField = "exportacionUltima";
     public const string NewPhoneField = "celularNuevoProtegido";
+
+    /// <summary>UID de Firebase de la cuenta, cifrados con <c>FieldCipher</c> (spec 039, UID-01); la lista no tiene tope duro.</summary>
+    public const string FirebaseUidsField = "firebaseUids";
+    public const string RecoveryFirebaseUidField = "firebaseUidCifrado";
     public const string RecoveryTypeField = "tipo";
+    public const string RecentActivityField = "actividadReciente";
 
     private const int _maxWriteConflictAttempts = 6;
     private const int _maxConsentAttempts = 5;
@@ -128,21 +133,7 @@ internal sealed class AccountStore(
                             .Inc(Fields.VersionField, 1);
                         await Users.UpdateOneAsync(transaction, _filter.Eq(Fields.IdField, ObjectId.Parse(userId)), update, cancellationToken: token);
                         var open = OpenSessionsExcept(userId, currentSessionId, now);
-                        var ids = (await Sessions.Find(transaction, open, _findOptions)
-                                .Project(Builders<BsonDocument>.Projection.Include(Fields.IdField))
-                                .ToListAsync(token))
-                            .Select(document => document[Fields.IdField].AsObjectId)
-                            .ToList();
-                        if (ids.Count > 0)
-                        {
-                            await Sessions.UpdateManyAsync(
-                                transaction,
-                                _filter.In(Fields.IdField, ids),
-                                Builders<BsonDocument>.Update.Set(Fields.RevokedField, true),
-                                cancellationToken: token);
-                        }
-
-                        return ids.Select(id => id.ToString()).ToList();
+                        return await RevokeOpenSessionsAsync(transaction, open, token);
                     },
                     cancellationToken: cancellationToken);
                 return (PhoneChangeOutcome.Changed, revoked);
@@ -175,6 +166,8 @@ internal sealed class AccountStore(
                 { "hashVersion", recoveryCase.NewPhoneHash.KeyVersion },
             })
             .SetOnInsert(RecoveryTypeField, recoveryCase.Type)
+            .SetOnInsert(RecoveryFirebaseUidField, (BsonValue)(recoveryCase.FirebaseUidCipher is { } uidCipher ? new BsonString(uidCipher) : BsonNull.Value))
+            .SetOnInsert(RecentActivityField, recoveryCase.RecentActivity)
             .SetOnInsert(Fields.CreatedAtField, created)
             .SetOnInsert(UpdatedAtField, created);
         var open = _filter.And(
@@ -187,6 +180,42 @@ internal sealed class AccountStore(
             new FindOneAndUpdateOptions<BsonDocument> { IsUpsert = true, ReturnDocument = ReturnDocument.Before, MaxTime = mongoOptions.Value.QueryMaxTime },
             cancellationToken);
         return before is null;
+    }
+
+    public async Task<bool> HasRecentActivityAsync(string userId, DateTime since, DateTime now, CancellationToken cancellationToken) =>
+        await Sessions.Find(
+                _filter.Eq(Fields.UserIdField, ObjectId.Parse(userId))
+                & _filter.Eq("revocada", false)
+                & _filter.Gt("venceEn", new BsonDateTime(now))
+                & _filter.Gte("ultimaActividad", new BsonDateTime(since)),
+                _findOptions)
+            .Project(Builders<BsonDocument>.Projection.Include("_id")).Limit(1).AnyAsync(cancellationToken);
+
+    public async Task<string?> FindOpenRecoveryIdAsync(string userId, CancellationToken cancellationToken)
+    {
+        var open = await Recoveries.Find(_filter.Eq(Fields.UserIdField, ObjectId.Parse(userId)) & _filter.Eq(Fields.StateField, RecoveryStates.Pending), _findOptions)
+            .Project(Builders<BsonDocument>.Projection.Include("_id")).Limit(1).FirstOrDefaultAsync(cancellationToken);
+        return open?["_id"].AsObjectId.ToString();
+    }
+
+    public async Task<RecoveryRejectOutcome> RejectRecoveryByHolderAsync(string userId, string recoveryId, DateTime now, CancellationToken cancellationToken)
+    {
+        if (!ObjectId.TryParse(recoveryId, out var id))
+        {
+            return RecoveryRejectOutcome.NotFound;
+        }
+
+        var owned = _filter.And(_filter.Eq("_id", id), _filter.Eq(Fields.UserIdField, ObjectId.Parse(userId)));
+        var rejected = await Recoveries.UpdateOneAsync(
+            owned & _filter.In(Fields.StateField, new[] { RecoveryStates.Pending, RecoveryStates.ApprovedWaiting }),
+            Builders<BsonDocument>.Update.Set(Fields.StateField, RecoveryStates.RejectedByHolder).Set("rechazadoPorTitularEn", new BsonDateTime(now)).Set(UpdatedAtField, new BsonDateTime(now)),
+            cancellationToken: cancellationToken);
+        if (rejected.ModifiedCount == 1)
+        {
+            return RecoveryRejectOutcome.Rejected;
+        }
+
+        return await Recoveries.Find(owned, _findOptions).Limit(1).AnyAsync(cancellationToken) ? RecoveryRejectOutcome.NotPending : RecoveryRejectOutcome.NotFound;
     }
 
     public async Task<bool> ExpireRecoveryAsync(string userId, long createdAtSeconds, DateTime now, CancellationToken cancellationToken)
@@ -368,7 +397,7 @@ internal sealed class AccountStore(
         return (await Users.UpdateOneAsync(filter, update, cancellationToken: cancellationToken)).ModifiedCount == 1;
     }
 
-    public async Task<IReadOnlyList<string>?> EraseAccountAsync(string userId, DateTime now, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<string>?> EraseAccountAsync(string userId, DateTime now, bool immediate, CancellationToken cancellationToken)
     {
         var owner = ObjectId.Parse(userId);
         var attempt = 0;
@@ -381,18 +410,19 @@ internal sealed class AccountStore(
                 return await session.WithTransactionAsync(
                     async (transaction, token) =>
                     {
-                        var due = _filter.And(
-                            _filter.Eq(Fields.IdField, owner),
-                            _filter.Eq(Fields.StateField, AccountStates.DeletionScheduled),
-                            _filter.Lte(DeleteAtField, new BsonDateTime(now)));
-                        // El HMAC es único y obligatorio: se reemplaza por bytes al azar para liberar el celular sin dejar duplicados. El celular cifrado se borra.
+                        var due = immediate
+                            ? _filter.And(_filter.Eq(Fields.IdField, owner), _filter.In(Fields.StateField, [AccountStates.Active, AccountStates.DeletionScheduled]))
+                            : _filter.And(
+                                _filter.Eq(Fields.IdField, owner),
+                                _filter.Eq(Fields.StateField, AccountStates.DeletionScheduled),
+                                _filter.Lte(DeleteAtField, new BsonDateTime(now)));
+                        // El HMAC es único y obligatorio: se reemplaza por bytes al azar para liberar el celular sin dejar duplicados. El celular cifrado se conserva solo mientras la cuenta está
+                        // eliminando, porque el borrado externo lo necesita (spec 039, ELI-02); RemovePhoneAsync lo borra al confirmarse.
                         var update = Builders<BsonDocument>.Update
-                            .Set(Fields.StateField, AccountStates.Deleted)
+                            .Set(Fields.StateField, AccountStates.Deleting)
                             .Set(Fields.PhoneHashField, new BsonBinaryData(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)))
                             .Set(Fields.IsTechnicianField, false)
                             .Set(_profileCompleteField, false)
-                            .Unset(Fields.PhoneCiphertextField)
-                            .Unset(Fields.PhoneCiphertextVersionField)
                             .Unset(_nameField)
                             .Unset(_photoUrlField)
                             .Unset(_coloniaField)
@@ -409,15 +439,7 @@ internal sealed class AccountStore(
                         await Database.GetCollection<BsonDocument>(_addressesCollection).DeleteManyAsync(transaction, _filter.Eq(Fields.UserIdField, owner), cancellationToken: token);
                         await Database.GetCollection<BsonDocument>(_homeAndCarCollection).DeleteManyAsync(transaction, _filter.Eq(Fields.UserIdField, userId), cancellationToken: token);
                         var open = _filter.And(_filter.Eq(Fields.UserIdField, owner), _filter.Eq(Fields.RevokedField, false));
-                        var ids = (await Sessions.Find(transaction, open, _findOptions).Project(Builders<BsonDocument>.Projection.Include(Fields.IdField)).ToListAsync(token))
-                            .Select(document => document[Fields.IdField].AsObjectId)
-                            .ToList();
-                        if (ids.Count > 0)
-                        {
-                            await Sessions.UpdateManyAsync(transaction, _filter.In(Fields.IdField, ids), Builders<BsonDocument>.Update.Set(Fields.RevokedField, true), cancellationToken: token);
-                        }
-
-                        return (IReadOnlyList<string>?)[.. ids.Select(id => id.ToString())];
+                        return (IReadOnlyList<string>?)await RevokeOpenSessionsAsync(transaction, open, token);
                     },
                     cancellationToken: cancellationToken);
             }
@@ -426,6 +448,54 @@ internal sealed class AccountStore(
                 await Task.Delay(WriteConflictBackoff(attempt), cancellationToken);
             }
         }
+    }
+
+    public async Task<IReadOnlyList<string>> ReadFirebaseUidsAsync(string userId, CancellationToken cancellationToken)
+    {
+        var document = await Users.Find(_filter.Eq(Fields.IdField, ObjectId.Parse(userId)), _findOptions).Project(Builders<BsonDocument>.Projection.Include(FirebaseUidsField)).FirstOrDefaultAsync(cancellationToken);
+        return document is not null && document.TryGetValue(FirebaseUidsField, out var list) && list.IsBsonArray ? [.. list.AsBsonArray.Where(v => v.IsString).Select(v => v.AsString)] : [];
+    }
+
+    public Task PushFirebaseUidAsync(string userId, string cipher, CancellationToken cancellationToken) =>
+        Users.UpdateOneAsync(_filter.Eq(Fields.IdField, ObjectId.Parse(userId)), Builders<BsonDocument>.Update.Push(FirebaseUidsField, cipher), cancellationToken: cancellationToken);
+
+    public Task PullFirebaseUidsAsync(string userId, IReadOnlyList<string> ciphers, CancellationToken cancellationToken) =>
+        ciphers.Count == 0
+            ? Task.CompletedTask
+            : Users.UpdateOneAsync(_filter.Eq(Fields.IdField, ObjectId.Parse(userId)), Builders<BsonDocument>.Update.PullAll(FirebaseUidsField, ciphers), cancellationToken: cancellationToken);
+
+    public async Task<(byte[] Ciphertext, int KeyVersion)?> ReadPhoneCiphertextAsync(string userId, CancellationToken cancellationToken)
+    {
+        var document = await Users.Find(_filter.Eq(Fields.IdField, ObjectId.Parse(userId)), _findOptions)
+            .Project(Builders<BsonDocument>.Projection.Include(Fields.PhoneCiphertextField).Include(Fields.PhoneCiphertextVersionField)).FirstOrDefaultAsync(cancellationToken);
+        return document is not null && document.TryGetValue(Fields.PhoneCiphertextField, out var cipher) && cipher.IsBsonBinaryData
+            ? (cipher.AsBsonBinaryData.Bytes, document.GetValue(Fields.PhoneCiphertextVersionField, 1).ToInt32())
+            : null;
+    }
+
+    public Task RemovePhoneAsync(string userId, DateTime now, CancellationToken cancellationToken) =>
+        Users.UpdateOneAsync(
+            _filter.And(_filter.Eq(Fields.IdField, ObjectId.Parse(userId)), _filter.Eq(Fields.StateField, AccountStates.Deleting)),
+            Builders<BsonDocument>.Update.Unset(Fields.PhoneCiphertextField).Unset(Fields.PhoneCiphertextVersionField).Unset(FirebaseUidsField).Set(UpdatedAtField, new BsonDateTime(now)),
+            cancellationToken: cancellationToken);
+
+    public Task CompleteDeletionAsync(string userId, DateTime now, CancellationToken cancellationToken) =>
+        Users.UpdateOneAsync(
+            _filter.And(_filter.Eq(Fields.IdField, ObjectId.Parse(userId)), _filter.Eq(Fields.StateField, AccountStates.Deleting)),
+            Builders<BsonDocument>.Update.Set(Fields.StateField, AccountStates.Deleted).Set(UpdatedAtField, new BsonDateTime(now)).Inc(Fields.VersionField, 1),
+            cancellationToken: cancellationToken);
+
+    private async Task<List<string>> RevokeOpenSessionsAsync(IClientSessionHandle transaction, FilterDefinition<BsonDocument> open, CancellationToken token)
+    {
+        var ids = (await Sessions.Find(transaction, open, _findOptions).Project(Builders<BsonDocument>.Projection.Include(Fields.IdField)).ToListAsync(token))
+            .Select(document => document[Fields.IdField].AsObjectId)
+            .ToList();
+        if (ids.Count > 0)
+        {
+            await Sessions.UpdateManyAsync(transaction, _filter.In(Fields.IdField, ids), Builders<BsonDocument>.Update.Set(Fields.RevokedField, true), cancellationToken: token);
+        }
+
+        return ids.Select(id => id.ToString()).ToList();
     }
 
     private static FilterDefinition<BsonDocument> OpenSessionsExcept(string userId, string currentSessionId, DateTime now) =>

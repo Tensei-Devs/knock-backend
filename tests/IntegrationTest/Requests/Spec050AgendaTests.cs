@@ -86,4 +86,67 @@ public sealed class Spec050AgendaTests
         tooMany.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
         (await Spec020Host.ReadAsync(tooMany)).GetProperty("errors").GetProperty("limite").GetArrayLength().Should().BeGreaterThan(0);
     }
+
+    private const double _centerLat = 20.6123;
+    private const double _centerLng = -100.4045;
+
+    private static async Task SetCenterAsync(Spec020Host host) =>
+        await host.Database.GetCollection<BsonDocument>("colonias").UpdateOneAsync(
+            Builders<BsonDocument>.Filter.Eq("_id", host.ColoniaId),
+            Builders<BsonDocument>.Update.Set("centro", new BsonDocument { { "type", "Point" }, { "coordinates", new BsonArray { _centerLng, _centerLat } } }));
+
+    [Fact]
+    public async Task Agenda_Trae_La_Zona_Igual_Al_Centro_De_La_Colonia_CA_050_E01()
+    {
+        await using var host = await Spec050Host.StartAsync();
+        await SetCenterAsync(host);
+        var visit = await host.ConfirmedVisitAsync();
+
+        using var response = await host.SendAsync(HttpMethod.Get, "/api/v1/agenda", visit.Technician.Sub);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Headers.CacheControl!.NoStore.Should().BeTrue();
+        var zone = (await Spec020Host.ReadAsync(response)).GetProperty("items").EnumerateArray().Single().GetProperty("zona");
+        zone.GetProperty("lat").GetDouble().Should().Be(_centerLat);
+        zone.GetProperty("lng").GetDouble().Should().Be(_centerLng);
+    }
+
+    [Fact]
+    public async Task Agenda_No_Revela_La_Direccion_Ni_Un_Punto_Derivado_De_Ella_CA_050_E02()
+    {
+        await using var host = await Spec050Host.StartAsync();
+        await SetCenterAsync(host);
+        var visit = await host.ConfirmedVisitAsync();
+        const double addressLat = 20.6199;
+        const double addressLng = -100.4101;
+        await host.Database.GetCollection<BsonDocument>("solicitudes").UpdateOneAsync(
+            Builders<BsonDocument>.Filter.Eq("_id", visit.RequestId),
+            Builders<BsonDocument>.Update.Set("ubicacion", new BsonDocument { { "lat", addressLat }, { "lng", addressLng } }));
+
+        using var response = await host.SendAsync(HttpMethod.Get, "/api/v1/agenda", visit.Technician.Sub);
+
+        var raw = await response.Content.ReadAsStringAsync();
+        var zone = JsonElement.Parse(raw).GetProperty("items").EnumerateArray().Single().GetProperty("zona");
+        zone.GetProperty("lat").GetDouble().Should().NotBe(addressLat);
+        zone.GetProperty("lng").GetDouble().Should().NotBe(addressLng);
+        raw.Should().NotContain("Calle Ficticia");
+    }
+
+    [Fact]
+    public async Task Agenda_De_Una_Cita_En_Taller_O_Sin_Centro_Trae_Zona_Nula_CA_050_E03()
+    {
+        await using var host = await Spec050Host.StartAsync();
+        var noCenter = await host.ConfirmedVisitAsync();
+        using var withoutCenter = await host.SendAsync(HttpMethod.Get, "/api/v1/agenda", noCenter.Technician.Sub);
+        await SetCenterAsync(host);
+        var workshop = await host.ConfirmedVisitAsync(workshop: true);
+
+        using var inWorkshop = await host.SendAsync(HttpMethod.Get, "/api/v1/agenda", workshop.Technician.Sub);
+
+        var homeItem = (await Spec020Host.ReadAsync(withoutCenter)).GetProperty("items").EnumerateArray().Single();
+        homeItem.GetProperty("zona").ValueKind.Should().Be(JsonValueKind.Null, "la colonia no tiene centro registrado");
+        var workshopItem = (await Spec020Host.ReadAsync(inWorkshop)).GetProperty("items").EnumerateArray().Single();
+        workshopItem.GetProperty("modalidad").GetString().Should().Be("taller");
+        workshopItem.GetProperty("zona").ValueKind.Should().Be(JsonValueKind.Null, "el técnico ya conoce su taller");
+    }
 }

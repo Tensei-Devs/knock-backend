@@ -12,6 +12,12 @@ internal sealed class FakeAccountSession(string id, string userId)
     public string UserId { get; } = userId;
 
     public bool Revoked { get; set; }
+
+    /// <summary>Última actividad de la sesión (spec 039, SEL-03 b); por omisión, ahora.</summary>
+    public DateTime LastActivity { get; set; } = DateTime.UtcNow;
+
+    /// <summary>Si la sesión ya venció.</summary>
+    public bool Expired { get; set; }
 }
 
 /// <summary>Doble en memoria de <see cref="IAccountStore"/> (spec 039): guarda lo que el servicio escribe y deja simular carreras.</summary>
@@ -67,6 +73,26 @@ internal sealed class FakeAccountStore : IAccountStore
 
         RecoveryCases.Add(recoveryCase);
         return Task.FromResult(true);
+    }
+
+    public Task<bool> HasRecentActivityAsync(string userId, DateTime since, DateTime now, CancellationToken cancellationToken) =>
+        Task.FromResult(Sessions.Any(s => s.UserId == userId && !s.Revoked && !s.Expired && s.LastActivity >= since));
+
+    public Task<string?> FindOpenRecoveryIdAsync(string userId, CancellationToken cancellationToken)
+    {
+        var index = RecoveryCases.FindIndex(c => c.UserId == userId);
+        return Task.FromResult(index < 0 ? null : $"recovery-{index}");
+    }
+
+    /// <summary>Resultado que devuelve el rechazo del titular y el caso que recibió.</summary>
+    public RecoveryRejectOutcome RejectOutcome { get; set; } = RecoveryRejectOutcome.Rejected;
+
+    public List<(string UserId, string RecoveryId)> HolderRejections { get; } = [];
+
+    public Task<RecoveryRejectOutcome> RejectRecoveryByHolderAsync(string userId, string recoveryId, DateTime now, CancellationToken cancellationToken)
+    {
+        HolderRejections.Add((userId, recoveryId));
+        return Task.FromResult(RejectOutcome);
     }
 
     /// <summary>Casos de recuperación vencidos por la tarea <c>VencerRecuperacion</c>: usuario y segundo Unix de creación.</summary>
@@ -158,15 +184,73 @@ internal sealed class FakeAccountStore : IAccountStore
     /// <summary>Cuentas borradas por <see cref="EraseAccountAsync"/>, por <c>_id</c>.</summary>
     public List<string> Erased { get; } = [];
 
-    public Task<IReadOnlyList<string>?> EraseAccountAsync(string userId, DateTime now, CancellationToken cancellationToken)
+    /// <summary>UID de Firebase cifrados por <c>_id</c> de usuario, en el orden en que se guardaron.</summary>
+    public Dictionary<string, List<string>> FirebaseUids { get; } = [];
+
+    /// <summary>Celular cifrado por <c>_id</c> de usuario, para el borrado externo de cuentas anteriores.</summary>
+    public Dictionary<string, (byte[] Ciphertext, int KeyVersion)> PhoneCiphertexts { get; } = [];
+
+    public Task<IReadOnlyList<string>> ReadFirebaseUidsAsync(string userId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<string>>(FirebaseUids.TryGetValue(userId, out var list) ? [.. list] : []);
+
+    public Task PushFirebaseUidAsync(string userId, string cipher, CancellationToken cancellationToken)
+    {
+        if (!FirebaseUids.TryGetValue(userId, out var list))
+        {
+            FirebaseUids[userId] = list = [];
+        }
+
+        list.Add(cipher);
+        return Task.CompletedTask;
+    }
+
+    public Task PullFirebaseUidsAsync(string userId, IReadOnlyList<string> ciphers, CancellationToken cancellationToken)
+    {
+        if (FirebaseUids.TryGetValue(userId, out var list))
+        {
+            list.RemoveAll(ciphers.Contains);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task<(byte[] Ciphertext, int KeyVersion)?> ReadPhoneCiphertextAsync(string userId, CancellationToken cancellationToken) =>
+        Task.FromResult<(byte[] Ciphertext, int KeyVersion)?>(PhoneCiphertexts.TryGetValue(userId, out var phone) ? phone : null);
+
+    /// <summary>Cuentas a las que se les borró el celular cifrado, por <c>_id</c>.</summary>
+    public List<string> PhonesRemoved { get; } = [];
+
+    public Task RemovePhoneAsync(string userId, DateTime now, CancellationToken cancellationToken)
+    {
+        PhonesRemoved.Add(userId);
+        PhoneCiphertexts.Remove(userId);
+        FirebaseUids.Remove(userId);
+        return Task.CompletedTask;
+    }
+
+    public Task CompleteDeletionAsync(string userId, DateTime now, CancellationToken cancellationToken)
     {
         var index = Accounts.FindIndex(a => a.Id == userId);
-        if (index < 0 || Accounts[index].State != "eliminacion_programada" || Accounts[index].DeleteAt > now)
+        if (index >= 0 && Accounts[index].State == "eliminando")
+        {
+            Accounts[index] = Accounts[index] with { State = "eliminada" };
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<string>?> EraseAccountAsync(string userId, DateTime now, bool immediate, CancellationToken cancellationToken)
+    {
+        var index = Accounts.FindIndex(a => a.Id == userId);
+        var allowed = index >= 0 && (immediate
+            ? Accounts[index].State is "activa" or "eliminacion_programada"
+            : Accounts[index].State == "eliminacion_programada" && Accounts[index].DeleteAt <= now);
+        if (!allowed)
         {
             return Task.FromResult<IReadOnlyList<string>?>(null);
         }
 
-        Accounts[index] = Accounts[index] with { State = "eliminada", DeleteAt = null };
+        Accounts[index] = Accounts[index] with { State = "eliminando", DeleteAt = null };
         Erased.Add(userId);
         var revoked = Sessions.Where(s => s.UserId == userId && !s.Revoked).ToList();
         revoked.ForEach(s => s.Revoked = true);

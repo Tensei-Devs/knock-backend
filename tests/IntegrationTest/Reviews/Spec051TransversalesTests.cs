@@ -142,4 +142,22 @@ public sealed class Spec051TransversalesTests
         (await host.CountAsync("opiniones")).Should().Be(1);
         (await host.CountAsync("outbox", Builders<BsonDocument>.Filter.Eq("tipo", "OpinionCreada"))).Should().Be(1);
     }
+
+    [Fact]
+    public async Task OpinionCreada_Queda_Pendiente_Para_El_Tecnico_Sin_Calificacion_Ni_Texto_CA_051_E01()
+    {
+        await using var host = await Spec020Host.StartAsync();
+        var visit = await FinishedVisitAsync(host);
+
+        using var response = await host.SendAsync(HttpMethod.Post, ReviewPath(visit.VisitId), host.ClientSub, new { calificacion = 2, comentario = _commentMarker });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        var stored = await host.Database.GetCollection<BsonDocument>("outbox").Find(Builders<BsonDocument>.Filter.Eq("tipo", "OpinionCreada")).SingleAsync();
+        stored["estado"].AsString.Should().Be("pendiente", "OpinionCreada tiene entrega registrada y ya no es sin_destino");
+        var data = stored["datos"].AsBsonDocument;
+        data["visitaId"].AsString.Should().Be(visit.VisitId.ToString());
+        data["tecnicoUsuarioId"].AsString.Should().Be(visit.Technician.Sub);
+        data.Names.Should().BeEquivalentTo(["visitaId", "tecnicoId", "tecnicoUsuarioId"], "solo identificadores");
+        stored.ToJson().Should().NotContain(_commentMarker).And.NotContain(host.ClientSub, "el cliente no recibe aviso ni viaja en el evento");
+    }
 }

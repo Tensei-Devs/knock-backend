@@ -25,8 +25,9 @@ internal sealed class MapaController(TechnicianMapService map) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, _problemJson)]
     public async Task<IActionResult> Map([FromQuery] MapQuery query, CancellationToken cancellationToken)
     {
-        Response.Headers.CacheControl = "public, max-age=10";
-        var outcome = await map.SearchAsync(query, cancellationToken);
+        var viewer = User.FindFirst("sub")?.Value;
+        Response.Headers.CacheControl = string.IsNullOrWhiteSpace(viewer) ? "public, max-age=10" : "private, no-store";
+        var outcome = await map.SearchAsync(query, viewer, cancellationToken);
         return outcome.Status == MapStatus.Ok ? Ok(outcome.Response) : TechnicianProblems.Rule(this, StatusCodes.Status422UnprocessableEntity, ErrorCodes.TradeInvalidCode, "oficio");
     }
 }

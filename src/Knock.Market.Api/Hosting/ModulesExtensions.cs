@@ -28,11 +28,15 @@ internal static class ModulesExtensions
         services.AddHttpClient(EntregaOpinionModerada.IdentityClientName).RemoveAllLoggers();
         services.AddHttpClient(EntregaOpinionModerada.MessagingClientName).RemoveAllLoggers();
         services.AddScoped<IEntregaDeBandeja, EntregaOpinionModerada>();
+        services.AddScoped<IEntregaDeBandeja, EntregaOpinionConsultada>();
         services.AddScoped<IEntregaDeBandeja, EntregaTecnicoNoSePresento>();
+        services.AddScoped<IEntregaDeBandeja, EntregaOpinionNueva>();
         services.AddScoped<IEntregaDeBandeja, EntregaCotizacionElegida>();
         services.AddScoped<IEntregaDeBandeja, EntregaVisitaAfectada>();
         services.AddHttpClient(EntregaTecnicoRegistrado.ClientName).RemoveAllLoggers();
         services.AddScoped<IEntregaDeBandeja, EntregaTecnicoRegistrado>();
+        services.AddScoped<IEntregaDeBandeja, EntregaTecnicoEliminado>();
+        services.AddScoped<IEntregaDeBandeja, EntregaAvisoNoDisponible>();
         services.AddHttpClient(EntregaCambioDeOficio.ClientName).RemoveAllLoggers();
         services.AddScoped<IEntregaDeBandeja, EntregaCambioDeOficio>();
         foreach (var notice in AvisosDeSolicitud.All.Concat(AvisosDeVisita.All).Concat(AvisosDePrecio.All))

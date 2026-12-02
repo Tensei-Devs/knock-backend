@@ -74,7 +74,23 @@ internal sealed class PhotoRoute
     public string? Firma { get; set; }
 }
 
-internal sealed record VerificationDetail(string Id, string Tipo, string Nivel, string Estado, DateTime EnviadaEn, IReadOnlyList<VerificationPhotoLink> Fotos);
+/// <summary>Verificación de la persona técnica de un caso de recuperación: estado y fecha, nunca fotos ni biometría (spec 039, SEL-01).</summary>
+internal sealed record RecoveryVerificationInfo(string Estado, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateTime? VerificadaEn);
+
+/// <summary>
+/// Detalle de una verificación o de un caso de recuperación. Un caso de recuperación no trae fotos; trae <c>ActividadReciente</c> (sí o no, sin fechas ni dispositivos), la verificación de la persona técnica y, si espera
+/// sus 24 horas, <c>EjecutaDespuesDe</c> (spec 039, SEL-01 y SEL-03).
+/// </summary>
+internal sealed record VerificationDetail(
+    string Id,
+    string Tipo,
+    string Nivel,
+    string Estado,
+    DateTime EnviadaEn,
+    IReadOnlyList<VerificationPhotoLink> Fotos,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? ActividadReciente = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RecoveryVerificationInfo? Verificacion = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateTime? EjecutaDespuesDe = null);
 
 /// <summary>Cuerpo de <c>POST /admin/verificaciones/{id}/decision</c> (R-08 y R-18). Ningún campo acepta el identificador de otra persona (R-23).</summary>
 internal sealed class VerificationDecisionBody
@@ -100,7 +116,24 @@ internal sealed class ReportQueueQuery : QueueQueryBase
 
 }
 
-/// <summary>Una fila de la cola de reportes: motivo y texto, nunca teléfono ni dirección (R-19).</summary>
+/// <summary>
+/// A qué se refiere un reporte (spec 053, PAN-01; spec 043, R-20): <c>solicitud</c>, <c>visita</c> u <c>opinion</c> con su identificador, o <c>respuesta_asistente</c> sin identificador. <c>Texto</c> y <c>Funcion</c> solo van
+/// en el detalle de un reporte de una respuesta del asistente (PAN-02 y PAN-04).
+/// </summary>
+internal sealed record ReportReferenceView(
+    string Tipo,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Id = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Texto = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Funcion = null);
+
+/// <summary>La apelación de un reporte en la cola (PAN-01): de dónde viene, cómo va y cuándo se presentó; sin su texto, que solo sale en el detalle.</summary>
+internal sealed record ReportAppealView(
+    string Origen,
+    string Estado,
+    DateTime PresentadaEn,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Texto = null);
+
+/// <summary>Una fila de la cola de reportes: motivo y texto, nunca teléfono ni dirección (R-19), con su referencia y su apelación, o <see langword="null"/> si no tiene (PAN-01).</summary>
 internal sealed record ReportQueueItem(
     string Id,
     string Motivo,
@@ -108,7 +141,25 @@ internal sealed record ReportQueueItem(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Gravedad,
     string Estado,
     DateTime CreadoEn,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Prioridad = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Prioridad,
+    ReportReferenceView? Referencia,
+    ReportAppealView? Apelacion);
+
+/// <summary>Una imagen de evidencia del reporte: su enlace y cuándo deja de servir (PAN-02).</summary>
+internal sealed record ReportEvidenceLink(string Url, DateTimeOffset VenceEn);
+
+/// <summary>El detalle de un reporte (spec 053, PAN-02): los campos de la cola, el texto de la apelación y la evidencia con enlaces. Solo lo ve quien tiene <c>reports:resolve</c> con doble factor.</summary>
+internal sealed record ReportDetail(
+    string Id,
+    string Motivo,
+    string Descripcion,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Gravedad,
+    string Estado,
+    DateTime CreadoEn,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Prioridad,
+    ReportReferenceView? Referencia,
+    ReportAppealView? Apelacion,
+    IReadOnlyList<ReportEvidenceLink> Evidencia);
 
 internal sealed record ReportQueuePage(
     IReadOnlyList<ReportQueueItem> Items,

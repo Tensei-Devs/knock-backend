@@ -35,4 +35,11 @@ internal sealed class TechnicianBlockFilter(ITechnicianOwnerReader owners, Reque
         hidden.UnionWith(ownerById.Where(x => blocked.Contains(x.Value)).Select(x => x.Key));
         return hidden;
     }
+
+    /// <summary>
+    /// Si <paramref name="viewer"/> no debe ver el perfil <paramref name="technicianId"/> y sus subrutas: hay un bloqueo en cualquier sentido (spec 043, enmienda 2026-12-01, BLQ-02). Sin sesión nunca es
+    /// verdadero. El llamador responde igual que si el técnico no existiera (404 <c>technician_not_found</c>).
+    /// </summary>
+    public async Task<bool> IsHiddenAsync(string? viewer, string technicianId, CancellationToken cancellationToken) =>
+        ObjectId.TryParse(technicianId, out var id) && (await HiddenAsync(viewer, [id.ToString()], cancellationToken)).Contains(id.ToString());
 }

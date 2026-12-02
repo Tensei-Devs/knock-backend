@@ -21,6 +21,9 @@ internal sealed class RequestsAccountEraser([FromKeyedServices(RequestsModuleExt
     public Task EraseAsync(string sub, CancellationToken cancellationToken) =>
         Collection(BlockProjectionStore.CollectionName).DeleteManyAsync(_filter.Eq("bloqueaId", sub) | _filter.Eq("bloqueadoId", sub), cancellationToken);
 
+    public async Task<bool> HasDataAsync(string sub, CancellationToken cancellationToken) =>
+        await Collection(BlockProjectionStore.CollectionName).Find(_filter.Eq("bloqueaId", sub) | _filter.Eq("bloqueadoId", sub)).Limit(1).AnyAsync(cancellationToken);
+
     public async Task DissociateAsync(string sub, string pseudonym, CancellationToken cancellationToken)
     {
         var asClient = _filter.Eq(_clientField, sub);

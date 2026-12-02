@@ -113,6 +113,16 @@ public sealed class Spec043EntregaInternaTests
     }
 
     [Fact]
+    public async Task AccountDeletedAlsoGoesToMessagingBoundToThePerson_CA_054_E01()
+    {
+        using var handler = new StubHandler(HttpStatusCode.Accepted);
+        await Delivery(handler).DeliverAsync(new OutboxReservado("CuentaEliminada:u 1-messaging:1", "CuentaEliminada", "messaging", new BsonDocument { ["sub"] = "u 1" }, "r", 0), CancellationToken.None);
+
+        handler.Requests[0].Uri.AbsolutePath.Should().Be("/api/v1/interno/cuentas/u%201/eliminada");
+        Claims(handler.Requests[0].Token).Should().Contain(("aud", "knock-notifications")).And.Contain(("permisos", "cuenta-eliminada")).And.Contain(("usuarioId", "u 1"));
+    }
+
+    [Fact]
     public async Task RevokedSessionGoesToMessagingNoticesWithTheTypeAsPermission()
     {
         using var handler = new StubHandler(HttpStatusCode.Accepted);
