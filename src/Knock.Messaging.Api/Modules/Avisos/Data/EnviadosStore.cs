@@ -1,3 +1,4 @@
+using Knock.Hosting.Concurrency;
 using Knock.Messaging.Api.Modules.Avisos.Domain;
 using Knock.Messaging.Api.Modules.Avisos.Push;
 using MongoDB.Bson;
@@ -11,10 +12,19 @@ namespace Knock.Messaging.Api.Modules.Avisos.Data;
 /// </summary>
 internal sealed class EnviadosStore(IMongoDatabase database) : IEnviadosStore
 {
+    private const int _duplicateKey = 11000;
+    private const int _writeConflict = 112;
+    private const int _lockError = 24;
+    private const int _maxInsertAttempts = 6;
+    private const int _insertBackoffMilliseconds = 50;
+
     private readonly IMongoCollection<BsonDocument> _sent = database.GetCollection<BsonDocument>("notifications.enviados");
     private readonly IMongoCollection<BsonDocument> _windows = database.GetCollection<BsonDocument>("notifications.pendientes");
 
-    public async Task<bool> TryReserveAsync(string deduplicationKey, string evento, string tipo, CancellationToken cancellationToken)
+    public Task<bool> TryReserveAsync(string deduplicationKey, string evento, string tipo, CancellationToken cancellationToken) =>
+        KeyedGate.RunAsync(deduplicationKey, () => InsertReservationAsync(deduplicationKey, evento, tipo, cancellationToken), cancellationToken);
+
+    private async Task<bool> InsertReservationAsync(string deduplicationKey, string evento, string tipo, CancellationToken cancellationToken)
     {
         var (eventId, person) = AvisoRules.SplitDeduplicationKey(deduplicationKey);
         var document = new BsonDocument
@@ -26,16 +36,29 @@ internal sealed class EnviadosStore(IMongoDatabase database) : IEnviadosStore
             ["resultado"] = "pendiente",
             ["creadoEn"] = new BsonDateTime(DateTime.UtcNow),
         };
-        try
+        for (var attempt = 1; ; attempt++)
         {
-            await _sent.InsertOneAsync(document, cancellationToken: cancellationToken);
-            return true;
-        }
-        catch (MongoWriteException exception) when (exception.WriteError.Category == ServerErrorCategory.DuplicateKey)
-        {
-            return false;
+            try
+            {
+                await _sent.InsertOneAsync(document, cancellationToken: cancellationToken);
+                return true;
+            }
+            catch (MongoException exception) when (exception is MongoWriteException { WriteError.Category: ServerErrorCategory.DuplicateKey } or MongoCommandException { Code: _duplicateKey })
+            {
+                return false;
+            }
+            catch (MongoException exception) when (attempt < _maxInsertAttempts && IsRetriable(exception))
+            {
+                await Task.Delay(_insertBackoffMilliseconds * attempt, cancellationToken);
+            }
         }
     }
+
+    // El índice único sigue resolviendo duplicados entre réplicas. Solo se repite una escritura que DocumentDB abortó.
+    private static bool IsRetriable(MongoException exception) =>
+        exception is MongoWriteException { WriteError.Code: _writeConflict } or MongoCommandException { Code: _writeConflict }
+        || exception is MongoWriteException { WriteError.Code: _lockError } or MongoCommandException { Code: _lockError }
+        && exception.Message.Contains("deadlock", StringComparison.OrdinalIgnoreCase);
 
     public Task RecordResultAsync(string deduplicationKey, string result, CancellationToken cancellationToken)
     {
