@@ -418,5 +418,5 @@ Las pruebas citan el caso como `CA_039_NN` en el nombre (para `python scripts/sd
 - [x] Enmienda 2026-12-01 (sin comparación de selfie) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - [x] Enmienda 2026-12-01 (eliminar ahora y verificación) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - [x] Enmienda 2026-12-01 (borrado en Firebase Authentication) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
-- [ ] Enmienda 2026-12-01 (UID exacto de Firebase) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-01 (UID exacto de Firebase) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
