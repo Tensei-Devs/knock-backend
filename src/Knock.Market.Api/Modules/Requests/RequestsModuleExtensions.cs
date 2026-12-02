@@ -89,6 +89,7 @@ public static class RequestsModuleExtensions
         services.TryAddScoped<IVisitPhotos, MediaVisitPhotos>();
         services.AddScoped<NotFinishedReportReadService>();
         services.AddScoped<IManejadorDeTarea, VencerPropuestaDeReprogramacion>();
+        services.AddScoped<IManejadorDeTarea, RecordarVisita>();
         services.AddScoped<FinalQuoteStore>();
         services.AddScoped<FinalQuoteService>();
         services.AddScoped<IManejadorDeTarea, VencerCotizacionFinal>();

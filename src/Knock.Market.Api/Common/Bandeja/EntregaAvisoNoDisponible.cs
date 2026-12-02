@@ -1,3 +1,4 @@
+using Knock.Contracts.Accounts;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 
@@ -5,7 +6,7 @@ namespace Knock.Market.Api.Common.Bandeja;
 
 /// <summary>
 /// Entrega <c>AvisoNoDisponible</c> (spec 039, ELI-04; spec 046, PRO-D01): el aviso de texto fijo <c>cuenta_no_disponible</c> o <c>tecnico_no_disponible</c> a la contraparte de una persona que se eliminó o dejó de ser técnica,
-/// a <c>POST /api/v1/interno/avisos</c> de Mensajería (permiso del tipo). El <c>eventoId</c> es <c>NoDisponible:{persona}:{destinatario}</c>, el mismo que usa Mensajería para sus conversaciones: quien lo recibe de las dos fuentes lo ve una sola
+/// a <c>POST /api/v1/interno/avisos</c> de Mensajería (permiso del tipo). El <c>eventoId</c> es el resumen opaco de <c>AvisoNoDisponible.EventId</c>, el mismo que usa Mensajería para sus conversaciones: quien lo recibe de las dos fuentes lo ve una sola
 /// vez. Sin nombre ni datos de la persona. 202 es entregado; 401, 403 y 422, rechazado; red, 5xx y 429, reintentable.
 /// </summary>
 internal sealed class EntregaAvisoNoDisponible(IHttpClientFactory clients, IConfiguration configuration, IOptions<BandejaOptions> options, TimeProvider clock) : IEntregaDeBandeja
@@ -19,8 +20,8 @@ internal sealed class EntregaAvisoNoDisponible(IHttpClientFactory clients, IConf
     /// <summary>El mensaje de bandeja del aviso a <paramref name="recipient"/> por la persona <paramref name="person"/>; el <c>_id</c> es determinista por la pareja.</summary>
     public static BsonDocument Document(string person, string recipient, string recipientRole, string notice, string resource, DateTime nowUtc) =>
         DocumentoDeBandeja.Nuevo(
-            $"NoDisponible:{person}:{recipient}",
-            EventType,
+            AvisoNoDisponible.EventId(person, recipient),
+            EntregaAvisoNoDisponible.EventType,
             person,
             new BsonDocument { { "destinatarioId", recipient }, { "rol", recipientRole }, { "aviso", notice }, { "recurso", resource } },
             nowUtc);

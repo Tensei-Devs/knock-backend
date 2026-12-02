@@ -10,7 +10,7 @@ namespace Knock.Messaging.Api.Modules.Cuenta.Services;
 /// <summary>
 /// Lo que Mensajería hace cuando Identidad le avisa de <c>CuentaEliminada</c> (spec 039, ELI-02; spec 037, PRE-03; spec 030, ELI-C01): cerrar las conversaciones de la persona en solo lectura y avisar a la otra
 /// parte, borrar los dispositivos, los avisos y las preferencias de la persona y responder la verificación. El aviso a la otra parte usa el mismo <c>eventoId</c> que el de Mercado
-/// (<c>NoDisponible:{persona}:{contraparte}</c>), así que quien lo recibe de las dos fuentes lo ve una sola vez. Cada paso es idempotente: repetir el evento no cambia nada.
+/// (<see cref="AvisoNoDisponible.EventId"/>, un resumen opaco de la pareja), así que quien lo recibe de las dos fuentes lo ve una sola vez. Cada paso es idempotente: repetir el evento no cambia nada.
 /// </summary>
 internal sealed class CuentaEliminadaService(IAvisosApi notices, IConversacionesApi conversations, DespachadorDeAvisos dispatcher, TimeProvider clock)
 {
@@ -38,5 +38,5 @@ internal sealed class CuentaEliminadaService(IAvisosApi notices, IConversaciones
         new(await notices.HasPersonDataAsync(person, cancellationToken) || await conversations.HasOpenForPersonAsync(person, cancellationToken));
 
     /// <summary>El <c>eventoId</c> del aviso de <paramref name="person"/> a su contraparte <paramref name="counterpart"/>: el mismo en Mercado y Mensajería para que no se duplique.</summary>
-    public static string NoticeId(string person, string counterpart) => $"NoDisponible:{person}:{counterpart}";
+    public static string NoticeId(string person, string counterpart) => AvisoNoDisponible.EventId(person, counterpart);
 }

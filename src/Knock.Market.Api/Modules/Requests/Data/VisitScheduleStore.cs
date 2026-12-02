@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Knock.Hosting.Data;
+using Knock.Market.Api.Common.Bandeja;
 using Knock.Market.Api.Common.Errors;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Requests.Domain;
@@ -143,8 +144,23 @@ internal sealed class VisitScheduleStore(
             }
 
             await outbox.AddAsync(transaction, ProposalEvent("VisitaReprogramada", visit, number, nowUtc), token);
+            await RecordatoriosDeVisita.ScheduleAsync(new TareasProgramadasStore(database), transaction, visit.Id, newDay, newTime, nowUtc, token);
             return true;
         }, false, cancellationToken);
+    }
+
+    /// <summary>
+    /// Deja en la bandeja el recordatorio <paramref name="hours"/> de la visita (spec 050, REC-01): solo identificadores y las horas. El <c>_id</c> es la clave de la tarea, así que repetir la tarea no duplica el aviso.
+    /// </summary>
+    public Task WriteReminderAsync(VisitRecord visit, int hours, string taskKey, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(visit);
+        var data = VisitStore.Identifiers(visit);
+        data.Add("horas", hours);
+        return DocumentoDeBandeja.InsertarUnaVezAsync(
+            database.GetCollection<BsonDocument>(MongoOutbox.CollectionName),
+            DocumentoDeBandeja.Nuevo($"{RecordatoriosDeVisita.EventType}:{taskKey}", RecordatoriosDeVisita.EventType, visit.Id.ToString(), data, nowUtc),
+            cancellationToken);
     }
 
     /// <summary>Rechaza la propuesta vigente que no hizo quien responde: la cita no cambia. <see langword="false"/> si ya no hay propuesta o la ganó otra petición.</summary>
