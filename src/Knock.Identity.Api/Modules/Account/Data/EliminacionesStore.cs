@@ -1,3 +1,4 @@
+using Knock.Identity.Api.Hosting;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -45,7 +46,7 @@ internal interface IEliminacionesStore
     Task DiscardAsync(string sub, CancellationToken cancellationToken);
 }
 
-internal sealed class EliminacionesStore(IMongoDatabase database) : IEliminacionesStore
+internal sealed class EliminacionesStore([FromKeyedServices(DataExtensions.DatabaseKey)] IMongoDatabase database) : IEliminacionesStore
 {
     public const string CollectionName = "eliminaciones";
     private const string _inProgress = "eliminando";

@@ -157,7 +157,7 @@ internal sealed class VisitScheduleStore(
         ArgumentNullException.ThrowIfNull(visit);
         var data = VisitStore.Identifiers(visit);
         data.Add("horas", hours);
-        return DocumentoDeBandeja.InsertarUnaVezAsync(
+        return InsercionUnica.InsertarUnaVezAsync(
             database.GetCollection<BsonDocument>(MongoOutbox.CollectionName),
             DocumentoDeBandeja.Nuevo($"{RecordatoriosDeVisita.EventType}:{taskKey}", RecordatoriosDeVisita.EventType, visit.Id.ToString(), data, nowUtc),
             cancellationToken);

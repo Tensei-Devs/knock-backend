@@ -134,7 +134,7 @@ internal sealed class AccountDataStore(
         var outboxCollection = database.GetCollection<BsonDocument>(MongoOutbox.CollectionName);
         foreach (var message in messages)
         {
-            await DocumentoDeBandeja.InsertarUnaVezAsync(outboxCollection, message, cancellationToken);
+            await InsercionUnica.InsertarUnaVezAsync(outboxCollection, message, cancellationToken);
         }
     }
 

@@ -70,7 +70,7 @@ public static class AccountModuleExtensions
         services.AddSingleton<LatestExportService>();
         services.AddSingleton<IManejadorDeTarea, PrepararExportacionHandler>();
         services.AddSingleton<PendingService>();
-        services.AddSingleton<IEliminacionesStore>(provider => new EliminacionesStore(provider.GetRequiredKeyedService<MongoDB.Driver.IMongoDatabase>(Hosting.DataExtensions.DatabaseKey)));
+        services.AddSingleton<IEliminacionesStore, EliminacionesStore>();
         // Firebase Authentication (spec 039, FIR-04): con `Firebase:ServiceAccount` borra usuarios por UID; sin ella la eliminación completa responde 503 `firebase_unavailable` antes de borrar nada.
         services.TryAddSingleton<IFirebaseUsers>(provider => string.IsNullOrWhiteSpace(provider.GetRequiredService<IConfiguration>()["Firebase:ServiceAccount"])
             ? new UnconfiguredFirebaseUsers()

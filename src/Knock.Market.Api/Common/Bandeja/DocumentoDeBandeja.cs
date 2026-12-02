@@ -1,7 +1,6 @@
 using System.Collections.Frozen;
 using Knock.Hosting.Procesos;
 using MongoDB.Bson;
-using MongoDB.Driver;
 
 namespace Knock.Market.Api.Common.Bandeja;
 
@@ -53,23 +52,6 @@ internal static class DocumentoDeBandeja
         }
 
         return document;
-    }
-
-    /// <summary>Escribe el mensaje una sola vez: si ya existe el mismo <c>_id</c> no hace nada (reintentar la operación no duplica) y cuenta el evento si es <c>sin_destino</c>.</summary>
-    public static async Task InsertarUnaVezAsync(IMongoCollection<BsonDocument> outbox, BsonDocument document, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(outbox);
-        ArgumentNullException.ThrowIfNull(document);
-        try
-        {
-            await outbox.InsertOneAsync(document, cancellationToken: cancellationToken);
-        }
-        catch (MongoWriteException exception) when (exception.WriteError.Category == ServerErrorCategory.DuplicateKey)
-        {
-            // Ya estaba escrito: su _id es determinista.
-        }
-
-        Escrito(document["tipo"].AsString);
     }
 
     /// <summary>Se llama después de insertar: un evento <c>sin_destino</c> suma 1 en <c>knock.procesos.sin_destino</c> con el proceso y el tipo, nunca el identificador ni la carga (CA-32).</summary>
