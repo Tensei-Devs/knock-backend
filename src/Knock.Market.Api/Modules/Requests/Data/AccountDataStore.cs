@@ -1,3 +1,4 @@
+using Knock.Market.Api.Common.Bandeja;
 using Knock.Market.Api.Modules.Requests.Domain;
 using Knock.Market.Api.Modules.Requests.Dtos;
 using MongoDB.Bson;
@@ -53,6 +54,54 @@ internal sealed class AccountDataStore(
         var f = Builders<BsonDocument>.Filter;
         var found = await Requests.Find(f.Eq("clienteId", sub) & f.In(_stateField, _openRequestStates)).Project(Builders<BsonDocument>.Projection.Include("_id")).ToListAsync(cancellationToken);
         return [.. found.Select(x => x["_id"].AsObjectId)];
+    }
+
+    /// <summary>Si la persona tiene una visita <c>en_curso</c> como técnico (spec 046, PRO-D01: con una visita en curso no puede quitar su perfil).</summary>
+    public Task<bool> HasVisitInProgressAsTechnicianAsync(string sub, CancellationToken cancellationToken)
+    {
+        var f = Builders<BsonDocument>.Filter;
+        return Visits.Find(f.Eq(_technicianField, sub) & f.Eq(_stateField, VisitRules.InProgress)).Limit(1).AnyAsync(cancellationToken);
+    }
+
+    /// <summary>Las visitas <c>confirmada</c> de la persona como técnico.</summary>
+    public async Task<IReadOnlyList<VisitRecord>> ConfirmedVisitsOfTechnicianAsync(string sub, CancellationToken cancellationToken)
+    {
+        var f = Builders<BsonDocument>.Filter;
+        var found = await Visits.Find(f.Eq(_technicianField, sub) & f.Eq(_stateField, VisitRules.Confirmed)).ToListAsync(cancellationToken);
+        return [.. found.Select(VisitStore.ToRecord)];
+    }
+
+    /// <summary>
+    /// Los clientes que la persona deja sin técnico: los de sus cotizaciones <c>enviada</c> y los de sus visitas <c>confirmada</c>, con una solicitud de cada uno para abrirla desde el aviso. Un cliente sale una sola vez.
+    /// </summary>
+    public async Task<IReadOnlyList<(string ClientId, string RequestId)>> ClientsOfTechnicianAsync(string sub, CancellationToken cancellationToken)
+    {
+        var f = Builders<BsonDocument>.Filter;
+        var requestIds = (await Quotes.Find(f.Eq(_technicianField, sub) & f.Eq(_stateField, _sentState)).Project(Builders<BsonDocument>.Projection.Include("solicitudId")).ToListAsync(cancellationToken))
+            .Select(x => x["solicitudId"].ToString()!).ToList();
+        var found = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var visit in await ConfirmedVisitsOfTechnicianAsync(sub, cancellationToken))
+        {
+            found.TryAdd(visit.ClientId, visit.RequestId.ToString());
+        }
+
+        var objectIds = requestIds.Where(id => ObjectId.TryParse(id, out _)).Select(ObjectId.Parse).ToList();
+        foreach (var request in await Requests.Find(f.In("_id", objectIds)).Project(Builders<BsonDocument>.Projection.Include("clienteId")).ToListAsync(cancellationToken))
+        {
+            found.TryAdd(request["clienteId"].AsString, request["_id"].AsObjectId.ToString());
+        }
+
+        return [.. found.Select(x => (x.Key, x.Value))];
+    }
+
+    /// <summary>Escribe en la bandeja de salida los avisos de eliminación de la persona (idempotente por <c>_id</c>).</summary>
+    public async Task WriteOutboxOnceAsync(IEnumerable<BsonDocument> messages, CancellationToken cancellationToken)
+    {
+        var outboxCollection = database.GetCollection<BsonDocument>(MongoOutbox.CollectionName);
+        foreach (var message in messages)
+        {
+            await DocumentoDeBandeja.InsertarUnaVezAsync(outboxCollection, message, cancellationToken);
+        }
     }
 
     public async Task<IReadOnlyList<VisitRecord>> ConfirmedVisitsAsync(string sub, CancellationToken cancellationToken)

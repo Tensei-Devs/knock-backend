@@ -10,7 +10,7 @@ namespace Knock.Market.Api.Modules.Tecnicos.Data;
 /// </summary>
 internal sealed class TecnicosAccountEraser([FromKeyedServices(TecnicosModuleExtensions.ModuleKey)] IMongoDatabase database) : IAccountEraser
 {
-    private const string _servicesCollection = "servicios_tecnico";
+    public const string ServicesCollection = "servicios_tecnico";
 
     private static readonly FilterDefinitionBuilder<BsonDocument> _filter = Builders<BsonDocument>.Filter;
 
@@ -22,7 +22,7 @@ internal sealed class TecnicosAccountEraser([FromKeyedServices(TecnicosModuleExt
             .Project(Builders<BsonDocument>.Projection.Include("_id")).FirstOrDefaultAsync(cancellationToken);
         if (technician is not null)
         {
-            await database.GetCollection<BsonDocument>(_servicesCollection).DeleteManyAsync(_filter.Eq("tecnicoId", technician["_id"]), cancellationToken);
+            await database.GetCollection<BsonDocument>(ServicesCollection).DeleteManyAsync(_filter.Eq("tecnicoId", technician["_id"]), cancellationToken);
         }
     }
 

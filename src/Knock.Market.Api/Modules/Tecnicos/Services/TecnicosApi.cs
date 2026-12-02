@@ -15,4 +15,8 @@ internal sealed class TecnicosApi(ITechnicianProfileStore store, TechnicianAccou
     public Task<string?> ExportProfileJsonAsync(string accountSub, CancellationToken cancellationToken) => accountStore.ExportProfileJsonAsync(accountSub, cancellationToken);
 
     public Task AnonymizeProfileAsync(string accountSub, CancellationToken cancellationToken) => accountStore.AnonymizeProfileAsync(accountSub, cancellationToken);
+
+    public Task<string?> FindProfileIdAsync(string accountSub, CancellationToken cancellationToken) => accountStore.FindProfileIdAsync(accountSub, cancellationToken);
+
+    public Task RemoveProfileAsync(string accountSub, CancellationToken cancellationToken) => accountStore.RemoveProfileAsync(accountSub, cancellationToken);
 }

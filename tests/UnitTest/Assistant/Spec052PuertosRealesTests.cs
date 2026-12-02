@@ -25,6 +25,10 @@ public sealed class Spec052PuertosRealesTests
         public Task<string?> ExportProfileJsonAsync(string accountSub, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
 
         public Task AnonymizeProfileAsync(string accountSub, CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task<string?> FindProfileIdAsync(string accountSub, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
+
+        public Task RemoveProfileAsync(string accountSub, CancellationToken cancellationToken) => Task.CompletedTask;
     }
 
     private sealed class FakeRequestsApi((bool Participates, DateTime? ClosedAtUtc) access) : IRequestsApi

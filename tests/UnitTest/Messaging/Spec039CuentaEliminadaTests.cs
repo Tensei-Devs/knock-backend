@@ -57,7 +57,7 @@ public sealed class Spec039CuentaEliminadaTests
         created.Rol.Should().Be(counterpartRole);
         created.Plantilla.Text.Should().Be(text);
         created.Tipo.Should().Be("sistema");
-        created.EventoId.Should().Be(CuentaEliminadaService.NoticeId("gone"));
+        created.EventoId.Should().Be(CuentaEliminadaService.NoticeId("gone", "other"));
         notice.Should().NotBeNullOrEmpty();
     }
 

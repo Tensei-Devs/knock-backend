@@ -123,6 +123,7 @@ public static class RequestsModuleExtensions
     {
         services.AddScoped<AccountDataStore>();
         services.AddScoped<AccountDataService>();
+        services.AddScoped<TechnicianProfileDeletionService>();
         services.AddScoped<IDeletedAccountStore, DeletedAccountStore>();
         services.AddScoped<IAccountEraser, RequestsAccountEraser>();
         services.AddScoped<EraseDeletedAccount>(provider => provider.GetRequiredService<AccountDataService>().AccountDeletedAsync);

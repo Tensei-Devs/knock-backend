@@ -56,6 +56,16 @@ internal static class InternalNoticeAuthentication
     /// <summary>Los tipos que el emisor puede enviar según el claim <c>permisos</c> (un claim por tipo o una lista separada por comas o espacios).</summary>
     internal static HashSet<string> PermissionsOf(ClaimsPrincipal principal) => ServiceCredential.PermissionsOf(principal);
 
+    /// <summary>
+    /// Si quien llama es el servicio <paramref name="issuer"/> con el permiso <paramref name="permission"/> y su token lleva el claim <c>usuarioId</c> igual a la persona de la ruta: un token capturado no sirve para otra persona
+    /// (spec 039, ELI-02). El identificador debe tener entre 1 y 64 caracteres.
+    /// </summary>
+    internal static bool IsCallerFor(ClaimsPrincipal user, string person, string issuer, string permission) =>
+        person.Length is > 0 and <= 64
+        && string.Equals(user.FindFirst("usuarioId")?.Value, person, StringComparison.Ordinal)
+        && string.Equals(user.FindFirst("iss")?.Value, issuer, StringComparison.Ordinal)
+        && PermissionsOf(user).Contains(permission);
+
     /// <summary>La clave de la configuración si es Base64 de al menos 32 bytes; si no, una clave al azar que nadie conoce, así que ningún token de ese emisor se valida.</summary>
     internal static byte[] ReadKey(string? configured) => ServiceCredential.ReadKey(configured);
 }

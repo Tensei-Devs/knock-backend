@@ -19,8 +19,6 @@ namespace Knock.Messaging.Api.Modules.Cuenta.Controllers;
 internal sealed class InternoCuentaController(CuentaEliminadaService service) : ControllerBase
 {
     public const string Permission = "cuenta-eliminada";
-    public const string PersonClaim = "usuarioId";
-    public const int MaxPersonLength = 64;
     private const string _problemJson = "application/problem+json";
 
     /// <summary>Consume <c>CuentaEliminada</c>: responde 202 cuando Mensajería ya borró lo de la persona (repetirlo no cambia nada).</summary>
@@ -48,10 +46,7 @@ internal sealed class InternoCuentaController(CuentaEliminadaService service) : 
         NotAllowed(usuarioId) ?? Ok(await service.VerifyAsync(usuarioId, cancellationToken));
 
     private ObjectResult? NotAllowed(string usuarioId) =>
-        usuarioId.Length is > 0 and <= MaxPersonLength
-        && string.Equals(User.FindFirst(PersonClaim)?.Value, usuarioId, StringComparison.Ordinal)
-        && string.Equals(User.FindFirst("iss")?.Value, InternalNoticeAuthentication.IdentityIssuer, StringComparison.Ordinal)
-        && InternalNoticeAuthentication.PermissionsOf(User).Contains(Permission)
+        InternalNoticeAuthentication.IsCallerFor(User, usuarioId, InternalNoticeAuthentication.IdentityIssuer, Permission)
             ? null
             : Problem(
                 statusCode: StatusCodes.Status403Forbidden,
