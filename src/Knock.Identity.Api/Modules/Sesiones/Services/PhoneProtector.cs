@@ -13,8 +13,7 @@ internal sealed record PhoneHash(byte[] Value, int KeyVersion);
 /// <summary>
 /// Protege el celular (decisión 6 del líder en HU-001): AES-256-GCM para poder mostrarlo después a quien corresponda y HMAC-SHA256 con una
 /// llave distinta para buscar la cuenta sin descifrar. El dato asociado de GCM liga el texto cifrado al <c>_id</c> del usuario: copiarlo a otro
-/// usuario hace fallar la autenticación. No existe <c>Unprotect</c> a propósito: se escribe cuando una historia lo necesite (la prueba descifra
-/// con su propia implementación). Ni los mensajes de error ni nada de esta clase incluyen el celular ni las llaves.
+/// usuario hace fallar la autenticación. <see cref="Unprotect"/> existe solo para el borrado externo de una cuenta que se elimina (spec 039, UID-03). Ni los mensajes de error ni nada de esta clase incluyen el celular ni las llaves.
 /// </summary>
 internal sealed class PhoneProtector(PhoneProtectionKeys keys)
 {
@@ -47,6 +46,29 @@ internal sealed class PhoneProtector(PhoneProtectionKeys keys)
             output.AsSpan(_nonceBytes + plaintext.Length, _tagBytes),
             AssociatedData(userIdHex));
         return new ProtectedPhone(output, keys.EncryptionVersion);
+    }
+
+    /// <summary>
+    /// Descifra el celular guardado con la llave de la <paramref name="keyVersion"/> con que se cifró. Solo lo usa el borrado externo de una cuenta que se está eliminando (spec 039, UID-03), que necesita el número una vez;
+    /// el resultado nunca se registra.
+    /// </summary>
+    public string Unprotect(byte[] ciphertext, int keyVersion, string userIdHex)
+    {
+        ArgumentNullException.ThrowIfNull(ciphertext);
+        if (ciphertext.Length < _nonceBytes + _tagBytes || !keys.Encryption.TryGetValue(keyVersion, out var key))
+        {
+            throw new CryptographicException("The protected phone cannot be read.");
+        }
+
+        var plaintext = new byte[ciphertext.Length - _nonceBytes - _tagBytes];
+        using var aes = new AesGcm(key, _tagBytes);
+        aes.Decrypt(
+            ciphertext.AsSpan(0, _nonceBytes),
+            ciphertext.AsSpan(_nonceBytes, plaintext.Length),
+            ciphertext.AsSpan(_nonceBytes + plaintext.Length, _tagBytes),
+            plaintext,
+            AssociatedData(userIdHex));
+        return Encoding.UTF8.GetString(plaintext);
     }
 
     /// <summary>HMAC-SHA256 del E.164 con la llave vigente: estable, distinto por celular y por llave, y no es el SHA-256 simple del celular.</summary>

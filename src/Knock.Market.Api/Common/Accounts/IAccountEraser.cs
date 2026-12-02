@@ -9,6 +9,9 @@ internal interface IAccountEraser
     /// <summary>Al ejecutarse la eliminación: borra lo que no tiene motivo para conservarse.</summary>
     Task EraseAsync(string sub, CancellationToken cancellationToken);
 
+    /// <summary>Si todavía queda algo de la persona que <see cref="EraseAsync"/> debía borrar (archivos, texto, registros): lo que consulta la verificación de la eliminación (spec 039, ELI-02). No cambia nada.</summary>
+    Task<bool> HasDataAsync(string sub, CancellationToken cancellationToken);
+
     /// <summary>
     /// Cumplido el plazo de conservación: sustituye el identificador de la persona por <paramref name="pseudonym"/> en el historial que queda y quita su texto libre.
     /// </summary>

@@ -172,10 +172,20 @@ internal sealed class ConversacionService(
     }
 
     /// <summary>Para el cliente, el nombre público y la foto del técnico; para el técnico, «Cliente de {colonia}» sin foto (R-06).</summary>
-    private static Contraparte CounterpartOf(StoredConversation conversation, string role) =>
-        role == ConversacionRoles.Cliente
-            ? new Contraparte(conversation.TecnicoNombre, conversation.TecnicoFotoUrl)
-            : new Contraparte($"Cliente de {conversation.ColoniaNombre}", null);
+    private static Contraparte CounterpartOf(StoredConversation conversation, string role)
+    {
+        if (role != ConversacionRoles.Cliente)
+        {
+            return new Contraparte($"Cliente de {conversation.ColoniaNombre}", null);
+        }
+
+        return conversation.PersonaEliminada ? new Contraparte(string.Empty, null) : new Contraparte(conversation.TecnicoNombre, conversation.TecnicoFotoUrl);
+    }
+
+    /// <summary>Con la persona eliminada la conversación es de solo lectura con un motivo propio, aunque Mercado la considere abierta (spec 030, ELI-C01).</summary>
+    private static string StateOf(StoredConversation c) => c.PersonaEliminada ? ConversacionEstados.Cerrada : c.Estado;
+
+    private static string? ClosureOf(StoredConversation c) => c.PersonaEliminada ? CodigosDeConversacion.DeletedPersonClosureReason : c.MotivoCierre;
 
     private static string BuildBlockLabel(string label)
     {
@@ -208,11 +218,12 @@ internal sealed class ConversacionService(
         role,
         CounterpartOf(c, role),
         c.Servicio,
-        c.Estado,
-        c.MotivoCierre,
+        StateOf(c),
+        ClosureOf(c),
         c.Elegido,
         options.Value.AvisoSeguridad!,
-        c.UnreadFor(role));
+        c.UnreadFor(role),
+        c.PersonaEliminada);
 
     private static ConversacionItem ToItem(StoredConversation c, string role) => new(
         c.Id.ToString(),
@@ -221,7 +232,8 @@ internal sealed class ConversacionService(
         role,
         CounterpartOf(c, role),
         c.Servicio,
-        c.Estado,
+        StateOf(c),
         c.UltimoMensaje is { } last ? new UltimoMensajeView(last.Texto, last.EnviadoEn, last.AutorRol) : null,
-        c.UnreadFor(role));
+        c.UnreadFor(role),
+        c.PersonaEliminada);
 }

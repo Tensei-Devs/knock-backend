@@ -34,7 +34,8 @@ internal sealed partial class LoginService(
     ISesionesStore store,
     IOptions<ConsentVersionsOptions> consents,
     TimeProvider timeProvider,
-    ILogger<LoginService> logger)
+    ILogger<LoginService> logger,
+    IFirebaseUidRegistry? uids = null)
 {
     public const string AccountSuspendedCode = "account_suspended";
     public const string AccountConflictCode = "account_conflict";
@@ -73,10 +74,10 @@ internal sealed partial class LoginService(
             throw Conflict();
         }
 
-        return await ExistingAsync(request, bySub, sub, cancellationToken);
+        return await ExistingAsync(request, bySub, sub, identity.Uid, cancellationToken);
     }
 
-    private async Task<LoginResult> ExistingAsync(LoginRequest request, UserAccount account, Guid sub, CancellationToken cancellationToken)
+    private async Task<LoginResult> ExistingAsync(LoginRequest request, UserAccount account, Guid sub, string firebaseUid, CancellationToken cancellationToken)
     {
         if (account.State == AccountState.Suspended)
         {
@@ -86,6 +87,7 @@ internal sealed partial class LoginService(
 
         var (session, issued) = OpenSession(request, account.Id, sub);
         await store.AddSessionAsync(session, cancellationToken);
+        await RememberUidAsync(account.Id, sub, firebaseUid, cancellationToken);
         LogIssued(logger);
         return new LoginResult(issued, IsNew: false, account.ProfileComplete);
     }
@@ -110,6 +112,7 @@ internal sealed partial class LoginService(
 
         if (await store.CreateAccountAsync(account, cancellationToken) == AccountCreation.Created)
         {
+            await RememberUidAsync(userId, sub, identity.Uid, cancellationToken);
             LogCreated(logger);
             return new LoginResult(issued, IsNew: true, ProfileComplete: false);
         }
@@ -122,8 +125,12 @@ internal sealed partial class LoginService(
             throw Conflict();
         }
 
-        return await ExistingAsync(request, winner, sub, cancellationToken);
+        return await ExistingAsync(request, winner, sub, identity.Uid, cancellationToken);
     }
+
+    /// <summary>Deja el UID de Firebase del token verificado en la cuenta (spec 039, UID-01), para poder borrar ese usuario al eliminarla.</summary>
+    private Task RememberUidAsync(string userId, Guid sub, string firebaseUid, CancellationToken cancellationToken) =>
+        uids is null ? Task.CompletedTask : uids.RememberAsync(userId, sub.ToString("D"), firebaseUid, cancellationToken);
 
     // Cada canje abre la sesión de un dispositivo: el id de la sesión es el `sid` del JWT y de ahí sale la huella del token de renovación.
     private (NewSession Session, IssuedSession Issued) OpenSession(LoginRequest request, string userId, Guid sub)

@@ -16,7 +16,8 @@ internal sealed partial class PhoneChangeService(
     ISessionCanceller cancelled,
     IAccountOutbox outbox,
     TimeProvider timeProvider,
-    ILogger<PhoneChangeService> logger)
+    ILogger<PhoneChangeService> logger,
+    IFirebaseUidRegistry? uids = null)
 {
     /// <summary>Comprueba que el número no tenga cuenta, antes de que la app gaste un SMS. El número de la propia persona también cuenta como registrado.</summary>
     /// <exception cref="DomainException">409 <c>phone_already_registered</c>.</exception>
@@ -66,6 +67,12 @@ internal sealed partial class PhoneChangeService(
         {
             LogPhoneTaken(logger);
             throw PhoneTaken();
+        }
+
+        // El UID del número nuevo se suma al de antes, que se conserva: ambos usuarios de Firebase se borran con la cuenta (spec 039, UID-01 y CA-E15).
+        if (uids is not null)
+        {
+            await uids.RememberAsync(account.Id, account.Sub, identity.Uid, cancellationToken);
         }
 
         foreach (var sessionId in revoked)

@@ -124,6 +124,8 @@ internal sealed class SecurityIdentityFactory(IReadOnlyDictionary<string, string
             services.AddSingleton<IFirebaseIdTokenVerifier>(Firebase);
             services.AddSingleton<IColoniaCatalog>(Colonias);
             services.AddSingleton<IMarketAccountClient>(MarketAccount);
+            // Firebase de mentira con la cuenta de servicio «configurada»: la eliminación completa no responde 503 y nunca llama a Google.
+            services.AddSingleton<IFirebaseUsers>(new FakeFirebaseUsers());
         });
     }
 }
@@ -152,4 +154,16 @@ internal sealed class RemoteIpStartupFilter : IStartupFilter
             next(app);
         };
     }
+}
+
+/// <summary>Usuarios de Firebase de mentira para los hosts de seguridad: la cuenta de servicio cuenta como configurada y ningún usuario existe.</summary>
+internal sealed class FakeFirebaseUsers : IFirebaseUsers
+{
+    public bool IsConfigured => true;
+
+    public Task<bool> ExistsAsync(string uid, CancellationToken cancellationToken) => Task.FromResult(false);
+
+    public Task DeleteAsync(string uid, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    public Task<string?> FindUidByPhoneAsync(string phoneNumber, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
 }

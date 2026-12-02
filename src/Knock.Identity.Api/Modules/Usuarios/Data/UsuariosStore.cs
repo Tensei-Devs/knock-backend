@@ -24,6 +24,9 @@ internal interface ITechnicianMarkStore
 {
     /// <summary>Pone <c>esTecnico</c> en verdadero, sube <c>version</c> y fija <c>actualizadoEn</c>. Si la cuenta ya lo era o no existe, no cambia nada.</summary>
     Task MarkTechnicianAsync(string sub, DateTime now, CancellationToken cancellationToken);
+
+    /// <summary>Pone <c>esTecnico</c> en falso (spec 046, PRO-D01), sube <c>version</c> y fija <c>actualizadoEn</c>; no toca el estado de la cuenta ni sus sesiones. Si la cuenta no era técnica o no existe, no cambia nada.</summary>
+    Task UnmarkTechnicianAsync(string sub, DateTime now, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -178,6 +181,15 @@ internal sealed class UsuariosStore(
         _ = await Users.UpdateOneAsync(
             _filter.And(_filter.Eq(SubField, sub), _filter.Ne(IsTechnicianField, true)),
             set.Combine(set.Set(IsTechnicianField, true), set.Set(UpdatedAtField, new BsonDateTime(now)), set.Inc(VersionField, 1)),
+            cancellationToken: cancellationToken);
+    }
+
+    public async Task UnmarkTechnicianAsync(string sub, DateTime now, CancellationToken cancellationToken)
+    {
+        var set = Builders<BsonDocument>.Update;
+        _ = await Users.UpdateOneAsync(
+            _filter.And(_filter.Eq(SubField, sub), _filter.Eq(IsTechnicianField, true)),
+            set.Combine(set.Set(IsTechnicianField, false), set.Set(UpdatedAtField, new BsonDateTime(now)), set.Inc(VersionField, 1)),
             cancellationToken: cancellationToken);
     }
 

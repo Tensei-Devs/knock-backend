@@ -89,6 +89,7 @@ public static class RequestsModuleExtensions
         services.TryAddScoped<IVisitPhotos, MediaVisitPhotos>();
         services.AddScoped<NotFinishedReportReadService>();
         services.AddScoped<IManejadorDeTarea, VencerPropuestaDeReprogramacion>();
+        services.AddScoped<IManejadorDeTarea, RecordarVisita>();
         services.AddScoped<FinalQuoteStore>();
         services.AddScoped<FinalQuoteService>();
         services.AddScoped<IManejadorDeTarea, VencerCotizacionFinal>();
@@ -123,6 +124,7 @@ public static class RequestsModuleExtensions
     {
         services.AddScoped<AccountDataStore>();
         services.AddScoped<AccountDataService>();
+        services.AddScoped<TechnicianProfileDeletionService>();
         services.AddScoped<IDeletedAccountStore, DeletedAccountStore>();
         services.AddScoped<IAccountEraser, RequestsAccountEraser>();
         services.AddScoped<EraseDeletedAccount>(provider => provider.GetRequiredService<AccountDataService>().AccountDeletedAsync);

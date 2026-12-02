@@ -212,7 +212,7 @@ Todas las políticas con nombre usan el contador compartido en Redis con respald
 | `suspension-apelacion` | `SuspensionAppealController` | 20 por hora | IP |
 | `exportaciones` | `MeExportacionesController` (POST) | 3 por hora | `sub` |
 | `exportaciones-ultima` | `MeExportacionesController` (GET `ultima`) | 30 por hora (valor propuesto) | `sub` |
-| `eliminacion` | `MeEliminacionController` | 5 por hora | `sub` |
+| `eliminacion` | `MeEliminacionController` (`POST /me/eliminacion` y `POST /me/eliminacion/inmediata`) | 5 por hora | `sub` |
 | `bloqueos` | `BloqueosController` (POST y DELETE) | 30 por hora | `sub` |
 | `reportes` | `ReportesController` (crear y apelar) y `MeRecuperacionesController` (rechazo del titular, spec 039 SEL-03) | 10 por hora | `sub` |
 | `seguridad-leer` | `BloqueosController` y `ReportesController` (lecturas propias) | 120 por minuto | `sub` |
@@ -246,6 +246,7 @@ Todas las políticas con nombre usan el contador compartido en Redis con respald
 | `cotizaciones-ajuste-precio` | `FinalQuoteController` | 10 por minuto | `sub` |
 | `ajustes-decision` | `FinalQuoteController` | 20 por minuto | `sub` |
 | `tecnicos-registro` | `TecnicosController` y `TradeRequestsController` | 5 por hora | `sub` |
+| `tecnicos-eliminar` | `TecnicoPerfilEliminacionController` | 3 por hora | `sub` |
 | `tecnicos-mapa` | `MapaController` | 60 por minuto | IP |
 | `tecnicos-explorar` | `ExplorarController` | 60 por minuto | IP |
 | `asistente-ia` | `AsistenteController` (rutas que llaman al modelo) y `SugerenciaOficioController` | 10 por minuto | `sub` |

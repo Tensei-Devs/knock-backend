@@ -19,6 +19,9 @@ internal sealed class MediaAccountEraser(IMediaFileStore files, Func<IMediaBlobS
         await ErasePublicAsync(sub, cancellationToken);
     }
 
+    public async Task<bool> HasDataAsync(string sub, CancellationToken cancellationToken) =>
+        (await files.ListByOwnerAsync(sub, 1, cancellationToken)).Count > 0 || (await uploads.ListByOwnerAsync(sub, 1, cancellationToken)).Count > 0;
+
     public Task DissociateAsync(string sub, string pseudonym, CancellationToken cancellationToken) => Task.CompletedTask;
 
     private async Task ErasePrivateAsync(string sub, CancellationToken cancellationToken)

@@ -13,5 +13,9 @@ internal sealed class AssistantAccountEraser(IMongoDatabase database) : IAccount
         await database.GetCollection<BsonDocument>(BitacoraStore.CollectionName).DeleteManyAsync(Builders<BsonDocument>.Filter.Eq("tecnicoId", sub), cancellationToken);
     }
 
+    public async Task<bool> HasDataAsync(string sub, CancellationToken cancellationToken) =>
+        await database.GetCollection<BsonDocument>(UsoIaStore.CollectionName).Find(Builders<BsonDocument>.Filter.Eq("usuarioId", sub)).Limit(1).AnyAsync(cancellationToken)
+        || await database.GetCollection<BsonDocument>(BitacoraStore.CollectionName).Find(Builders<BsonDocument>.Filter.Eq("tecnicoId", sub)).Limit(1).AnyAsync(cancellationToken);
+
     public Task DissociateAsync(string sub, string pseudonym, CancellationToken cancellationToken) => Task.CompletedTask;
 }

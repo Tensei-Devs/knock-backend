@@ -17,4 +17,7 @@ internal static class CodigosDeConversacion
 
     /// <summary>Motivo con el que se cierra una conversación por un bloqueo (spec 043, R-18): el mismo de un técnico descartado, para no delatar el bloqueo (R-17).</summary>
     public const string BlockClosureReason = "dismissed";
+
+    /// <summary>Motivo de cierre de una conversación con una persona eliminada (spec 030, ELI-C01): solo lectura, sin borrar los mensajes.</summary>
+    public const string DeletedPersonClosureReason = "cerrada_por_eliminacion";
 }

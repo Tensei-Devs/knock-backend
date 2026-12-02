@@ -729,6 +729,248 @@
         }
       }
     },
+    "/api/v{version}/interno/cuentas/{usuarioId}/eliminada": {
+      "post": {
+        "tags": [
+          "InternoCuenta"
+        ],
+        "summary": "Consume `CuentaEliminada`: responde 202 cuando Mensajería ya borró lo de la persona (repetirlo no cambia nada).",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/interno/cuentas/{usuarioId}/eliminacion/verificacion": {
+      "get": {
+        "tags": [
+          "InternoCuenta"
+        ],
+        "summary": "Responde `{ pendiente: false }` solo si Mensajería ya no guarda datos de la persona.",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificacionDeEliminacion"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificacionDeEliminacion"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificacionDeEliminacion"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/interno/tecnicos/{usuarioId}/eliminado": {
+      "post": {
+        "tags": [
+          "InternoTecnico"
+        ],
+        "summary": "Responde 202 cuando las conversaciones del técnico ya están cerradas (repetirlo no cambia nada).",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/conversaciones": {
       "post": {
         "tags": [
@@ -2940,9 +3182,18 @@
               "null",
               "string"
             ]
+          },
+          "horas": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         },
-        "description": "Cuerpo de `POST /api/v1/interno/avisos` (spec 037, R-11). Cualquier otro campo (texto libre) queda en Dictionary&lt;string, JsonElement&gt;? AvisoInterno.Extra y el validador lo rechaza con 422."
+        "description": "Cuerpo de `POST /api/v1/interno/avisos` (spec 037, R-11). `Horas` solo lo lleva `visita_recordatorio` (24 o 1, spec 054, TAR-03). Cualquier otro campo (texto libre) queda en Dictionary&lt;string, JsonElement&gt;? AvisoInterno.Extra y el validador lo rechaza con 422."
       },
       "Contraparte": {
         "required": [
@@ -3011,7 +3262,8 @@
           "servicio",
           "estado",
           "ultimoMensaje",
-          "noLeidos"
+          "noLeidos",
+          "personaEliminada"
         ],
         "type": "object",
         "properties": {
@@ -3061,6 +3313,9 @@
               "string"
             ],
             "format": "int32"
+          },
+          "personaEliminada": {
+            "type": "boolean"
           }
         },
         "description": "Un elemento de `GET /conversaciones` (R-17). `ultimoMensaje` viaja en `null` mientras no haya mensajes."
@@ -3106,7 +3361,8 @@
           "estado",
           "contactoVisible",
           "avisoSeguridad",
-          "noLeidos"
+          "noLeidos",
+          "personaEliminada"
         ],
         "type": "object",
         "properties": {
@@ -3164,6 +3420,9 @@
               "string"
             ],
             "format": "int32"
+          },
+          "personaEliminada": {
+            "type": "boolean"
           }
         },
         "description": "Cuerpo `Conversacion` de la spec 030 (§5), visto por quien pide."
@@ -3740,6 +3999,18 @@
           }
         },
         "description": "Cuerpo de `PUT /api/v1/me/preferencias-avisos` (PRE-02): solo los tipos que cambian. Cualquier otro campo (un identificador de persona, por ejemplo) se ignora (R-15)."
+      },
+      "VerificacionDeEliminacion": {
+        "required": [
+          "pendiente"
+        ],
+        "type": "object",
+        "properties": {
+          "pendiente": {
+            "type": "boolean"
+          }
+        },
+        "description": "Respuesta de `GET /api/v1/interno/cuentas/{usuarioId}/eliminacion/verificacion` de cada servicio (spec 039, ELI-02): bool VerificacionDeEliminacion.Pendiente es `false` solo si el servicio ya no guarda\ndatos personales ni archivos de esa persona. Nunca lleva datos de la persona."
       }
     }
   },
@@ -3763,10 +4034,16 @@
       "name": "InternoContraparte"
     },
     {
+      "name": "InternoCuenta"
+    },
+    {
       "name": "InternoEventos"
     },
     {
       "name": "InternoExportacion"
+    },
+    {
+      "name": "InternoTecnico"
     },
     {
       "name": "InternoTexto"

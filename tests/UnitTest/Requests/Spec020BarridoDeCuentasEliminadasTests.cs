@@ -138,6 +138,8 @@ public sealed class Spec020BarridoDeCuentasEliminadasTests
 
         public Task EraseAsync(string sub, CancellationToken cancellationToken) => Task.CompletedTask;
 
+        public Task<bool> HasDataAsync(string sub, CancellationToken cancellationToken) => Task.FromResult(false);
+
         public Task DissociateAsync(string sub, string pseudonym, CancellationToken cancellationToken)
         {
             Calls.Add((sub, pseudonym));

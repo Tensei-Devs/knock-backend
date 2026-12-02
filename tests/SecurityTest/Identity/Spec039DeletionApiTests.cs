@@ -15,6 +15,7 @@ namespace Knock.SecurityTest.Identity;
 public class Spec039DeletionApiTests
 {
     private const string _delete = "/api/v1/me/eliminacion";
+    private const string _deleteNow = "/api/v1/me/eliminacion/inmediata";
     private const string _cancel = "/api/v1/me/eliminacion/cancelar";
 
     private static Task<HttpResponseMessage> DeleteAsync(SecurityHosts hosts, string? token, object body) =>
@@ -40,6 +41,44 @@ public class Spec039DeletionApiTests
         (user["eliminarEn"].ToUniversalTime() - DateTime.UtcNow).Should().BeCloseTo(TimeSpan.FromDays(7), TimeSpan.FromMinutes(5));
         hosts.Identity.MarketAccount.CancelRequests.Should().Contain(person.Sub);
         user.ToJson().Should().NotContain("ya no lo uso", "el motivo no se guarda");
+    }
+
+    [Fact]
+    public async Task DeleteNow_WithoutToken_Returns401AndWithoutConfirmation422_CA_039_E01()
+    {
+        var hosts = await SecurityHosts.SharedAsync();
+        var person = await hosts.Identity.SignInAsync(hosts.IdentityClient);
+
+        using var anonymous = await SecureHttp.PostJsonAsync(hosts.IdentityClient, _deleteNow, new { confirmacion = "ELIMINAR" }, null);
+        using var expired = await SecureHttp.PostJsonAsync(hosts.IdentityClient, _deleteNow, new { confirmacion = "ELIMINAR" }, TokenForge.Expired());
+        using var unconfirmed = await SecureHttp.PostJsonAsync(hosts.IdentityClient, _deleteNow, new { confirmacion = "eliminar" }, person.AccessToken);
+
+        await SecureHttp.AssertProblemAsync(anonymous, HttpStatusCode.Unauthorized);
+        await SecureHttp.AssertProblemAsync(expired, HttpStatusCode.Unauthorized);
+        await SecureHttp.AssertProblemAsync(unconfirmed, HttpStatusCode.UnprocessableEntity);
+        (await UserAsync(hosts, person.Sub))["estado"].AsString.Should().Be("activa");
+    }
+
+    [Fact]
+    public async Task DeleteNow_Returns202DeletingClosesTheSessionsAndLeavesTheEventsForMarketAndMessaging_CA_039_E01()
+    {
+        var hosts = await SecurityHosts.SharedAsync();
+        var person = await hosts.Identity.SignInAsync(hosts.IdentityClient);
+
+        using var response = await SecureHttp.PostJsonAsync(hosts.IdentityClient, _deleteNow, new { confirmacion = "ELIMINAR", motivo = "ya no lo uso" }, person.AccessToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Accepted);
+        (await SecureHttp.ReadJsonAsync(response)).GetProperty("estado").GetString().Should().Be("eliminando");
+        var user = await UserAsync(hosts, person.Sub);
+        user["estado"].AsString.Should().Be("eliminando");
+        user.Contains("nombre").Should().BeFalse();
+        user.ToJson().Should().NotContain("ya no lo uso");
+        var events = await hosts.Identity.Database.GetCollection<BsonDocument>("outbox").Find(new BsonDocument("tipo", "CuentaEliminada")).ToListAsync();
+        events.Select(e => e["destino"].AsString).Should().BeEquivalentTo("market", "messaging");
+        var record = await hosts.Identity.Database.GetCollection<BsonDocument>("eliminaciones").Find(new BsonDocument("_id", person.Sub)).SingleAsync();
+        record["estado"].AsString.Should().Be("eliminando");
+        using var afterwards = await SecureHttp.PostJsonAsync(hosts.IdentityClient, _deleteNow, new { confirmacion = "ELIMINAR" }, person.AccessToken);
+        afterwards.StatusCode.Should().BeOneOf(HttpStatusCode.Accepted, HttpStatusCode.Unauthorized);
     }
 
     [Fact]
