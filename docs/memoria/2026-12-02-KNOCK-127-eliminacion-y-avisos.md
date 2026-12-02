@@ -31,3 +31,9 @@
 ## Verificación
 
 - Build sin advertencias, unitarias, arquitectura y seguridad dirigidas en verde; integración dirigida de recordatorios, dejar de ser técnico, persona eliminada, cuenta en Mercado y despachador en verde; la integración que necesita el emulador de Firebase y el resto de la suite corren en el CI.
+
+## Corrección de la reserva concurrente de avisos
+
+La prueba `Dispatch_DeduplicatesTheSameEventUnderConcurrency_CA_037_03` falló en la corrida `46824129715` de `develop`. DocumentDB abortó una inserción en `notifications.enviados` al adquirir el bloqueo del índice único. La reserva usa el turno por clave existente en cada instancia. Entre réplicas, el índice único sigue decidiendo quién obtiene la reserva y se reintentan únicamente las escrituras abortadas por conflicto o interbloqueo, con un límite de seis intentos.
+
+Stryker agotó los 40 minutos en los PR #514, #516 y #517. Por ejemplo, en #517 un cambio fuera de C# en el proyecto de pruebas amplió la selección a 3 168 mutantes a pesar de `--since`. El job dispone de 120 minutos y conserva su selección y la publicación de resultados.

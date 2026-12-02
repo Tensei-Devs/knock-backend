@@ -332,7 +332,9 @@ jobs:
     needs: [detect, build-test]
     if: needs.detect.outputs.api == 'true' && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # Un cambio en infraestructura de pruebas puede activar miles de mutantes
+    # aun con --since. La corrida debe terminar para evaluar su resultado.
+    timeout-minutes: 120
     continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
