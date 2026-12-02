@@ -182,7 +182,20 @@ def parse_cs(text: str, sf: SourceFile) -> None:
 
 
 DART_TYPE = re.compile(r"^\s*(?:abstract\s+|sealed\s+|base\s+|final\s+|interface\s+|mixin\s+)*(?P<kind>class|mixin|enum|extension(?:\s+type)?|typedef)\s+(?P<name>[A-Za-z_]\w*)", re.M)
-DART_FUNC = re.compile(r"^(?P<indent>[ \t]*)(?:@\w+\s+)*(?:static\s+|external\s+|factory\s+)?(?:(?:Future|FutureOr|Stream|Iterable|List|Map|Set)<[^\n{;=]*?>\??|[A-Za-z_][\w.]*\??)\s+(?:get\s+)?(?P<name>[A-Za-z_]\w*)\s*(?:<[^>()]*>\s*)?\((?P<args>[^)]*)\)\s*(?:(?:async\*?|sync\*)\s*)?(?P<open>\{|=>)", re.M)
+DART_HEAD = re.compile(r"^[ \t]*(?:@\w+\s+)*(?:static\s+|external\s+|factory\s+)?(?:(?:Future|FutureOr|Stream|Iterable|List|Map|Set)<[^\n{;=]*?>\??|[A-Za-z_][\w.]*\??)\s+(?:get\s+)?(?P<name>[A-Za-z_]\w*)\s*(?:<[^>()]*>\s*)?\(", re.M)
+DART_TAIL = re.compile(r"\s*(?:(?:async\*?|sync\*)\s*)?(?P<open>\{|=>)")
+
+
+def signatures(head: re.Pattern[str], tail: re.Pattern[str], text: str):
+    """Firmas `cabecera( argumentos ) cola`, en dos pasos: los argumentos se saltan hasta el primer `)` sin expresión regular,
+    para que ninguna retroceda sobre ellos (SonarCloud S8786). Entrega (cabecera, cola)."""
+    position = 0
+    while found := head.search(text, position):
+        close = text.find(")", found.end())
+        rest = tail.match(text, close + 1) if close != -1 else None
+        if rest:
+            yield found, rest
+        position = rest.end() if rest else found.start() + 1
 
 
 def parse_dart(text: str, sf: SourceFile) -> None:
@@ -197,16 +210,16 @@ def parse_dart(text: str, sf: SourceFile) -> None:
         semi = clean.find(";", m.end())
         if brace != -1 and (semi == -1 or brace < semi):
             types.append((brace, block_end(clean, brace), name))
-    for m in DART_FUNC.finditer(clean):
+    for m, rest in signatures(DART_HEAD, DART_TAIL, clean):
         name = m.group("name")
         if name in DART_KEYWORDS:
             continue
         container = next((t[2] for t in reversed(types) if t[0] < m.start() < t[1]), "")
-        if m.group("open") == "{":
-            start = m.end() - 1
+        if rest.group("open") == "{":
+            start = rest.end() - 1
             body = clean[start:block_end(clean, start) + 1]
         else:
-            body = clean[m.end():clean.find(";", m.end()) + 1]
+            body = clean[rest.end():clean.find(";", rest.end()) + 1]
         fp, n = body_fingerprint(body)
         vis = "private" if name.startswith("_") else "public"
         sf.symbols.append(Symbol("method" if container else "function", name, line_of(clean, m.start("name")), vis, container, fp, n))
@@ -215,7 +228,8 @@ def parse_dart(text: str, sf: SourceFile) -> None:
 TS_TYPE = re.compile(r"^\s*(?:export\s+)?(?:default\s+)?(?:abstract\s+)?(?P<kind>class|interface|enum|type)\s+(?P<name>[A-Za-z_]\w*)", re.M)
 TS_FUNC = re.compile(r"^[ \t]*(?:export\s+)?(?:async\s+)?function\s+(?P<name>[A-Za-z_]\w*)\s*(?:<[^>()]*>\s*)?\((?P<args>[^)]*)\)[^{;]*(?P<open>\{)", re.M)
 TS_ARROW = re.compile(r"^\s*export\s+const\s+(?P<name>[A-Za-z_]\w*)\s*(?::[^=]+)?=\s*(?:async\s*)?\([^)]*\)\s*(?::[^=]+)?=>\s*(?P<open>\{)?", re.M)
-TS_METHOD = re.compile(r"^[ \t]+(?P<mods>(?:(?:public|private|protected|static|async|readonly|override)\s+)*)(?P<name>[A-Za-z_]\w*)\s*(?:<[^>()]*>\s*)?\((?P<args>[^)]*)\)\s*(?::[^{;=]+)?(?P<open>\{)", re.M)
+TS_METHOD_HEAD = re.compile(r"^[ \t]+(?P<mods>(?:(?:public|private|protected|static|async|readonly|override)\s+)*)(?P<name>[A-Za-z_]\w*)\s*(?:<[^>()]*>\s*)?\(", re.M)
+TS_METHOD_TAIL = re.compile(r"\s*(?::[^{;=]+)?(?P<open>\{)")
 
 
 def parse_ts(text: str, sf: SourceFile) -> None:
@@ -227,8 +241,13 @@ def parse_ts(text: str, sf: SourceFile) -> None:
         brace = clean.find("{", m.end())
         if m.group("kind") in ("class", "interface", "enum") and brace != -1:
             types.append((brace, block_end(clean, brace), m.group("name")))
-    for regex, kind in ((TS_FUNC, "function"), (TS_ARROW, "function"), (TS_METHOD, "method")):
-        for m in regex.finditer(clean):
+    matches = (
+        ("function", ((m, m) for m in TS_FUNC.finditer(clean))),
+        ("function", ((m, m) for m in TS_ARROW.finditer(clean))),
+        ("method", signatures(TS_METHOD_HEAD, TS_METHOD_TAIL, clean)),
+    )
+    for kind, found in matches:
+        for m, rest in found:
             name = m.group("name")
             if name in TS_KEYWORDS:
                 continue
@@ -238,8 +257,8 @@ def parse_ts(text: str, sf: SourceFile) -> None:
             if kind == "function" and container:
                 continue
             body = ""
-            if m.groupdict().get("open"):
-                start = m.end() - 1
+            if rest.groupdict().get("open"):
+                start = rest.end() - 1
                 body = clean[start:block_end(clean, start) + 1]
             fp, n = body_fingerprint(body) if body else ("", 0)
             vis = "private" if "private" in (m.groupdict().get("mods") or "") or name.startswith("_") else "public"
