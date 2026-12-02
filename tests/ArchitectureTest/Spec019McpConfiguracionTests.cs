@@ -20,6 +20,8 @@ public sealed class Spec019McpConfiguracionTests
         "createCompassCustomFieldDefinition", "addTeamworkGraphContext",
     ];
 
+    private static readonly char[] UrlSeparators = ['"', '\'', ' ', '\n', '\r', ',', ']'];
+
     private static readonly string[] SecretMarkers = ["headers", "Authorization", "bearer_token", "env", "token", "apiKey"];
 
     [Theory]
@@ -84,7 +86,7 @@ public sealed class Spec019McpConfiguracionTests
     }
 
     private static IEnumerable<string> UrlsOf(string text) =>
-        text.Split(['"', '\'', ' ', '\n', '\r', ',', ']'], StringSplitOptions.RemoveEmptyEntries)
+        text.Split(UrlSeparators, StringSplitOptions.RemoveEmptyEntries)
             .Where(token => token.StartsWith("https://", StringComparison.Ordinal) || token.StartsWith("http://", StringComparison.Ordinal));
 
     private static string Read(string relative)
