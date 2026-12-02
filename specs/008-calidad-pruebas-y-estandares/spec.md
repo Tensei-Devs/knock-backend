@@ -66,8 +66,19 @@ No aplica.
 | CA-02 | Verificación (comando): `python scripts/check_coverage.py --cobertura <informe> --min 60 --min-branch 50` (el comando del trabajo «API — cobertura combinada», con `MIN_LINES: 60` y `MIN_BRANCHES: 50` en `ci-pr.yml`). Con un informe de 55 % de líneas y 45 % de ramas imprime «ERROR: la cobertura está por debajo del mínimo» y termina con salida 1; con 65 % y 55 % termina con salida 0. |
 | CA-04 | Verificación (comando): `python scripts/test_sdd_lint.py` → `Ran 22 tests ... OK` (salida 0). Incluye `test_missing_case_fails`: un criterio sin prueba que lo nombre hace que `sdd_lint.py --trace` informe DRIFT y termine con salida 1. |
 
+## Nota de enmienda (2026-12-02, trazabilidad de CA-03)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-02 (trazabilidad de CA-03)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** `python scripts/sdd_lint.py --trace` informa estos casos sin una prueba que los nombre. Solo documentación: no cambia código, contratos ni valores.
+- **Texto vigente:** los criterios no cambian; solo se declara cómo se verifica cada uno. La marca «(comando)» significa que se comprueba fuera de la traza, con la evidencia anotada en un PR: **mientras esa evidencia no exista, el criterio sigue sin cumplirse**.
+
+| Caso | Verificación |
+|---|---|
+| CA-03 | Verificación manual (comando): en la revisión de un PR que agrega una dependencia, comprobar que la memoria del proyecto registra su evaluación; se anota el enlace al PR. Es un paso de revisión, no una prueba de código. |
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-30 (trazabilidad por comando) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
+- [ ] Enmienda 2026-12-02 (trazabilidad de CA-03) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

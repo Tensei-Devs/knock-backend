@@ -78,7 +78,7 @@ Definir y especificar los endpoints ASI-01, ASI-02, ASI-03, ASI-04, ASI-05, ASI-
 - **CA-20:** Dada una persona que no cumple el rol «cuenta con perfil de técnico», cuando llama `PUT /api/v1/asistente/bitacora/{solicitudId}`, entonces responde 403 y no cambia nada.
 - **CA-21:** Dado un valor inválido según las reglas de §6, cuando llama `PUT /api/v1/asistente/bitacora/{solicitudId}`, entonces responde 422 con `errors.<campo>`, no repite el valor y no guarda nada.
 - **CA-22:** Dado un cuerpo que no se puede leer, cuando llama `PUT /api/v1/asistente/bitacora/{solicitudId}`, entonces responde 400 y no guarda nada.
-- **CA-23:** *(Retirado por la enmienda 2026-11-26.)* Dado el caso «recurso no disponible», cuando llama `PUT /api/v1/asistente/bitacora/{solicitudId}`, entonces responde 201 con ProblemDetails y no cambia el estado.
+- ~~**CA-23**~~ *(Retirado por la enmienda 2026-11-26; ya no define un caso.)* Dado el caso «recurso no disponible», cuando llama `PUT /api/v1/asistente/bitacora/{solicitudId}`, entonces responde 201 con ProblemDetails y no cambia el estado.
 - **CA-24:** Dado el rol «cuenta con perfil de técnico», cuando llama `GET /api/v1/asistente/bitacora/{solicitudId}` con datos válidos, entonces responde 200 con lo descrito en §5.
 - **CA-25:** Dada una petición sin token o con token vencido, cuando llama `GET /api/v1/asistente/bitacora/{solicitudId}`, entonces responde 401 y no ejecuta la operación.
 - **CA-26:** Dada una persona que no cumple el rol «cuenta con perfil de técnico», cuando llama `GET /api/v1/asistente/bitacora/{solicitudId}`, entonces responde 403 y no cambia nada.
@@ -122,7 +122,7 @@ Definir y especificar los endpoints ASI-01, ASI-02, ASI-03, ASI-04, ASI-05, ASI-
 | CA-20 | `Spec052Tests.Criterio20_CA_052_20` |
 | CA-21 | `Spec052Tests.Criterio21_CA_052_21` |
 | CA-22 | `Spec052Tests.Criterio22_CA_052_22` |
-| CA-23 | `Spec052Tests.Criterio23_CA_052_23` |
+| CA-23 | Retirado por la enmienda 2026-11-26: no tiene prueba |
 | CA-24 | `Spec052Tests.Criterio24_CA_052_24` |
 | CA-25 | `Spec052Tests.Criterio25_CA_052_25` |
 | CA-26 | `Spec052Tests.Criterio26_CA_052_26` |
@@ -292,9 +292,17 @@ Las pruebas citan el caso como `CA_052_NN` en el nombre (para `python scripts/sd
 - **Decisiones que toma quien firma:** (a) clave de la credencial: se propone reutilizar la que Mercado ya tiene hacia Mensajería (`avisos-key-market`, sin cambios de infraestructura), aunque la decisión P-06 de la spec 056 reserva `interno-key-*` para rutas internas nuevas; usar `interno-key-market` exige un cambio de Terraform; (b) se propone permitir también las conversaciones de solo lectura (cerradas o bloqueadas quedan fuera: 404); (c) el texto del chat sale hacia Azure OpenAI censurado (R-18): conviene confirmar que el aviso de privacidad vigente lo cubre.
 - **ASI-04 (para constancia):** sin las 10 cotizaciones ni en el oficio completo no hay rango y la ruta responde 503 `price_reference_unavailable`, como ya documenta `docs/endpoints.md`; la tabla de §5 no lo lista.
 
+## Nota de enmienda (2026-12-02, fila de CA-23 retirado)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-02 (fila de CA-23 retirado)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** la enmienda firmada del 2026-11-26 retiró CA-23, pero la lista de criterios lo seguía definiendo y la tabla de pruebas citaba `Spec052Tests.Criterio23_CA_052_23`, que no existe. Por eso `sdd_lint --trace 052` lo informa como faltante.
+- **E-01:** CA-23 deja de definir un caso: su línea queda tachada, con el texto original, y su fila de la tabla dice que está retirado.
+- **No cambia:** ningún otro criterio, el código ni el contrato.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
 - [x] Enmienda 2026-11-30 (texto de la conversación) — nombre: José Julián Hernández Hernández fecha: 2026-11-30
+- [ ] Enmienda 2026-12-02 (fila de CA-23 retirado) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
