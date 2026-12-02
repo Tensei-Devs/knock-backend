@@ -270,10 +270,23 @@ Las pruebas citan el caso como `CA_054_NN` en el nombre (para `python scripts/sd
   - **CA-31:** Dada una base con eventos acumulados `pendiente`, `en_proceso` y `fallido` de los tipos de las listas, antiguos de `CotizacionEnviada` y otros eventos, cuando se ejecuta el script con la confirmación, entonces solo los de origen pasan a `sin_destino` con `estadoAnterior` y `limpiarEn`, los demás no cambian, una segunda corrida no modifica nada, y sin la confirmación no se modifica nada; un `sin_destino` con `limpiarEn` vencido lo borra el índice TTL (prueba de base de datos con MongoDB real, solo CI).
   - **CA-32:** Dado un evento escrito como `sin_destino`, cuando se lee el instrumento `knock.procesos.sin_destino`, entonces suma 1 con `proceso` y `tipo` y sin identificador, carga ni datos personales, y no genera ninguna alerta.
 
+## Nota de enmienda (2026-12-01, eliminaciones y recordatorios)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (eliminaciones y recordatorios)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-02. Da soporte a la confirmación por servicio y a los reintentos de la eliminación (spec 039, ELI-02 y ELI-03) y a los recordatorios de visita (spec 050, REC-01).
+- **TAR-01 · `VerificarEliminaciones` (Identidad, cada 15 minutos):** recorre las eliminaciones `eliminando`, reemite `CuentaEliminada` a cada servicio pendiente por la bandeja y consulta su verificación. Clave de idempotencia: `usuarioId`. Sin límite de intentos mientras la cuenta siga `eliminando`; la espera entre intentos crece de 5 s a 1 hora. Pasadas 24 horas con un servicio pendiente deja un registro `Error` sin datos personales.
+- **TAR-02 · Destino nuevo:** `CuentaEliminada` también se entrega a Mensajería (`POST /api/v1/interno/cuentas/{usuarioId}/eliminada`, token de servicio y permiso `cuenta-eliminada`), además de Mercado.
+- **TAR-03 · `RecordarVisita` (Mercado):** al confirmarse una visita programa dos mensajes, 24 horas y 1 hora antes de `fechaHora` (ninguno si ya pasó), con clave `visitaId:fechaHora:horas`. Reprogramar, cancelar o terminar la visita deja sin efecto los pendientes. Cada uno emite `VisitaRecordatorio`, que se entrega a Mensajería como aviso `visita_recordatorio` para el cliente y el técnico (spec 037, enmienda del 2026-12-02).
+- **CA-E01:** Dada una eliminación con Mensajería caída, cuando la tarea corre varias veces, entonces reenvía solo a lo pendiente y, al volver Mensajería, se completa una sola vez.
+- **CA-E02:** Dada una visita confirmada para dentro de 30 horas, cuando llega la hora del primer recordatorio, entonces se emite uno solo; si se reprograma, se cancela el anterior y se programan los nuevos.
+- **CA-E03:** Dada una visita cancelada, cuando llegan las horas de los recordatorios, entonces no se emite ninguno.
+- **No cambia:** la bandeja, sus reintentos para los demás eventos ni el resto de las tareas.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Enmienda 2026-11-24 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
+- [x] Enmienda 2026-12-01 (eliminaciones y recordatorios) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
