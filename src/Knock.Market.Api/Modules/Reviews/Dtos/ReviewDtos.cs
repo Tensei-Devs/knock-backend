@@ -32,6 +32,24 @@ internal sealed record HideReviewBody(string? Motivo)
 /// <summary>Respuesta del técnico a una opinión (R-15).</summary>
 internal sealed record ReviewAnswer(string Texto, DateTime Fecha);
 
+/// <summary>Una foto de la opinión en el detalle del panel (spec 061, OPI-01): solo el enlace de lectura.</summary>
+internal sealed record AdminReviewPhoto(string Url);
+
+/// <summary>
+/// El detalle de una opinión para el panel (spec 061, OPI-01): incluye las ocultas, con el motivo; nunca el nombre, el teléfono ni el identificador de quien la escribió.
+/// </summary>
+internal sealed record AdminReviewDetail(
+    string Id,
+    string TecnicoId,
+    int Calificacion,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Texto,
+    IReadOnlyList<AdminReviewPhoto> Fotos,
+    DateTime CreadaEn,
+    bool Oculta,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateTime? OcultaEn,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? OcultaMotivo,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ReviewAnswer? Respuesta);
+
 /// <summary>Una opinión publicada. <c>Anonimizada</c> es verdadero si la cuenta del cliente se eliminó: no lleva nombre ni foto (R-16). Siempre sale como servicio verificado (R-12).</summary>
 internal sealed record ReviewItem(
     string Id,

@@ -17,6 +17,9 @@ internal static class ReviewRules
 
     /// <summary>Evento de la bandeja al ocultar o mostrar una opinión desde el panel (spec 061, R-04): solo identificadores, nunca el texto ni el motivo.</summary>
     public const string ModeratedEvent = "OpinionModerada";
+    /// <summary>Evento de la bandeja cada vez que el panel abre el detalle de una opinión (spec 061, OPI-02): solo identificadores, nunca el texto, la calificación, las fotos ni el motivo.</summary>
+    public const string ViewedEvent = "OpinionConsultada";
+    public const string ViewedAction = "consultada";
     public const string HiddenAction = "ocultada";
     public const string ShownAction = "mostrada";
     public const int MinModerationReason = 8;
