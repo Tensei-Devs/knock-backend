@@ -16,6 +16,7 @@ using DeviceTokens = MessagingApi::Knock.Messaging.Api.Modules.Avisos.Data.Devic
 using DispatchOutcome = MessagingApi::Knock.Messaging.Api.Modules.Avisos.Push.DispatchOutcome;
 using EnviadosStore = MessagingApi::Knock.Messaging.Api.Modules.Avisos.Data.EnviadosStore;
 using IPushSender = MessagingApi::Knock.Messaging.Api.Modules.Avisos.Push.IPushSender;
+using PreferenciasDeAvisosStore = MessagingApi::Knock.Messaging.Api.Modules.Avisos.Data.PreferenciasDeAvisosStore;
 using PushOptions = MessagingApi::Knock.Messaging.Api.Modules.Avisos.Push.PushOptions;
 using PushResult = MessagingApi::Knock.Messaging.Api.Modules.Avisos.Push.PushResult;
 using RedisPresenceReader = MessagingApi::Knock.Messaging.Api.Modules.Avisos.Data.RedisPresenceReader;
@@ -42,6 +43,36 @@ public sealed class Spec037DespachoIntegrationTests
         var stored = await world.Sent.Find(FilterDefinition<BsonDocument>.Empty).SingleAsync();
         stored["resultado"].AsString.Should().Be("enviado");
         stored.ToJson().Should().NotContain(evento.Recurso!, "el registro de envíos no guarda identificadores de recurso (R-06)");
+    }
+
+    [Fact]
+    public async Task Dispatch_CategoryTurnedOffInTheStoredPreferences_KeepsTheNoticeAndSendsNoPush_CA_037_E01()
+    {
+        await using var world = await World.StartAsync();
+        var person = World.NewPerson();
+        await world.RegisterDeviceAsync(person);
+        await world.PreferencesCollection.InsertOneAsync(new BsonDocument { ["usuarioId"] = person, ["tipos"] = new BsonDocument("cotizaciones", false) });
+
+        var outcome = await world.Dispatcher.DispatchAsync(World.Event("cotizacion_nueva", person), CancellationToken.None);
+
+        outcome.Should().Be(DispatchOutcome.PreferenceOff);
+        world.Sender.Calls.Should().BeEmpty();
+        (await world.Notices.CountDocumentsAsync(new BsonDocument("usuarioId", person))).Should().Be(1, "el aviso queda en la bandeja");
+    }
+
+    [Fact]
+    public async Task Preferences_AreReadOncePerMinutePerPerson_PRE_01()
+    {
+        await using var world = await World.StartAsync();
+        var person = World.NewPerson();
+        await world.PreferencesCollection.InsertOneAsync(new BsonDocument { ["usuarioId"] = person, ["tipos"] = new BsonDocument("visitas", false) });
+
+        var first = await world.Preferences.IsEnabledAsync(person, "visitas", CancellationToken.None);
+        await world.PreferencesCollection.DeleteManyAsync(new BsonDocument("usuarioId", person));
+        var cached = await world.Preferences.IsEnabledAsync(person, "visitas", CancellationToken.None);
+
+        first.Should().BeFalse();
+        cached.Should().BeFalse("dentro del minuto se usa la caché");
     }
 
     [Fact]
@@ -272,10 +303,12 @@ public sealed class Spec037DespachoIntegrationTests
             Sent = database.GetCollection<BsonDocument>("notifications.enviados");
             Pending = database.GetCollection<BsonDocument>("notifications.pendientes");
             Notices = database.GetCollection<BsonDocument>("avisos");
+            PreferencesCollection = database.GetCollection<BsonDocument>("preferencias_avisos");
+            Preferences = new PreferenciasDeAvisosStore(database, TimeProvider.System);
             _store = new DeviceStore(database, protection);
             _loggers = LoggerFactory.Create(builder => builder.AddProvider(Logs));
             Tokens = new DeviceTokens(database, new DeviceKeyConfiguration(protection), _loggers.CreateLogger<DeviceTokens>());
-            Dispatcher = new DespachadorDeAvisos(new PushOptions(true, 100), Sender, new EnviadosStore(database), new RedisPresenceReader(redis), Tokens, new AvisosEnAppStore(database), TimeProvider.System);
+            Dispatcher = new DespachadorDeAvisos(new PushOptions(true, 100), Sender, new EnviadosStore(database), new RedisPresenceReader(redis), Tokens, new AvisosEnAppStore(database), Preferences, TimeProvider.System);
         }
 
         public ConnectionMultiplexer Redis { get; }
@@ -287,6 +320,10 @@ public sealed class Spec037DespachoIntegrationTests
         public IMongoCollection<BsonDocument> Pending { get; }
 
         public IMongoCollection<BsonDocument> Notices { get; }
+
+        public IMongoCollection<BsonDocument> PreferencesCollection { get; }
+
+        public PreferenciasDeAvisosStore Preferences { get; }
 
         public DeviceTokens Tokens { get; }
 

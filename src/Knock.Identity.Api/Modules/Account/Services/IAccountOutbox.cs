@@ -21,6 +21,12 @@ internal interface IAccountOutbox
     /// <summary>Programa la tarea <c>EliminarCuenta</c> (spec 054) del <paramref name="accountSub"/> para cuando venza la gracia (<paramref name="deleteAt"/>). Cancelar y volver a programar crea otra tarea.</summary>
     Task EnqueueDeletionAsync(string accountSub, DateTime deleteAt, CancellationToken cancellationToken);
 
-    /// <summary>Deja el evento <c>CuentaEliminada { sub }</c> para Mercado (cancelar visitas confirmadas, anonimizar opiniones, spec 039 R-25). Repetirlo no duplica.</summary>
-    Task EnqueueAccountDeletedAsync(string accountSub, CancellationToken cancellationToken);
+    /// <summary>
+    /// Deja el evento <c>CuentaEliminada { sub }</c> para el <paramref name="destination"/> (<c>market</c> o <c>messaging</c>) con el número de envío <paramref name="version"/> (spec 039, ELI-03): cada reenvío es otro evento con su
+    /// propio <c>_id</c>; repetir el mismo número no duplica.
+    /// </summary>
+    Task EnqueueAccountDeletedAsync(string accountSub, string destination, int version, CancellationToken cancellationToken);
+
+    /// <summary>Programa la siguiente corrida de <c>VerificarEliminaciones</c> (spec 054, TAR-01) en <paramref name="due"/>; una sola tarea pendiente por instante.</summary>
+    Task EnqueueDeletionCheckAsync(DateTime due, CancellationToken cancellationToken);
 }

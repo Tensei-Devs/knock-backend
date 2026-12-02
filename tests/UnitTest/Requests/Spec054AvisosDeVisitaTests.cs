@@ -31,6 +31,22 @@ public sealed class Spec054AvisosDeVisitaTests
         await AssertNoticesAsync(AvisosDeVisita.All, eventType, Data(proposedBy), expected);
 
     [Theory]
+    [InlineData(24)]
+    [InlineData(1)]
+    public async Task El_Recordatorio_Avisa_A_Las_Dos_Partes_Con_Sus_Horas_CA_050_E01(int hours)
+    {
+        using var handler = new CapturaDeEntregas(HttpStatusCode.Accepted);
+        var data = Data(null);
+        data.Add("horas", hours);
+
+        (await DeliverAsync(AvisosDeVisita.All, "VisitaRecordatorio", data, handler)).Should().Be(ResultadoDeEntrega.Aceptado);
+
+        handler.Sent.Select(x => x.Body).Should().Equal(
+            $$"""{"eventoId":"VisitaRecordatorio:{{_visit}}:1","tipo":"visita_recordatorio","destinatarioId":"{{_client}}","rol":"cliente","recurso":"{{_visit}}","horas":{{hours}}}""",
+            $$"""{"eventoId":"VisitaRecordatorio:{{_visit}}:1","tipo":"visita_recordatorio","destinatarioId":"{{_technician}}","rol":"tecnico","recurso":"{{_visit}}","horas":{{hours}}}""");
+    }
+
+    [Theory]
     [InlineData("CotizacionFinalEnviada", "cotizacion_final_nueva:cliente")]
     [InlineData("CotizacionFinalDecidida", "cotizacion_final_respondida:tecnico")]
     [InlineData("CotizacionFinalVencida", "cotizacion_final_respondida:tecnico")]

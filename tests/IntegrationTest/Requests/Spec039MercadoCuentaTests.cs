@@ -204,6 +204,48 @@ public sealed class Spec039MercadoCuentaTests
     }
 
     [Fact]
+    public async Task Verification_IsPendingWhileThePersonalDataRemainsAndFalseOnceErased_CA_039_E03()
+    {
+        await using var host = await StartAsync();
+        var person = Guid.NewGuid().ToString("D");
+        var other = Guid.NewGuid().ToString("D");
+        await SeedRequestAsync(host, person, "terminada");
+        await SeedRequestAsync(host, other, "terminada");
+
+        using var before = await SendAsync(host, HttpMethod.Get, person, "eliminacion/verificacion", Token(person));
+        using var erased = await SendAsync(host, HttpMethod.Post, person, "eliminada", Token(person));
+        using var after = await SendAsync(host, HttpMethod.Get, person, "eliminacion/verificacion", Token(person));
+        using var otherPerson = await SendAsync(host, HttpMethod.Get, other, "eliminacion/verificacion", Token(other));
+
+        JsonElement.Parse(await before.Content.ReadAsStringAsync()).GetProperty("pendiente").GetBoolean().Should().BeTrue();
+        erased.StatusCode.Should().Be(HttpStatusCode.Accepted);
+        JsonElement.Parse(await after.Content.ReadAsStringAsync()).GetProperty("pendiente").GetBoolean().Should().BeFalse();
+        JsonElement.Parse(await otherPerson.Content.ReadAsStringAsync()).GetProperty("pendiente").GetBoolean().Should().BeTrue("lo de otra persona no se toca");
+    }
+
+    [Fact]
+    public async Task AccountDeleted_LeavesAFixedTextNoticeForEachCounterpartWithoutTheirName_CA_039_E04()
+    {
+        await using var host = await StartAsync();
+        var client = Guid.NewGuid().ToString("D");
+        var technician = Guid.NewGuid().ToString("D");
+        var clientRequest = await SeedRequestAsync(host, client, "cotizando");
+        await SeedQuoteAsync(host, clientRequest, technician, "enviada");
+        var technicianRequest = await SeedRequestAsync(host, Guid.NewGuid().ToString("D"), "cotizando");
+        await SeedQuoteAsync(host, technicianRequest, client, "enviada");
+
+        using var response = await SendAsync(host, HttpMethod.Post, client, "eliminada", Token(client));
+        using var again = await SendAsync(host, HttpMethod.Post, client, "eliminada", Token(client));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Accepted);
+        again.StatusCode.Should().Be(HttpStatusCode.Accepted);
+        var notices = await Collection(host, "outbox").Find(Builders<BsonDocument>.Filter.Eq("tipo", "AvisoNoDisponible")).ToListAsync();
+        notices.Should().HaveCount(2);
+        notices.Select(n => (n["datos"]["aviso"].AsString, n["datos"]["rol"].AsString)).Should().BeEquivalentTo([("cuenta_no_disponible", "tecnico"), ("tecnico_no_disponible", "cliente")]);
+        notices.Select(n => n["_id"].AsString).Should().OnlyContain(id => !id.Contains(client, StringComparison.Ordinal), "el identificador de la persona eliminada no queda en el aviso");
+    }
+
+    [Fact]
     public async Task AccountDeleted_HidesAndAnonymizesTheTechnicianProfile_R_25()
     {
         await using var host = await StartAsync();

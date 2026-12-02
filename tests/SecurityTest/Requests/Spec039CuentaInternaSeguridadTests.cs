@@ -24,6 +24,7 @@ public sealed class Spec039CuentaInternaSeguridadTests
         { "GET", "pendientes" },
         { "POST", "cancelaciones" },
         { "POST", "eliminada" },
+        { "GET", "eliminacion/verificacion" },
     };
 
     [Theory]

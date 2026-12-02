@@ -29,6 +29,7 @@ public sealed class Spec054Tests
     [InlineData("AvisarAlVerificador", 24 * 3600)]
     [InlineData("BorrarFotosDeVerificacion", 7 * 86400)]
     [InlineData("EliminarCuenta", 7 * 86400)]
+    [InlineData("VerificarEliminaciones", 15 * 60)]
     [InlineData("PrepararExportacion", 0)]
     [InlineData("VencerRecuperacion", 7 * 86400)]
     [InlineData("EjecutarRecuperacion", 86400)]
@@ -41,7 +42,7 @@ public sealed class Spec054Tests
     public void Plazo_De_Cada_Tipo_CA_054_13(string tipo, int seconds)
     {
         CatalogoDeTareas.ProgramadaPara(tipo, _now).Should().Be(_now.AddSeconds(seconds));
-        CatalogoDeTareas.Tipos.Should().HaveCount(15);
+        CatalogoDeTareas.Tipos.Should().HaveCount(16);
     }
 
     [Fact]

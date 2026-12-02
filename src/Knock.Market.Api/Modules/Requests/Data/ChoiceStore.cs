@@ -242,6 +242,7 @@ internal sealed class ChoiceStore(
         await Visits.InsertOneAsync(transaction, visit, cancellationToken: token);
 
         await WriteEventsAsync(transaction, request, chosen, rejected, visitId, nowUtc, token);
+        await RecordatoriosDeVisita.ScheduleAsync(new TareasProgramadasStore(database), transaction, visitId, day, chosen["hora"].AsString, nowUtc, token);
         return new ChosenVisit(
             visitId,
             requestId,

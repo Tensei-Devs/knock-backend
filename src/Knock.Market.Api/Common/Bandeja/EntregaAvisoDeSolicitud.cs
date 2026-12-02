@@ -29,7 +29,10 @@ internal sealed class EntregaAvisoDeSolicitud(
                 continue;
             }
 
-            var body = new { eventoId = mensaje.Id, tipo = target.Aviso, destinatarioId = person, rol = role, recurso = resource };
+            // Las horas solo viajan en el recordatorio de visita (spec 050, REC-01); en los demás avisos el cuerpo no cambia.
+            object body = target.Horas is { } hours
+                ? new { eventoId = mensaje.Id, tipo = target.Aviso, destinatarioId = person, rol = role, recurso = resource, horas = hours }
+                : new { eventoId = mensaje.Id, tipo = target.Aviso, destinatarioId = person, rol = role, recurso = resource };
             var result = await EntregaServicio.PostToMessagingAsync(clients, configuration, TimeSpan.FromSeconds(options.Value.TimeoutSeconds), clock, (EntregaOpinionModerada.MessagingPath, target.Aviso), body, cancellationToken);
             if (result != ResultadoDeEntrega.Aceptado)
             {

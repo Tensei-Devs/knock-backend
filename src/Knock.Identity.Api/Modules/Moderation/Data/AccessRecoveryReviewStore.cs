@@ -363,6 +363,12 @@ internal sealed class AccessRecoveryReviewStore(
             .Set("celularHashVersion", phone["hashVersion"])
             .Set(_updatedField, new BsonDateTime(now))
             .Inc("version", 1);
+        if (recovery.TryGetValue("firebaseUidCifrado", out var firebaseUid) && firebaseUid.IsString)
+        {
+            // El UID de Firebase del número nuevo se suma a los de la cuenta, sin quitar los anteriores (spec 039, UID-01).
+            userUpdate = Builders<BsonDocument>.Update.Combine(userUpdate, Builders<BsonDocument>.Update.Push("firebaseUids", firebaseUid.AsString));
+        }
+
         var changed = await Users.UpdateOneAsync(transaction, _filter.Eq(_idField, userId), userUpdate, cancellationToken: cancellationToken);
         if (changed.MatchedCount == 0)
         {

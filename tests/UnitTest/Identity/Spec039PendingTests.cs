@@ -86,5 +86,7 @@ public class Spec039PendingTests
         }
 
         public Task CancelOpenAsync(string sub, CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task<bool> IsDeletionPendingAsync(string sub, CancellationToken cancellationToken) => Task.FromResult(false);
     }
 }

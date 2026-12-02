@@ -14,6 +14,7 @@ internal sealed class AccountOutbox(IOutboxStore outbox, ITareasProgramadasStore
 {
     public const string DeletionTask = "EliminarCuenta";
     public const string ExportTask = "PrepararExportacion";
+    public const string DeletionCheckTask = "VerificarEliminaciones";
     public const string RecoveryExpiryTask = "VencerRecuperacion";
     public const string RecoveryRequestedNotice = "recuperacion_solicitada";
     private const string _sessionRevoked = "sesion_revocada";
@@ -35,10 +36,20 @@ internal sealed class AccountOutbox(IOutboxStore outbox, ITareasProgramadasStore
         await outbox.AddAsync(session, evento, clock.GetUtcNow().UtcDateTime, cancellationToken);
     }
 
-    public async Task EnqueueAccountDeletedAsync(string accountSub, CancellationToken cancellationToken)
+    public async Task EnqueueAccountDeletedAsync(string accountSub, string destination, int version, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(accountSub);
-        await AddEventAsync(_accountDeleted, "market", "sub", accountSub, cancellationToken);
+        // Mercado conserva el _id de siempre (CuentaEliminada:{sub}:1); Mensajería lleva su destino en el recurso para no chocar con él.
+        var resource = destination == "market" ? accountSub : $"{accountSub}-{destination}";
+        var evento = new EventoDeOutbox(OutboxReglas.BuildId(_accountDeleted, resource, version), _accountDeleted, destination, new BsonDocument("sub", accountSub));
+        using var session = await client.StartSessionAsync(cancellationToken: cancellationToken);
+        await outbox.AddAsync(session, evento, clock.GetUtcNow().UtcDateTime, cancellationToken);
+    }
+
+    public async Task EnqueueDeletionCheckAsync(DateTime due, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow().UtcDateTime;
+        await tasks.ScheduleAsync(null, DeletionCheckTask, $"recurrente:{new DateTimeOffset(due, TimeSpan.Zero).ToUnixTimeSeconds()}", due, now, cancellationToken);
     }
 
     public async Task EnqueueExportAsync(string userId, CancellationToken cancellationToken)

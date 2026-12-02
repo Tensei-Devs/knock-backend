@@ -23,6 +23,9 @@ internal abstract record DeletionOutcome
     /// <summary>202: la cuenta quedó programada y vence la gracia en <paramref name="DeleteAt"/>.</summary>
     public sealed record Scheduled(DateTime DeleteAt) : DeletionOutcome;
 
+    /// <summary>202: la eliminación inmediata se ejecutó (o ya estaba en curso) y queda <c>eliminando</c> hasta que cada servicio confirme (spec 039, ELI-01).</summary>
+    public sealed record Started : DeletionOutcome;
+
     /// <summary>La sesión tiene más de 24 horas y falta el token de Firebase (422 en <c>firebaseIdToken</c>).</summary>
     public sealed record ReauthRequired : DeletionOutcome;
 
@@ -42,9 +45,11 @@ internal sealed partial class AccountDeletionService(
     IAccountOutbox outbox,
     IFirebaseIdTokenVerifier verifier,
     PhoneProtector phones,
+    AccountErasureService erasure,
     ProfileCacheInvalidator profileCache,
     TimeProvider timeProvider,
-    ILogger<AccountDeletionService> logger)
+    ILogger<AccountDeletionService> logger,
+    IFirebaseUidRegistry? uids = null)
 {
     /// <summary>Días de gracia antes de borrar (R-15).</summary>
     public static readonly TimeSpan GracePeriod = TimeSpan.FromDays(7);
@@ -93,6 +98,51 @@ internal sealed partial class AccountDeletionService(
         return new DeletionOutcome.Scheduled(deleteAt);
     }
 
+    /// <summary>
+    /// Eliminación inmediata y definitiva (spec 039, ELI-01): mismas condiciones que <see cref="ScheduleAsync"/> (confirmación, re-autenticación si la sesión tiene más de 24 horas y sin visita en curso) pero ejecuta de una vez lo que
+    /// la tarea ejecuta al vencer la gracia. Una baja programada se convierte en inmediata y repetir la llamada con la cuenta ya <c>eliminando</c> responde igual (idempotente).
+    /// </summary>
+    /// <exception cref="DomainException">409 <c>deletion_not_allowed</c> (cuenta no activa ni programada, o visita en curso); 404 si la cuenta ya no existe; 503 si Mercado no responde.</exception>
+    public async Task<DeletionOutcome> DeleteNowAsync(string sub, string currentSessionId, DeleteAccountInput input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var account = await store.FindBySubAsync(sub, cancellationToken)
+            ?? throw new DomainException(DomainErrorKind.NotFound, "The account of the token does not exist.");
+        if (account.State == AccountStates.Deleting)
+        {
+            return new DeletionOutcome.Started();
+        }
+
+        if (account.State is not (AccountStates.Active or AccountStates.DeletionScheduled))
+        {
+            LogRefused(logger);
+            throw NotAllowed();
+        }
+
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        if (await ReauthenticationAsync(account, currentSessionId, input, now, cancellationToken) is { } failed)
+        {
+            return failed;
+        }
+
+        if ((await market.GetPendingAsync(sub, cancellationToken)).VisitInProgress)
+        {
+            LogRefused(logger);
+            throw NotAllowed();
+        }
+
+        await RememberUidOfTokenAsync(account, input, cancellationToken);
+        if (await erasure.ExecuteAsync(account, immediate: true, now, cancellationToken) is null)
+        {
+            LogRefused(logger);
+            throw NotAllowed();
+        }
+
+        await ForgetProfileAsync(sub, cancellationToken);
+        LogDeletedNow(logger);
+        return new DeletionOutcome.Started();
+    }
+
     /// <exception cref="DomainException">409 <c>no_deletion_scheduled</c> si no hay una eliminación programada en gracia; 404 si la cuenta ya no existe.</exception>
     public async Task CancelAsync(string sub, CancellationToken cancellationToken)
     {
@@ -132,7 +182,31 @@ internal sealed partial class AccountDeletionService(
             return new DeletionOutcome.ReauthRejected();
         }
 
+        // La re-autenticación verificó este UID: se guarda para borrar ese usuario de Firebase cuando se elimine la cuenta (spec 039, UID-01).
+        if (uids is not null)
+        {
+            await uids.RememberAsync(account.Id, account.Sub, identity.Uid, cancellationToken);
+        }
+
         return null;
+    }
+
+    /// <summary>
+    /// UID-04: si la solicitud trae <c>firebaseIdToken</c>, su UID verificado se agrega a la cuenta antes de ejecutar, pero solo si <c>Derive(uid)</c> coincide con el <c>sub</c> (si ya estaba guardado no cambia nada).
+    /// Un token que no verifica o que no es de esta cuenta no impide la eliminación: simplemente no aporta UID.
+    /// </summary>
+    private async Task RememberUidOfTokenAsync(AccountSnapshot account, DeleteAccountInput input, CancellationToken cancellationToken)
+    {
+        if (uids is null || string.IsNullOrEmpty(input.FirebaseIdToken))
+        {
+            return;
+        }
+
+        var identity = await verifier.VerifyAsync(input.FirebaseIdToken, cancellationToken);
+        if (identity is not null && UserIdDerivation.Derive(identity.Uid).ToString("D") == account.Sub)
+        {
+            await uids.RememberAsync(account.Id, account.Sub, identity.Uid, cancellationToken);
+        }
     }
 
     // La caché del perfil lleva el estado de la cuenta: se borra, pero un fallo de Redis no deshace una escritura ya confirmada.
@@ -155,6 +229,9 @@ internal sealed partial class AccountDeletionService(
 
     [LoggerMessage(EventId = 3913, Level = LogLevel.Warning, Message = "Account deletion refused: re-authentication rejected")]
     private static partial void LogReauthRejected(ILogger logger);
+
+    [LoggerMessage(EventId = 3919, Level = LogLevel.Information, Message = "Account deletion executed now at the person's request")]
+    private static partial void LogDeletedNow(ILogger logger);
 
     [LoggerMessage(EventId = 3914, Level = LogLevel.Information, Message = "Account deletion cancelled")]
     private static partial void LogCancelled(ILogger logger);

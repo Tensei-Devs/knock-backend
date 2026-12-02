@@ -7,4 +7,6 @@ namespace Knock.Market.Api.Modules.Trust.Services;
 internal sealed class TrustedTechniciansEraser(TrustStore store) : ITrustedTechniciansEraser
 {
     public Task EraseAsync(string sub, CancellationToken cancellationToken) => store.RemoveAllAsync(sub, cancellationToken);
+
+    public Task<bool> HasAnyAsync(string sub, CancellationToken cancellationToken) => store.HasAnyAsync(sub, cancellationToken);
 }

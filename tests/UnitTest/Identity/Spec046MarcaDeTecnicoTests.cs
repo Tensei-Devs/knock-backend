@@ -62,6 +62,39 @@ public sealed class Spec046MarcaDeTecnicoTests
         store.Marked.Should().Equal(_sub, _sub);
     }
 
+    [Fact]
+    public async Task Consumir_TecnicoEliminado_Deja_La_Cuenta_Sin_Marca_Y_Sin_Tocar_Sesiones_CA_046_E02()
+    {
+        var store = new FakeStore();
+        var cache = new FakeCache();
+        var body = new TechnicianDeletedEventBody("TecnicoEliminado:abc", "TecnicoEliminado", _sub);
+
+        (await new TechnicianDeletedEventBodyValidator().ValidateAsync(body)).Errors.Should().BeEmpty();
+        await new TechnicianDeletedConsumer(store, new ProfileCacheInvalidator(cache), new FixedClock()).ConsumeAsync(body, CancellationToken.None);
+
+        store.Unmarked.Should().Equal(_sub);
+        store.Marked.Should().BeEmpty();
+        cache.Removed.Should().Equal(_sub);
+    }
+
+    [Fact]
+    public void QuienSoloEliminaSuPerfilDeTecnico_NuncaTocaFirebase_CA_039_E10()
+    {
+        var dependencies = typeof(TechnicianDeletedConsumer).GetConstructors().Single().GetParameters().Select(p => p.ParameterType.Name);
+
+        dependencies.Should().NotContain(name => name.Contains("Firebase", StringComparison.Ordinal), "dejar de ser técnico conserva el usuario de Firebase y el acceso como cliente (spec 046, PRO-D01)");
+    }
+
+    [Theory]
+    [InlineData("TecnicoEliminado:abc", "TecnicoRegistrado", _sub)]
+    [InlineData("TecnicoEliminado:abc", "TecnicoEliminado", "no-es-un-sub")]
+    [InlineData(null, "TecnicoEliminado", _sub)]
+    public void TecnicoEliminado_Mal_Formado_Se_Rechaza_Sin_Repetir_El_Valor_CA_046_E02(string? id, string type, string user)
+    {
+        new TechnicianDeletedEventBodyValidator().Validate(new TechnicianDeletedEventBody(id, type, user)).Errors
+            .Should().OnlyContain(e => e.ErrorMessage == TechnicianDeletedEventBodyValidator.FormatReason);
+    }
+
     private sealed class FixedClock : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => new(2026, 11, 30, 18, 0, 0, TimeSpan.Zero);
@@ -74,6 +107,14 @@ public sealed class Spec046MarcaDeTecnicoTests
         public Task MarkTechnicianAsync(string sub, DateTime now, CancellationToken cancellationToken)
         {
             Marked.Add(sub);
+            return Task.CompletedTask;
+        }
+
+        public List<string> Unmarked { get; } = [];
+
+        public Task UnmarkTechnicianAsync(string sub, DateTime now, CancellationToken cancellationToken)
+        {
+            Unmarked.Add(sub);
             return Task.CompletedTask;
         }
     }
