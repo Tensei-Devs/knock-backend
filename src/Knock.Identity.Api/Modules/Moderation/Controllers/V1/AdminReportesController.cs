@@ -35,6 +35,26 @@ internal sealed class AdminReportesController(ReportReviewService service) : Con
         return await service.ListAsync(query, cancellationToken);
     }
 
+    /// <summary>
+    /// REP-06 (PAN-02): el detalle de un reporte con el texto de su apelación y los enlaces de su evidencia; cada consulta queda en la auditoría como <c>reporte_consultado</c>. 400 identificador mal formado;
+    /// 404 <c>report_not_found</c>; 503 <c>audit_unavailable</c>.
+    /// </summary>
+    [HttpGet("{id}")]
+    [EnableRateLimiting(Knock.Identity.Api.Hosting.IdentityRateLimits.PanelReadPolicy)]
+    [ProducesResponseType<ReportDetail>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, _problemJson)]
+    public async Task<ActionResult<ReportDetail>> Get([FromRoute(Name = "id")] string id, CancellationToken cancellationToken)
+    {
+        Response.Headers.CacheControl = "private, no-store";
+        var actor = new ReviewActor(User.FindFirst("sub")?.Value ?? string.Empty, User.FindFirst("sid")?.Value);
+        return await service.GetAsync(actor, id, cancellationToken);
+    }
+
     /// <summary>REP-05: asigna la gravedad con motivo; la respuesta se deriva de ella. 404 <c>report_not_found</c>; 409 <c>report_already_decided</c>; 503 <c>audit_unavailable</c>.</summary>
     [HttpPost("{id}/decision")]
     [EnableRateLimiting(Knock.Identity.Api.Hosting.IdentityRateLimits.PanelDecisionPolicy)]

@@ -3,6 +3,7 @@ using Knock.Market.Api.Common.Errors;
 using Knock.Market.Api.Common.Moderation;
 using Knock.Market.Api.Common.TareasProgramadas;
 using Knock.Market.Api.Modules.Media;
+using Knock.Market.Api.Modules.Requests;
 using Knock.Market.Api.Modules.Reviews.Data;
 using Knock.Market.Api.Modules.Reviews.Domain;
 using Knock.Market.Api.Modules.Reviews.Dtos;
@@ -16,7 +17,7 @@ namespace Knock.Market.Api.Modules.Reviews.Services;
 /// Opiniones y reputación del técnico (spec 051, OPI-01 a OPI-03). La persona es siempre la del <c>sub</c> del token (R-18). El cliente califica una sola vez su visita terminada dentro de 30
 /// días; el comentario pasa por la moderación (spec 031) y la calificación cuenta desde que se envía (D-04). No toca MongoDB: pasa por <see cref="IReviewStore"/>.
 /// </summary>
-internal sealed class ReviewService(IReviewStore store, IContentModerator moderator, IMediaApi media, IMemoryCache cache, TimeProvider clock)
+internal sealed class ReviewService(IReviewStore store, IContentModerator moderator, IMediaApi media, IMemoryCache cache, TimeProvider clock, IRequestsApi? requests = null)
 {
     /// <summary>Vida de la primera página de opiniones en la caché de la réplica (R-05 y R-16).</summary>
     public static readonly TimeSpan CacheLifetime = TimeSpan.FromMinutes(1);
@@ -24,9 +25,23 @@ internal sealed class ReviewService(IReviewStore store, IContentModerator modera
     /// <summary>Clave de la lista: solo lleva el técnico, la página y el límite; nunca datos de quien consulta (R-05).</summary>
     public static string CacheKey(ObjectId technicianId, string? cursor, int limit) => $"opiniones:{technicianId}:{ReviewCacheGenerations.Current(technicianId)}:{cursor}:{limit}";
 
-    public async Task<ReviewPage> ListAsync(string technicianId, string? cursor, int limit, CancellationToken cancellationToken)
+    /// <summary>Vida del dueño del perfil en la caché de la réplica: el perfil no cambia de cuenta.</summary>
+    public static readonly TimeSpan OwnerLifetime = TimeSpan.FromMinutes(5);
+
+    public Task<ReviewPage> ListAsync(string technicianId, string? cursor, int limit, CancellationToken cancellationToken) => ListAsync(technicianId, null, cursor, limit, cancellationToken);
+
+    /// <summary>
+    /// Igual, y con sesión responde 404 <c>technician_not_found</c> si hay un bloqueo en cualquier sentido entre <paramref name="viewer"/> y el técnico (spec 043, enmienda 2026-12-01, BLQ-02), como si
+    /// no existiera. La comprobación va antes de la caché compartida de la lista, cuya clave no lleva datos de la persona.
+    /// </summary>
+    public async Task<ReviewPage> ListAsync(string technicianId, string? viewer, string? cursor, int limit, CancellationToken cancellationToken)
     {
         var id = ObjectId.Parse(technicianId);
+        if (await IsBlockedAsync(viewer, id, cancellationToken))
+        {
+            throw new DomainException(DomainErrorKind.NotFound, "The technician does not exist or is hidden.", ReviewRules.TechnicianNotFound);
+        }
+
         var key = CacheKey(id, cursor, limit);
         if (cache.TryGetValue(key, out ReviewPage? cached) && cached is not null)
         {
@@ -42,6 +57,23 @@ internal sealed class ReviewService(IReviewStore store, IContentModerator modera
         var page = await store.ListAsync(id, after, limit, cancellationToken);
         cache.Set(key, page, CacheLifetime);
         return page;
+    }
+
+    private async Task<bool> IsBlockedAsync(string? viewer, ObjectId technicianId, CancellationToken cancellationToken)
+    {
+        if (requests is null || string.IsNullOrWhiteSpace(viewer))
+        {
+            return false;
+        }
+
+        var ownerKey = $"opiniones:duenio:{technicianId}";
+        if (!cache.TryGetValue(ownerKey, out string? owner))
+        {
+            owner = await store.FindTechnicianOwnerAsync(technicianId, cancellationToken);
+            cache.Set(ownerKey, owner, OwnerLifetime);
+        }
+
+        return owner is not null && (await requests.BlockedWithAsync(viewer, [owner], cancellationToken)).Contains(owner);
     }
 
     public async Task<CreatedReview> CreateAsync(string sub, string visitId, CreateReviewBody body, CancellationToken cancellationToken)

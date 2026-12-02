@@ -15,22 +15,37 @@ internal sealed class CreateReportBodyValidator : AbstractValidator<CreateReport
     {
         RuleFor(x => x.ReportadoId).Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(RequiredReason)
-            .Must(value => value is { Length: 36 } && Guid.TryParseExact(value, "D", out _)).WithMessage(FormatReason);
+            .Must(value => value is { Length: 36 } && Guid.TryParseExact(value, "D", out _)).WithMessage(FormatReason)
+            .When(x => !IsAssistant(x));
+        RuleFor(x => x.ReportadoId).Must(string.IsNullOrEmpty).WithMessage(FormatReason).When(IsAssistant);
         RuleFor(x => x.Motivo).Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(RequiredReason)
-            .Must(value => ReportRules.Reasons.Contains(value!, StringComparer.Ordinal)).WithMessage(FormatReason);
+            .Must(value => ReportRules.Reasons.Contains(value!, StringComparer.Ordinal)).WithMessage(FormatReason)
+            .When(x => !IsAssistant(x));
+        RuleFor(x => x.Motivo).Cascade(CascadeMode.Stop)
+            .NotEmpty().WithMessage(RequiredReason)
+            .Must(value => ReportRules.AssistantReasons.Contains(value!, StringComparer.Ordinal)).WithMessage(FormatReason)
+            .When(IsAssistant);
         RuleFor(x => x.Descripcion).Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(RequiredReason)
-            .Must(ReportRules.IsValidText).WithMessage(FormatReason);
+            .Must(ReportRules.IsValidText).WithMessage(FormatReason)
+            .When(x => !IsAssistant(x));
+        RuleFor(x => x.Descripcion).Must(ReportRules.IsValidAssistantDescription).WithMessage(FormatReason).When(IsAssistant);
         RuleFor(x => x.Evidencia)
             .Must(list => list!.Count <= ReportRules.MaxEvidence && list.All(IsImageId) && list.Distinct(StringComparer.Ordinal).Count() == list.Count)
             .WithMessage(FormatReason)
-            .When(x => x.Evidencia is not null);
+            .When(x => x.Evidencia is not null && !IsAssistant(x));
+        RuleFor(x => x.Evidencia).Must(list => list!.Count == 0).WithMessage(FormatReason).When(x => x.Evidencia is not null && IsAssistant(x));
         RuleFor(x => x.Referencia)
             .Must(reference => ReportReferenceKinds.All.Contains(reference!.Tipo ?? string.Empty, StringComparer.Ordinal) && IsImageId(reference.Id))
             .WithMessage(FormatReason)
-            .When(x => x.Referencia is not null);
+            .When(x => x.Referencia is not null && !IsAssistant(x));
+        RuleFor(x => x.Referencia!.Id).Must(id => id is null).WithMessage(FormatReason).When(IsAssistant);
+        RuleFor(x => x.Referencia!.Texto).Must(ReportRules.IsValidAssistantText).WithMessage(FormatReason).When(IsAssistant);
+        RuleFor(x => x.Referencia!.Funcion).Must(value => ReportRules.AssistantFunctions.Contains(value ?? string.Empty, StringComparer.Ordinal)).WithMessage(FormatReason).When(IsAssistant);
     }
+
+    private static bool IsAssistant(CreateReportBody body) => ReportRules.IsAssistantReport(body.Referencia?.Tipo);
 
     private static bool IsImageId(string? value) => value is { Length: 24 } && ObjectId.TryParse(value, out _);
 }

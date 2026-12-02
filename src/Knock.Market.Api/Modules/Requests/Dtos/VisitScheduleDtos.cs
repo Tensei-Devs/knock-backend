@@ -32,8 +32,14 @@ internal sealed record RescheduleReplyBody(bool? Acepta);
 /// <summary>Cuerpo de <c>POST /visitas/{id}/cancelar</c>: motivo obligatorio de 8 a 300 caracteres.</summary>
 internal sealed record CancelVisitBody(string? Motivo);
 
-/// <summary>Una visita de la agenda del técnico: solo lo que necesita para planear el día, sin código, dirección, nombre ni teléfono del cliente.</summary>
-internal sealed record AgendaItem(string Id, string Estado, string Modalidad, DateTimeOffset FechaHora, string Dia, string Hora, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Precio);
+/// <summary>Zona aproximada de una visita: el centro de la colonia, nunca la dirección (spec 050, AGE-01).</summary>
+internal sealed record AgendaZone(double Lat, double Lng);
+
+/// <summary>
+/// Una visita de la agenda del técnico: solo lo que necesita para planear el día, sin código, dirección, nombre ni teléfono del cliente. <c>Zona</c> es el centro de la colonia
+/// (AGE-01) y va siempre en la respuesta: <see langword="null"/> en taller o sin centro registrado (AGE-02).
+/// </summary>
+internal sealed record AgendaItem(string Id, string Estado, string Modalidad, DateTimeOffset FechaHora, string Dia, string Hora, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Precio, AgendaZone? Zona);
 
 internal sealed record AgendaResponse(IReadOnlyList<AgendaItem> Items, string? NextCursor);
 

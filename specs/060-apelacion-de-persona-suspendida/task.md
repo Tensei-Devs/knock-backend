@@ -15,6 +15,7 @@
 | T-08 | Prueba de que registros, auditoría y errores no llevan `idToken`, número, texto de la apelación ni texto del reporte | R-08 · CA-12 | T-04, T-05 | hecha (KNOCK-97): `Spec060ApelacionSuspensionTests.Responses_And_Records_Never_Carry_The_Token_The_Number_Or_The_Text_CA_060_12` |
 | T-09 | OpenAPI de Identidad regenerado, `docs/endpoints.md`, `docs/rate-limit-matrix.md`, `docs/events.md` y `Memoria.md` | §12 | T-06 | hecha (KNOCK-97): `docs/openapi.identity.v1.json` con las dos rutas (regenerado), `docs/endpoints.md`, `docs/rate-limit-matrix.md`, `docs/events.md` (`ApelacionResuelta`) y `docs/memoria/2026-11-23-KNOCK-97-spec-060-apelacion-suspension.md` |
 | T-10 | Gates de `AGENTS.md §5`, par revisor, `security-reviewer` y `python scripts/sdd_lint.py --trace 060` | §12 | todas | parcial: `python scripts/sdd_lint.py --trace 060` en OK (todos los casos con prueba); falta el par revisor y el `security-reviewer` (los hace una persona o el orquestador) |
+| T-12 | `GET /api/v1/admin/apelaciones` (APE-01): lista por estado, antigüedad y cursor, sin textos | APE-01 · CA-E01 a CA-E03 (enmienda del 2026-12-01) | T-06 | — | por asignar | hecha en rama (KNOCK-133): integración `Spec060ColaApelacionesTests` (CA_060_E01 a CA_060_E03; las corre el CI). Sin índice nuevo (la spec fija «ninguno»); `mismaPersona` solo existe al resolver |
 
 ## Definición de terminado
 - Los casos CA de `spec.md` tienen prueba con su ID; `python scripts/sdd_lint.py --trace 060` en OK.

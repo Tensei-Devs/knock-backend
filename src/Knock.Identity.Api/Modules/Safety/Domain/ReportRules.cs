@@ -15,6 +15,9 @@ internal static class ReportReferenceKinds
     public const string Visit = "visita";
     public const string Review = "opinion";
 
+    /// <summary>Referencia de un reporte sobre una respuesta del asistente (spec 043, enmienda 2026-12-01, REP-IA-01): lleva el texto mostrado y la función; no hay persona reportada ni identificador.</summary>
+    public const string AssistantResponse = "respuesta_asistente";
+
     public static readonly IReadOnlyList<string> All = [Request, Visit, Review];
 }
 
@@ -35,9 +38,32 @@ internal static class ReportRules
     public const int MaxTextLength = 500;
     public const int MaxEvidence = 5;
 
+    /// <summary>Longitud del texto de una respuesta del asistente reportada (REP-IA-01): de 1 a 4000 caracteres.</summary>
+    public const int MaxAssistantTextLength = 4000;
+
+    /// <summary>Longitud máxima de la descripción opcional de un reporte de una respuesta del asistente (REP-IA-01).</summary>
+    public const int MaxAssistantDescriptionLength = MaxTextLength;
+
     public const string EmergencyNotice = "Si estás en peligro ahora mismo, llama al 911. Knock no es un servicio de emergencias.";
 
     public static readonly IReadOnlyList<string> Reasons = ["acoso", "fraude", "mal_servicio", "comportamiento_inapropiado", DangerReason, "otro"];
+
+    /// <summary>Motivos de un reporte de una respuesta del asistente (REP-IA-01).</summary>
+    public static readonly IReadOnlyList<string> AssistantReasons = ["ofensiva", "peligrosa", "incorrecta", "otro"];
+
+    /// <summary>Funciones de IA cuya respuesta se puede reportar (REP-IA-01).</summary>
+    public static readonly IReadOnlyList<string> AssistantFunctions = ["asistente", "resumen", "borrador", "rango", "bitacora", "sugerencia_oficio"];
+
+    /// <summary>Si el reporte es sobre una respuesta del asistente: no tiene persona reportada.</summary>
+    public static bool IsAssistantReport(string? referenceKind) => string.Equals(referenceKind, ReportReferenceKinds.AssistantResponse, StringComparison.Ordinal);
+
+    /// <summary>Texto de la respuesta reportada: de 1 a 4000 caracteres (con espacios cuenta lo escrito), sin caracteres de control salvo salto de línea y tabulación.</summary>
+    public static bool IsValidAssistantText(string? text) =>
+        !string.IsNullOrWhiteSpace(text) && text.Length <= MaxAssistantTextLength && !text.Any(c => char.IsControl(c) && c is not ('\n' or '\r' or '\t'));
+
+    /// <summary>Descripción opcional de un reporte del asistente: vacía o de hasta 500 caracteres, sin caracteres de control salvo el salto de línea.</summary>
+    public static bool IsValidAssistantDescription(string? text) =>
+        string.IsNullOrWhiteSpace(text) || (text.Trim().Length <= MaxAssistantDescriptionLength && !text.Trim().Any(c => char.IsControl(c) && c != '\n'));
 
     /// <summary>El aviso de emergencia si el motivo implica peligro; si no, <see langword="null"/>.</summary>
     public static string? NoticeFor(string reason) => string.Equals(reason, DangerReason, StringComparison.Ordinal) ? EmergencyNotice : null;

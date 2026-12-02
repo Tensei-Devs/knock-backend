@@ -27,8 +27,8 @@ internal sealed record ReportActionResult(IReadOnlyList<string> SessionIds, bool
 /// </summary>
 internal interface ISafetyApi
 {
-    /// <summary>Aplica la acción y deja los avisos a las dos partes en la bandeja; devuelve los <c>sid</c> que <see cref="CancelSessionsAsync"/> debe cancelar tras confirmar.</summary>
-    Task<ReportActionResult> ApplyReportDecisionAsync(StoreTransaction transaction, ReportAction action, string reportId, string reporterId, string reportedId, string deciderSub, CancellationToken cancellationToken);
+    /// <summary>Aplica la acción y deja los avisos a las dos partes en la bandeja (solo a quien reportó si <paramref name="reportedId"/> es nulo: respuesta del asistente, sin efecto sobre cuentas); devuelve los <c>sid</c> que <see cref="CancelSessionsAsync"/> debe cancelar tras confirmar.</summary>
+    Task<ReportActionResult> ApplyReportDecisionAsync(StoreTransaction transaction, ReportAction action, string reportId, string reporterId, string? reportedId, string deciderSub, CancellationToken cancellationToken);
 
     Task CancelSessionsAsync(IReadOnlyList<string> sessionIds, CancellationToken cancellationToken);
 }

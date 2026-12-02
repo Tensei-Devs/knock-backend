@@ -13,9 +13,12 @@ using MongoDB.Driver;
 namespace Knock.Market.Api.Modules.Requests.Data;
 
 /// <summary>Una fila de la agenda: la visita con su día y hora locales (spec 050, R-24).</summary>
-internal sealed record AgendaRow(ObjectId Id, string Estado, string Modality, string Day, string Time, int? Price);
+internal sealed record AgendaRow(ObjectId Id, string Estado, string Modality, string Day, string Time, int? Price, ObjectId RequestId);
 
 internal sealed record AgendaPage(IReadOnlyList<AgendaRow> Items, string? NextCursor);
+
+/// <summary>Colonia de cada solicitud de la agenda, por identificador de la solicitud (spec 050, AGE-01).</summary>
+internal sealed record AgendaColonias(IReadOnlyDictionary<ObjectId, string> ByRequest);
 
 /// <summary>
 /// Agenda, reprogramación, cancelación y cliente ausente de la visita (spec 050). Cada cambio es una actualización condicionada por el estado y se escribe junto con su evento
@@ -62,6 +65,26 @@ internal sealed class VisitScheduleStore(
         var rows = found.Take(limit).Select(ToRow).ToList();
         var next = found.Count > limit && rows.Count > 0 ? EncodeCursor(rows[^1]) : null;
         return new AgendaPage(rows, next);
+    }
+
+    /// <summary>
+    /// Colonia (<c>coloniaId</c>) de cada solicitud dada, de la colección de solicitudes del mismo módulo; las solicitudes sin colonia legible no aparecen (spec 050, AGE-01). Solo
+    /// lectura; nunca la dirección.
+    /// </summary>
+    public async Task<AgendaColonias> FindColoniasAsync(IReadOnlyCollection<ObjectId> requestIds, CancellationToken cancellationToken)
+    {
+        if (requestIds.Count == 0)
+        {
+            return new AgendaColonias(new Dictionary<ObjectId, string>());
+        }
+
+        var documents = await database.GetCollection<BsonDocument>("solicitudes")
+            .Find(Builders<BsonDocument>.Filter.In("_id", requestIds), _findOptions)
+            .Project(Builders<BsonDocument>.Projection.Include("coloniaId"))
+            .ToListAsync(cancellationToken);
+        return new AgendaColonias(documents
+            .Where(d => d.TryGetValue("coloniaId", out var colonia) && colonia.IsString)
+            .ToDictionary(d => d["_id"].AsObjectId, d => d["coloniaId"].AsString));
     }
 
     /// <summary>
@@ -319,7 +342,8 @@ internal sealed class VisitScheduleStore(
         d["modalidad"].AsString,
         d["dia"].AsString,
         d["hora"].AsString,
-        d.TryGetValue("precio", out var price) && price.IsNumeric ? price.ToInt32() : null);
+        d.TryGetValue("precio", out var price) && price.IsNumeric ? price.ToInt32() : null,
+        d.TryGetValue("solicitudId", out var request) && request.IsObjectId ? request.AsObjectId : ObjectId.Empty);
 
     private static string EncodeCursor(AgendaRow row) =>
         WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(string.Create(CultureInfo.InvariantCulture, $"{row.Day}{_cursorSeparator}{row.Time}{_cursorSeparator}{row.Id}")));

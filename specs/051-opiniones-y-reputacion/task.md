@@ -14,6 +14,7 @@
 | T-06 | Transversales: `sub` del token, registros sin datos personales, 429 y 413, sin `Idempotency-Key` | R-18 a R-21 · CA-25 a CA-28 | T-02 a T-05 | T-07 | por asignar | hecha |
 | T-07 | OpenAPI, `docs/endpoints.md` y `docs/rate-limit-matrix.md` | §5 | T-02 a T-05 | T-06 | por asignar | hecha |
 | T-08 | Gates, `Memoria.md` y revisión de par | §12 | todas | — | por asignar | pendiente |
+| T-09 | Aviso `opinion_nueva` al técnico: `OpinionCreada` sale de `sin_destino`, `EntregaOpinionNueva` en la bandeja de Mercado, tipo en el catálogo de Mensajería, contrato y documentación | AVI-01 a AVI-03 · CA-E01 a CA-E04 (enmienda del 2026-12-01) | T-02 | — | por asignar | hecha en rama (KNOCK-133): unitarias `Spec051AvisoOpinionNuevaTests`, seguridad `Spec051AvisoOpinionNuevaTests` (Mensajería), integración `Spec051TransversalesTests` (CA_051_E01; las corre el CI) |
 
 ## Definición de terminado
 - Los criterios de aceptación de `spec.md` están cubiertos por pruebas en verde.

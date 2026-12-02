@@ -22,6 +22,8 @@ internal sealed class SuspensionAppealStore(
     private const string _appealField = "apelacion";
     private const string _originField = "apelacion.origen";
     private const string _resolvedField = "apelacion.resuelta";
+    private const string _resolvedDecisionField = "apelacion.resuelta.decision";
+    private const string _presentedField = "apelacion.creadoEn";
 
     private static readonly FilterDefinitionBuilder<BsonDocument> _filter = Builders<BsonDocument>.Filter;
 
@@ -68,6 +70,46 @@ internal sealed class SuspensionAppealStore(
                 .Set(_resolvedField, new BsonDocument { ["decision"] = decision, ["en"] = new BsonDateTime(nowUtc), ["por"] = by, ["mismaPersona"] = samePerson }),
             cancellationToken: cancellationToken);
         return result.ModifiedCount == 1;
+    }
+
+    /// <summary>
+    /// Las apelaciones de suspensión de un estado (<c>pendiente</c>, <c>aceptada</c> o <c>rechazada</c>) por antigüedad de la apelación y luego por <c>_id</c>, con cursor (spec 060, APE-01). Pide <paramref name="take"/>
+    /// elementos. Solo lee identificador, fechas, gravedad y la marca «misma persona»: el texto no sale de aquí.
+    /// </summary>
+    public async Task<IReadOnlyList<QueuedAppeal>> ListAsync(string state, AppealQueueCursor? after, int take, CancellationToken cancellationToken)
+    {
+        var condition = _filter.Eq(_originField, AppealOrigins.Suspension);
+        condition &= state switch
+        {
+            AppealStates.Accepted => _filter.Eq(_resolvedDecisionField, AppealDecisions.Accept),
+            AppealStates.Rejected => _filter.Eq(_resolvedDecisionField, AppealDecisions.Reject),
+            _ => _filter.Exists(_resolvedField, exists: false),
+        };
+        if (after is { } cursor)
+        {
+            var at = new BsonDateTime(cursor.At);
+            condition &= _filter.Gt(_presentedField, at) | (_filter.Eq(_presentedField, at) & _filter.Gt(_idField, cursor.Id));
+        }
+
+        var documents = await Reports.Find(condition, new FindOptions { MaxTime = mongoOptions.Value.QueryMaxTime })
+            .Sort(Builders<BsonDocument>.Sort.Ascending(_presentedField).Ascending(_idField))
+            .Limit(take)
+            .Project(Builders<BsonDocument>.Projection.Include("gravedad").Include(_appealField + ".creadoEn").Include(_resolvedField))
+            .ToListAsync(cancellationToken);
+        return [.. documents.Select(ToQueued)];
+    }
+
+    private static QueuedAppeal ToQueued(BsonDocument d)
+    {
+        var appeal = d.TryGetValue(_appealField, out var a) && a is BsonDocument document ? document : new BsonDocument();
+        var resolved = appeal.TryGetValue("resuelta", out var r) && r is BsonDocument resolution ? resolution : null;
+        return new QueuedAppeal(
+            d[_idField].AsObjectId,
+            resolved is not null && resolved.TryGetValue("decision", out var decision) && decision.IsString ? decision.AsString : string.Empty,
+            appeal.TryGetValue("creadoEn", out var created) && created.IsValidDateTime ? created.ToUniversalTime() : DateTime.MinValue,
+            resolved is not null && resolved.TryGetValue("en", out var at) && at.IsValidDateTime ? at.ToUniversalTime() : null,
+            d.TryGetValue("gravedad", out var severity) && severity.IsString ? severity.AsString : null,
+            resolved is not null && resolved.TryGetValue("mismaPersona", out var same) && same.IsBoolean && same.AsBoolean);
     }
 
     private static StoredAppeal ToAppeal(BsonDocument appeal)

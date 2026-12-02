@@ -10,12 +10,19 @@ internal sealed class ReportReferenceBody
     public string? Tipo { get; set; }
 
     public string? Id { get; set; }
+
+    /// <summary>Solo con <c>respuesta_asistente</c> (spec 043, REP-IA-01): la respuesta mostrada, de 1 a 4000 caracteres.</summary>
+    public string? Texto { get; set; }
+
+    /// <summary>Solo con <c>respuesta_asistente</c> (REP-IA-01): <c>asistente</c>, <c>resumen</c>, <c>borrador</c>, <c>rango</c>, <c>bitacora</c> o <c>sugerencia_oficio</c>.</summary>
+    public string? Funcion { get; set; }
 }
 
 /// <summary>Cuerpo de <c>POST /reportes</c> (spec 043, R-10). Ningún campo acepta el identificador de quien reporta: sale del token (R-24).</summary>
 internal sealed class CreateReportBody
 {
-    public const int MaxBodyBytes = 4096;
+    /// <summary>16 KB: 4096 bytes no alcanzan para una respuesta del asistente de 4000 caracteres (spec 043, enmienda 2026-12-01, REP-IA-01).</summary>
+    public const int MaxBodyBytes = 16384;
 
     public string? ReportadoId { get; set; }
 

@@ -55,6 +55,24 @@ internal sealed partial class BusquedaStore(
         return results.Values.OrderBy(x => x.DistanceKm ?? double.PositiveInfinity).ThenBy(x => x.Id, StringComparer.Ordinal).ToArray();
     }
 
+    /// <summary>
+    /// <c>usuarioId</c> de la cuenta dueña de cada perfil de <paramref name="technicianIds"/> (perfil → cuenta); los perfiles sin cuenta no aparecen. Solo lectura; lo usa el filtro de bloqueos de la búsqueda
+    /// (spec 043, enmienda 2026-12-01, BLQ-01).
+    /// </summary>
+    public async Task<IReadOnlyDictionary<string, string>> FindOwnersAsync(IReadOnlyCollection<ObjectId> technicianIds, CancellationToken cancellationToken)
+    {
+        if (technicianIds.Count == 0)
+        {
+            return new Dictionary<string, string>();
+        }
+
+        var documents = await database.GetCollection<BsonDocument>("tecnicos")
+            .Find(Builders<BsonDocument>.Filter.In("_id", technicianIds), new FindOptions { MaxTime = options.Value.QueryMaxTime })
+            .Project(Builders<BsonDocument>.Projection.Include("usuarioId"))
+            .ToListAsync(cancellationToken);
+        return documents.Where(d => d.TryGetValue("usuarioId", out var owner) && owner.IsString).ToDictionary(d => d["_id"].AsObjectId.ToString(), d => d["usuarioId"].AsString, StringComparer.Ordinal);
+    }
+
     private async Task AddNamesAsync(Dictionary<string, SearchCandidate> results, FilterDefinition<BsonDocument> filter, string coloniaId,
         double? latitude, double? longitude, IReadOnlyList<string> words, CancellationToken cancellationToken)
     {

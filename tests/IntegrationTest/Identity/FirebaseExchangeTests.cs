@@ -53,7 +53,7 @@ public class FirebaseExchangeTests
         consents.Select(c => c[SesionesStore.DocumentField].AsString).Should().BeEquivalentTo("aviso_privacidad", "terminos");
         consents.Should().OnlyContain(c => c[SesionesStore.DeviceIdField].AsString == deviceId);
         consents.ToDictionary(c => c[SesionesStore.DocumentField].AsString, c => c[SesionesStore.VersionField].AsString)
-            .Should().BeEquivalentTo(new Dictionary<string, string> { ["aviso_privacidad"] = "1.1", ["terminos"] = "1.0" });
+            .Should().BeEquivalentTo(new Dictionary<string, string> { ["aviso_privacidad"] = "1.2", ["terminos"] = "1.0" });
         var session = await factory.Sessions.Find(FilterDefinition<BsonDocument>.Empty).SingleAsync();
         session[SesionesStore.UserIdField].AsObjectId.Should().Be(user[SesionesStore.IdField].AsObjectId);
         session[SesionesStore.DeviceIdField].AsString.Should().Be(deviceId);

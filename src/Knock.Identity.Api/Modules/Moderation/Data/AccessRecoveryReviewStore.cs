@@ -1,5 +1,6 @@
 using Knock.Hosting.Data;
 using Knock.Identity.Api.Hosting;
+using Knock.Identity.Api.Hosting.Procesos.TareasProgramadas;
 using Knock.Identity.Api.Modules.Moderation.Domain;
 using Knock.Identity.Api.Modules.Moderation.Services;
 using Knock.Identity.Api.Modules.Panel;
@@ -18,8 +19,9 @@ namespace Knock.Identity.Api.Modules.Moderation.Data;
 internal sealed class AccessRecoveryReviewStore(
     [FromKeyedServices(DataExtensions.DatabaseKey)] IMongoDatabase database,
     IRecoverySessionClosures closures,
+    ITareasProgramadasStore tasks,
     TimeProvider clock,
-    IOptions<KnockMongoOptions> mongoOptions) : IAccessRecoveryReviews
+    IOptions<KnockMongoOptions> mongoOptions) : IAccessRecoveryReviews, IAccessRecoveryDetails, IRecoveryExecution
 {
     private const string _recoveries = "recuperaciones";
     private const string _users = "usuarios";
@@ -29,6 +31,10 @@ internal sealed class AccessRecoveryReviewStore(
     private const string _pending = "pendiente";
     private const string _approved = "aprobada";
     private const string _rejected = "rechazada";
+    private const string _approvedWaiting = "aprobada_en_espera";
+    private const string _recentActivityField = "actividadReciente";
+    private const string _executeAfterField = "ejecutarEn";
+    private static readonly TimeSpan _holdWithRecentActivity = TimeSpan.FromHours(24);
     private const string _clientType = "cliente";
 
     private const string _idField = "_id";
@@ -211,6 +217,13 @@ internal sealed class AccessRecoveryReviewStore(
         }
 
         IReadOnlyList<string> revoked = [];
+        if (approved && await HoldAsync(transaction, id, recovery, now, cancellationToken))
+        {
+            // SEL-03 c: aprobada, pero el número no cambia hasta cumplir las 24 horas del caso; la tarea EjecutarRecuperacion lo ejecuta y el titular puede rechazarlo mientras tanto.
+            await writeAudit(new StoreTransaction(transaction));
+            return (RecoveryDecisionOutcome.Decided, []);
+        }
+
         if (approved)
         {
             var applied = await ApplyNewPhoneAsync(transaction, recovery, now, cancellationToken);
@@ -225,6 +238,117 @@ internal sealed class AccessRecoveryReviewStore(
 
         await writeAudit(new StoreTransaction(transaction));
         return (RecoveryDecisionOutcome.Decided, revoked);
+    }
+
+    /// <summary>
+    /// Con actividad reciente y antes de las 24 horas del caso, deja la aprobación en <c>aprobada_en_espera</c> y programa <c>EjecutarRecuperacion</c> para cuando se cumplan, en la misma transacción. <see langword="false"/> si
+    /// la aprobación surte efecto de inmediato (sin actividad reciente o plazo ya cumplido).
+    /// </summary>
+    private async Task<bool> HoldAsync(IClientSessionHandle transaction, ObjectId id, BsonDocument recovery, DateTime now, CancellationToken cancellationToken)
+    {
+        var recent = recovery.TryGetValue(_recentActivityField, out var flag) && flag.IsBoolean && flag.AsBoolean;
+        var executeAfter = recovery[_createdField].ToUniversalTime() + _holdWithRecentActivity;
+        if (!recent || now >= executeAfter)
+        {
+            return false;
+        }
+
+        await Recoveries.UpdateOneAsync(
+            transaction,
+            _filter.Eq(_idField, id),
+            Builders<BsonDocument>.Update.Set(_stateField, _approvedWaiting).Set(_executeAfterField, new BsonDateTime(executeAfter)),
+            cancellationToken: cancellationToken);
+        await tasks.ScheduleAsync(transaction, CatalogoDeTareas.EjecutarRecuperacion, id.ToString(), executeAfter, now, cancellationToken);
+        return true;
+    }
+
+    public async Task<RecoveryDetailRecord?> FindDetailAsync(ObjectId id, CancellationToken cancellationToken)
+    {
+        var d = await Recoveries.Find(_filter.Eq(_idField, id), new FindOptions { MaxTime = mongoOptions.Value.QueryMaxTime }).Limit(1).FirstOrDefaultAsync(cancellationToken);
+        if (d is null || !d.TryGetValue(_userField, out var userId) || !userId.IsObjectId)
+        {
+            return null;
+        }
+
+        var owner = await Users.Find(_filter.Eq(_idField, userId.AsObjectId), new FindOptions { MaxTime = mongoOptions.Value.QueryMaxTime })
+            .Project(Builders<BsonDocument>.Projection.Include("sub")).Limit(1).FirstOrDefaultAsync(cancellationToken);
+        var sub = owner is not null && owner.TryGetValue("sub", out var s) && s.IsString ? s.AsString : string.Empty;
+        var type = d.TryGetValue(_typeField, out var t) && t.IsString ? t.AsString : _clientType;
+        var (verificationState, verifiedAt) = type != _clientType && sub.Length > 0 ? await FindVerificationAsync(sub, cancellationToken) : (null, null);
+
+        return new RecoveryDetailRecord(
+            id,
+            sub,
+            type,
+            d[_stateField].AsString,
+            d[_createdField].ToUniversalTime(),
+            d.TryGetValue(_recentActivityField, out var recent) && recent.IsBoolean && recent.AsBoolean,
+            verificationState,
+            verifiedAt,
+            d.TryGetValue(_executeAfterField, out var after) && after.IsValidDateTime ? after.ToUniversalTime() : null);
+    }
+
+    /// <summary>Solo estado y fecha de la verificación de la persona técnica (SEL-01): nunca fotos ni biometría.</summary>
+    private async Task<(string? State, DateTime? VerifiedAt)> FindVerificationAsync(string sub, CancellationToken cancellationToken)
+    {
+        var verified = await database.GetCollection<BsonDocument>(VerificationReviewStore.Collection)
+            .Find(_filter.Eq(_userField, sub) & _filter.Eq(_stateField, ReviewStates.Verified), new FindOptions { MaxTime = mongoOptions.Value.QueryMaxTime })
+            .Sort(Builders<BsonDocument>.Sort.Descending("decididoEn")).Project(Builders<BsonDocument>.Projection.Include("decididoEn")).Limit(1).FirstOrDefaultAsync(cancellationToken);
+        if (verified is null)
+        {
+            return (ReviewStates.NotVerified, null);
+        }
+
+        return (ReviewStates.Verified, verified.TryGetValue("decididoEn", out var decided) && decided.IsValidDateTime ? decided.ToUniversalTime() : null);
+    }
+
+    public async Task<bool> ExecuteWaitingAsync(ObjectId id, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow().UtcDateTime;
+        IReadOnlyList<string> revoked;
+        try
+        {
+            using var session = await database.Client.StartSessionAsync(cancellationToken: cancellationToken);
+            var result = await session.WithTransactionAsync(
+                async (transaction, token) =>
+                {
+                    var recovery = await Recoveries.FindOneAndUpdateAsync(
+                        transaction,
+                        _filter.Eq(_idField, id) & _filter.Eq(_stateField, _approvedWaiting) & _filter.Lte(_executeAfterField, new BsonDateTime(now)),
+                        Builders<BsonDocument>.Update.Set(_stateField, _approved).Set("ejecutadaEn", new BsonDateTime(now)).Set(_updatedField, new BsonDateTime(now)),
+                        new FindOneAndUpdateOptions<BsonDocument> { ReturnDocument = ReturnDocument.After },
+                        token);
+                    if (recovery is null)
+                    {
+                        return (Executed: false, Revoked: (IReadOnlyList<string>)[]);
+                    }
+
+                    var applied = await ApplyNewPhoneAsync(transaction, recovery, now, token);
+                    if (applied is null)
+                    {
+                        await transaction.AbortTransactionAsync(token);
+                        return (Executed: false, Revoked: (IReadOnlyList<string>)[]);
+                    }
+
+                    return (Executed: true, Revoked: applied);
+                },
+                cancellationToken: cancellationToken);
+            if (!result.Executed)
+            {
+                return false;
+            }
+
+            revoked = result.Revoked;
+        }
+        catch (Exception exception) when (exception is MongoWriteException { WriteError.Category: ServerErrorCategory.DuplicateKey } or MongoCommandException { Code: 11000 })
+        {
+            // El número nuevo ya tiene dueño: el caso no se puede ejecutar y se cierra como rechazado.
+            await Recoveries.UpdateOneAsync(_filter.Eq(_idField, id) & _filter.Eq(_stateField, _approvedWaiting), Builders<BsonDocument>.Update.Set(_stateField, _rejected).Set(_updatedField, new BsonDateTime(now)), cancellationToken: cancellationToken);
+            return false;
+        }
+
+        await closures.AfterCommitAsync(revoked, cancellationToken);
+        return true;
     }
 
     /// <summary>Cambia el celular de la cuenta por el protegido del caso y revoca todas sus sesiones abiertas. <see langword="null"/> si la cuenta ya no existe.</summary>

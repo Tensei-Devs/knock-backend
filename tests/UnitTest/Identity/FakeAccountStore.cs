@@ -12,6 +12,12 @@ internal sealed class FakeAccountSession(string id, string userId)
     public string UserId { get; } = userId;
 
     public bool Revoked { get; set; }
+
+    /// <summary>Última actividad de la sesión (spec 039, SEL-03 b); por omisión, ahora.</summary>
+    public DateTime LastActivity { get; set; } = DateTime.UtcNow;
+
+    /// <summary>Si la sesión ya venció.</summary>
+    public bool Expired { get; set; }
 }
 
 /// <summary>Doble en memoria de <see cref="IAccountStore"/> (spec 039): guarda lo que el servicio escribe y deja simular carreras.</summary>
@@ -67,6 +73,26 @@ internal sealed class FakeAccountStore : IAccountStore
 
         RecoveryCases.Add(recoveryCase);
         return Task.FromResult(true);
+    }
+
+    public Task<bool> HasRecentActivityAsync(string userId, DateTime since, DateTime now, CancellationToken cancellationToken) =>
+        Task.FromResult(Sessions.Any(s => s.UserId == userId && !s.Revoked && !s.Expired && s.LastActivity >= since));
+
+    public Task<string?> FindOpenRecoveryIdAsync(string userId, CancellationToken cancellationToken)
+    {
+        var index = RecoveryCases.FindIndex(c => c.UserId == userId);
+        return Task.FromResult(index < 0 ? null : $"recovery-{index}");
+    }
+
+    /// <summary>Resultado que devuelve el rechazo del titular y el caso que recibió.</summary>
+    public RecoveryRejectOutcome RejectOutcome { get; set; } = RecoveryRejectOutcome.Rejected;
+
+    public List<(string UserId, string RecoveryId)> HolderRejections { get; } = [];
+
+    public Task<RecoveryRejectOutcome> RejectRecoveryByHolderAsync(string userId, string recoveryId, DateTime now, CancellationToken cancellationToken)
+    {
+        HolderRejections.Add((userId, recoveryId));
+        return Task.FromResult(RejectOutcome);
     }
 
     /// <summary>Casos de recuperación vencidos por la tarea <c>VencerRecuperacion</c>: usuario y segundo Unix de creación.</summary>

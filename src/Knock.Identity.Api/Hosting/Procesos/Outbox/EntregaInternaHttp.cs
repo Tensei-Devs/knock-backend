@@ -61,7 +61,7 @@ internal sealed class EntregaInternaHttp(IHttpClientFactory clients, IOptions<En
     public static readonly IReadOnlyCollection<string> TiposConEntrega =
     [
         BlockCreated.EventType, BlockRemoved.EventType, "CuentaSuspendida", "CuentaReactivada", "CuentaEliminada", "TecnicoOcultado", "ReporteDecidido", "exportacion_lista",
-        "sesion_revocada", "ApelacionResuelta",
+        "sesion_revocada", "ApelacionResuelta", "recuperacion_solicitada",
     ];
 
     public async Task<ResultadoDeEntrega> DeliverAsync(OutboxReservado evento, CancellationToken cancellationToken)
@@ -127,6 +127,12 @@ internal sealed class EntregaInternaHttp(IHttpClientFactory clients, IOptions<En
             new { eventoId = evento.Id, tipo = ReportDecidedNotice, destinatarioId = person, recurso = report },
             MessagingAudience,
             [ReportDecidedNotice],
+            null),
+        ("recuperacion_solicitada", "messaging") when Text(evento, "usuarioId") is { } holder && Text(evento, "recurso") is { } recovery => new EntregaPlan(
+            NoticesPath,
+            new { eventoId = evento.Id, tipo = evento.Tipo, destinatarioId = holder, recurso = recovery },
+            MessagingAudience,
+            [evento.Tipo],
             null),
         ("exportacion_lista", "messaging") when Text(evento, "usuarioId") is { } owner && Text(evento, "recurso") is { } resource => new EntregaPlan(
             NoticesPath,
