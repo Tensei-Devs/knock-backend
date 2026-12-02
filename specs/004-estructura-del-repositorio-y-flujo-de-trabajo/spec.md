@@ -72,19 +72,8 @@ No aplica. Interfaces que fija: el formato `tipo(alcance): descripcion` de los c
 | CA-01 | Verificación (comando): `python scripts/ci/test_branch_rules.py` → `Ran 14 tests ... OK` (salida 0). Incluye `test_a_commit_with_another_format_is_rejected_CA_01`: un commit con otro formato se rechaza. |
 | CA-04 | Verificación (comando): el mismo comando. Incluye `test_a_pr_without_the_ai_section_fails_CA_04`, `test_a_pr_with_an_empty_ai_section_fails_CA_04` y `test_a_complete_pr_passes_CA_04`: un PR sin la sección «Uso de IA» (o con ella vacía) falla la comprobación. |
 
-## Nota de enmienda (2026-12-02, trazabilidad de CA-02)
-
-- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-02 (trazabilidad de CA-02)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
-- **Motivo:** `python scripts/sdd_lint.py --trace` informa estos casos sin una prueba que los nombre. Solo documentación: no cambia código, contratos ni valores.
-- **Texto vigente:** los criterios no cambian; solo se declara cómo se verifica cada uno. La marca «(comando)» significa que se comprueba fuera de la traza, con la evidencia anotada en un PR: **mientras esa evidencia no exista, el criterio sigue sin cumplirse**.
-
-| Caso | Verificación |
-|---|---|
-| CA-02 | Verificación manual (comando): `gh api repos/Tensei-Devs/knock-backend/rules/branches/main` debe mostrar una regla que exija revisión antes de fusionar, o un intento de fusión sin revisión debe ser rechazado. **Hoy no se cumple:** consultadas el 2026-12-02, las reglas de `main` impiden borrar la rama y reescribir su historia y exigen comprobaciones, pero no exigen revisión; `sprint-05` no devolvió reglas. |
-
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-12
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-30 (trazabilidad por comando) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
-- [x] Enmienda 2026-12-02 (trazabilidad de CA-02) — nombre: José Julián Hernández Hernández fecha: 2026-12-02
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
