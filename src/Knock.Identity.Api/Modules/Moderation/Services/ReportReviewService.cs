@@ -39,13 +39,14 @@ internal sealed class ReportReviewService(
         ArgumentNullException.ThrowIfNull(body);
         var objectId = ObjectId.Parse(id);
         var parties = await store.FindPartiesAsync(objectId, cancellationToken) ?? throw new DomainException(DomainErrorKind.NotFound, "The report does not exist.", ModerationErrorCodes.ReportNotFoundCode);
-        if (string.Equals(actor.Sub, parties.ReportedId, StringComparison.OrdinalIgnoreCase) || string.Equals(actor.Sub, parties.ReporterId, StringComparison.OrdinalIgnoreCase))
+        if ((parties.ReportedId is not null && string.Equals(actor.Sub, parties.ReportedId, StringComparison.OrdinalIgnoreCase)) || string.Equals(actor.Sub, parties.ReporterId, StringComparison.OrdinalIgnoreCase))
         {
             throw new DomainException(DomainErrorKind.Forbidden, "A moderator cannot decide a report about themselves.", CommonErrorCodes.SelfReview);
         }
 
         var severity = body.Gravedad!;
-        var response = ReportSeverities.ResponseFor(severity);
+        // PAN-04: sin persona reportada (respuesta del asistente) se registra la gravedad y el motivo, pero la respuesta no toca ninguna cuenta.
+        var response = parties.ReportedId is null ? ReportResponses.NoEffect : ReportSeverities.ResponseFor(severity);
         var now = VerificationReviewService.Truncate(clock.GetUtcNow().UtcDateTime);
         IReadOnlyList<string> sessionIds = [];
         var priority = ReportPriorities.Normal;

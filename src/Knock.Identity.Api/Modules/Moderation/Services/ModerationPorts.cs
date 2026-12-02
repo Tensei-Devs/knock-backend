@@ -93,8 +93,8 @@ internal sealed class NoRecoverySessionClosures : IRecoverySessionClosures
     public Task RetryCancellationAsync(IReadOnlyList<string> sessionIds, CancellationToken cancellationToken) => Task.CompletedTask;
 }
 
-/// <summary>Lo que se decidió sobre un reporte, con los identificadores que necesitan los efectos y nada más (sin textos ni datos de las personas).</summary>
-internal sealed record ReportDecisionApplied(string ReportId, string Severity, string Response, string ReporterId, string ReportedId, string DeciderSub);
+/// <summary>Lo que se decidió sobre un reporte, con los identificadores (<c>ReportedId</c> es nulo en un reporte de una respuesta del asistente: sin persona reportada, spec 053 PAN-04) que necesitan los efectos y nada más (sin textos ni datos de las personas).</summary>
+internal sealed record ReportDecisionApplied(string ReportId, string Severity, string Response, string ReporterId, string? ReportedId, string DeciderSub);
 
 /// <summary>
 /// La respuesta de la gravedad (spec 053, R-20): suspensión preventiva (spec 059), ocultar al técnico, advertencia o mediación, y los avisos a las dos partes sin datos de la otra (specs 054 y 037).

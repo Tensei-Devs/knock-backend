@@ -12,7 +12,7 @@ namespace Knock.Identity.Api.Modules.Moderation.Data;
 internal sealed record QueuedReport(ObjectId Id, string Reason, string Text, string? Severity, string State, DateTime CreatedAt, int Rank, string? Priority = null);
 
 /// <summary>Las dos partes del reporte decidido. Solo las usa el servicio para avisar a cada una sin revelar a la otra y para impedir que el moderador decida un reporte que lo involucra.</summary>
-internal sealed record DecidedReportParties(string ReporterId, string ReportedId, string Reason);
+internal sealed record DecidedReportParties(string ReporterId, string? ReportedId, string Reason);
 
 /// <summary>La decisión sobre un reporte (R-20). <see cref="Response"/> se deriva de la gravedad (D-06).</summary>
 internal sealed record ReportDecisionRecord(ObjectId Id, string Severity, string Response, string Reason, string DeciderSub, DateTime DecidedAt);
@@ -119,7 +119,7 @@ internal sealed class ReportReviewStore(
     {
         var d = await Reports.Find(_filter.Eq(_idField, id), new FindOptions { MaxTime = mongoOptions.Value.QueryMaxTime })
             .Project(Builders<BsonDocument>.Projection.Include("reportaId").Include("reportadoId").Include("motivo")).Limit(1).FirstOrDefaultAsync(cancellationToken);
-        return d is null ? null : new DecidedReportParties(d["reportaId"].AsString, d["reportadoId"].AsString, d["motivo"].AsString);
+        return d is null ? null : ToParties(d);
     }
 
     public async Task<ReportDecisionStoreResult> DecideAsync(
@@ -138,6 +138,10 @@ internal sealed class ReportReviewStore(
             () => DecideInTransactionAsync(decision, applyEffects, writeAudit, cancellationToken),
             cancellationToken);
     }
+
+    /// <summary>Las partes de un reporte; <c>reportadoId</c> falta en un reporte de una respuesta del asistente (spec 043, REP-IA-01).</summary>
+    private static DecidedReportParties ToParties(BsonDocument d) =>
+        new(d["reportaId"].AsString, d.TryGetValue("reportadoId", out var reported) && reported.IsString ? reported.AsString : null, d["motivo"].AsString);
 
     private async Task<DecisionStoreOutcome?> SettledAsync(ObjectId id, CancellationToken cancellationToken)
     {
@@ -186,7 +190,7 @@ internal sealed class ReportReviewStore(
                     return new ReportDecisionStoreResult(exists ? DecisionStoreOutcome.AlreadyDecided : DecisionStoreOutcome.NotFound);
                 }
 
-                var parties = new DecidedReportParties(matched["reportaId"].AsString, matched["reportadoId"].AsString, matched["motivo"].AsString);
+                var parties = ToParties(matched);
                 var priority = await applyEffects(new StoreTransaction(transaction), parties);
 
                 // La prioridad se deriva aparte: `gravedad` y `decision.gravedad` quedan como las asignó el moderador (spec 053, R-20).

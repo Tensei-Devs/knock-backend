@@ -154,6 +154,8 @@ public sealed class Spec061OcultarOpinionTests
 
         public Task<bool> IsTechnicianVisibleAsync(ObjectId technicianId, CancellationToken cancellationToken) => throw new NotSupportedException();
 
+        public Task<string?> FindTechnicianOwnerAsync(ObjectId technicianId, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
+
         public Task<ObjectId?> FindTechnicianByUserAsync(string sub, CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task<StoredReview?> FindReviewAsync(ObjectId id, CancellationToken cancellationToken) => throw new NotSupportedException();

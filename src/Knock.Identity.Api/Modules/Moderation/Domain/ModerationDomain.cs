@@ -80,6 +80,9 @@ internal static class ReportResponses
     public const string Hide = "ocultar";
     public const string Warning = "advertencia";
     public const string Mediation = "mediacion";
+
+    /// <summary>Un reporte de una respuesta del asistente no tiene persona reportada: se decide sin efecto sobre ninguna cuenta (spec 053, PAN-04).</summary>
+    public const string NoEffect = "sin_efecto";
 }
 
 /// <summary>Estados de la cola y valores guardados que esta spec lee (specs 025 y 043).</summary>

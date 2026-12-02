@@ -243,6 +243,8 @@ public sealed class Spec051ReviewsTests : IDisposable
 
         public Task<bool> IsTechnicianVisibleAsync(ObjectId technicianId, CancellationToken cancellationToken) => Task.FromResult(Visible);
 
+        public Task<string?> FindTechnicianOwnerAsync(ObjectId technicianId, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
+
         public Task<ObjectId?> FindTechnicianByUserAsync(string sub, CancellationToken cancellationToken) => Task.FromResult(TechnicianOfUser);
 
         public Task<StoredReview?> FindReviewAsync(ObjectId id, CancellationToken cancellationToken) => Task.FromResult(Review);

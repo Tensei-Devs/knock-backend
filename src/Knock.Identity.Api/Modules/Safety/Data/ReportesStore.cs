@@ -10,10 +10,17 @@ using MongoDB.Driver;
 namespace Knock.Identity.Api.Modules.Safety.Data;
 
 /// <summary>Un reporte tal como lo necesita el servicio: nunca lleva el texto ni la evidencia al leerlo para listar (spec 043, R-22).</summary>
-internal sealed record StoredReport(ObjectId Id, string ReporterId, string ReportedId, string Reason, string State, bool HasDecision, bool HasAppeal, DateTime CreatedAtUtc);
+internal sealed record StoredReport(ObjectId Id, string ReporterId, string? ReportedId, string Reason, string State, bool HasDecision, bool HasAppeal, DateTime CreatedAtUtc);
 
 /// <summary>Lo que hace falta para guardar un reporte nuevo.</summary>
-internal sealed record NewReport(string ReporterId, string ReportedId, string? ReferenceKind, string? ReferenceId, string Reason, string Text, IReadOnlyList<string> Evidence, DateTime CreatedAtUtc);
+internal sealed record NewReport(string ReporterId, string? ReportedId, string? ReferenceKind, string? ReferenceId, string Reason, string Text, IReadOnlyList<string> Evidence, DateTime CreatedAtUtc)
+{
+    /// <summary>Solo en un reporte de una respuesta del asistente (spec 043, REP-IA-01): la respuesta mostrada, con la misma protección que <c>descripcion</c>.</summary>
+    public string? AssistantText { get; init; }
+
+    /// <summary>Solo en un reporte de una respuesta del asistente: la función de IA que la generó.</summary>
+    public string? AssistantFunction { get; init; }
+}
 
 /// <summary>Cuenta las advertencias que cuentan para la regla gradual (spec 059, R-16). Existe para probar <c>SafetyApi</c> sin MongoDB.</summary>
 internal interface IWarningCounter
@@ -93,14 +100,22 @@ internal sealed class ReportesStore(
         {
             [_idField] = ObjectId.GenerateNewId(),
             [_reporterField] = report.ReporterId,
-            [_reportedField] = report.ReportedId,
             ["motivo"] = report.Reason,
             ["descripcion"] = report.Text,
             ["evidencia"] = new BsonArray(report.Evidence),
             [_stateField] = "abierto",
             [_createdField] = new BsonDateTime(report.CreatedAtUtc),
         };
-        if (report.ReferenceKind is not null)
+        if (report.ReportedId is not null)
+        {
+            document[_reportedField] = report.ReportedId;
+        }
+
+        if (ReportRules.IsAssistantReport(report.ReferenceKind))
+        {
+            document["referencia"] = new BsonDocument { ["tipo"] = report.ReferenceKind, ["texto"] = report.AssistantText, ["funcion"] = report.AssistantFunction };
+        }
+        else if (report.ReferenceKind is not null)
         {
             document["referencia"] = new BsonDocument { ["tipo"] = report.ReferenceKind, ["id"] = report.ReferenceId };
         }
@@ -188,7 +203,7 @@ internal sealed class ReportesStore(
     private static StoredReport ToStored(BsonDocument d) => new(
         d[_idField].AsObjectId,
         d[_reporterField].AsString,
-        d[_reportedField].AsString,
+        d.TryGetValue(_reportedField, out var reported) && reported.IsString ? reported.AsString : null,
         d["motivo"].AsString,
         d[_stateField].AsString,
         d.Contains(_decisionField),

@@ -48,6 +48,9 @@ internal interface IReviewStore
 
     Task<bool> IsTechnicianVisibleAsync(ObjectId technicianId, CancellationToken cancellationToken);
 
+    /// <summary><c>usuarioId</c> de la cuenta dueña del perfil <paramref name="technicianId"/>, o <see langword="null"/> si el perfil no existe o ya no tiene cuenta (spec 043, enmienda 2026-12-01, BLQ-02).</summary>
+    Task<string?> FindTechnicianOwnerAsync(ObjectId technicianId, CancellationToken cancellationToken);
+
     /// <summary>Marca <c>anonimizada</c> las opiniones que escribió esa cuenta (spec 039, R-25). Repetirlo no cambia nada.</summary>
     Task AnonymizeByAuthorAsync(string clientId, CancellationToken cancellationToken);
 
@@ -107,6 +110,12 @@ internal sealed class ReviewStore(
     {
         var filters = Builders<BsonDocument>.Filter;
         return Technicians.Find(filters.Eq(_id, technicianId) & filters.Eq("oculto", false) & filters.Eq("estado", "activo"), _find).Limit(1).AnyAsync(cancellationToken);
+    }
+
+    public async Task<string?> FindTechnicianOwnerAsync(ObjectId technicianId, CancellationToken cancellationToken)
+    {
+        var d = await Technicians.Find(Builders<BsonDocument>.Filter.Eq(_id, technicianId), _find).Project(Builders<BsonDocument>.Projection.Include("usuarioId")).FirstOrDefaultAsync(cancellationToken);
+        return d is not null && d.TryGetValue("usuarioId", out var owner) && owner.IsString ? owner.AsString : null;
     }
 
     public async Task<ObjectId?> FindTechnicianByUserAsync(string sub, CancellationToken cancellationToken)

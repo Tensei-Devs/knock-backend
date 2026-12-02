@@ -28753,6 +28753,20 @@
               "null",
               "string"
             ]
+          },
+          "texto": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Solo con `respuesta_asistente` (spec 043, REP-IA-01): la respuesta mostrada, de 1 a 4000 caracteres."
+          },
+          "funcion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Solo con `respuesta_asistente` (REP-IA-01): `asistente`, `resumen`, `borrador`, `rango`, `bitacora` o `sugerencia_oficio`."
           }
         },
         "description": "La referencia opcional de un reporte: de qué solicitud, visita u opinión viene (spec 043, R-20)."
