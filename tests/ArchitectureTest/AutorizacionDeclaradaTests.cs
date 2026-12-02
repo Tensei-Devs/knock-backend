@@ -135,7 +135,7 @@ public sealed partial class AutorizacionDeclaradaTests
 
     private static bool Has(object[] attributes, string name) => attributes.Any(attribute => attribute.GetType().Name == name);
 
-    private static string RepositoryRoot()
+    internal static string RepositoryRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Knock.slnx")))

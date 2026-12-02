@@ -36,9 +36,9 @@ public class InputGuardTests
     [InlineData("a\u001Bb")]
     [InlineData("a\u007Fb")]
     [InlineData("a\u0085b")]
-    [InlineData("a‮b")]
-    [InlineData("a⁦b")]
-    [InlineData("﻿a")]
+    [InlineData("a\u202Eb")]
+    [InlineData("a\u2066b")]
+    [InlineData("\uFEFFa")]
     public void IsSafeText_RejectsControlAndBidiCharacters(string value) =>
         InputGuard.IsSafeText(value).Should().BeFalse();
 

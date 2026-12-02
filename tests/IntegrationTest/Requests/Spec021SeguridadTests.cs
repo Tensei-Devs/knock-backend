@@ -150,7 +150,7 @@ public sealed partial class Spec021SeguridadTests
         var stored = visit["codigoCifrado"].AsString;
         stored.Should().StartWith("1.", "lleva la versión de la llave");
         stored.Length.Should().BeGreaterThan(20);
-        System.Text.RegularExpressions.Regex.IsMatch(stored, @"^\d{4}$").Should().BeFalse("nunca en claro");
+        FourDigitsRegex().IsMatch(stored).Should().BeFalse("nunca en claro");
         visit["codigoVenceEn"].ToUniversalTime().Should().Be(MarketApi::Knock.Market.Api.Modules.Requests.Services.VisitCodeFactory.ExpiresAt(day));
     }
 

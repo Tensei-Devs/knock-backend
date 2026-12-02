@@ -35,8 +35,8 @@ public sealed partial class Spec021VisitCodeFactoryTests
         var code = factory.Create(visit, "2026-11-18");
 
         code.Encrypted.Should().StartWith("1.");
-        Regex.IsMatch(code.Encrypted, @"^\d{4}$").Should().BeFalse();
-        Regex.IsMatch(cipher.Decrypt(code.Encrypted, VisitCodeFactory.Context(visit)), @"^\d{4}$").Should().BeTrue();
+        FourDigitsRegex().IsMatch(code.Encrypted).Should().BeFalse();
+        FourDigitsRegex().IsMatch(cipher.Decrypt(code.Encrypted, VisitCodeFactory.Context(visit))).Should().BeTrue();
         FluentActions.Invoking(() => cipher.Decrypt(code.Encrypted, VisitCodeFactory.Context(ObjectId.GenerateNewId()))).Should().Throw<CryptographicException>();
     }
 

@@ -55,6 +55,9 @@ jobs:
       - name: Pruebas de los scripts de base de datos (mongosh, sin base ni red)
         if: hashFiles('tests/db-js/*.test.js') != ''
         run: node --test tests/db-js/*.test.js
+      - name: Pruebas del conversor de GeoNames (KNOCK-297)
+        if: hashFiles('tests/db-py/test_convert_geonames_mx.py') != ''
+        run: python tests/db-py/test_convert_geonames_mx.py
       - name: Pruebas del mecanismo de firma de enmiendas (KNOCK-266)
         if: hashFiles('scripts/test_sdd_sign_amendments.py') != ''
         run: python scripts/test_sdd_sign_amendments.py

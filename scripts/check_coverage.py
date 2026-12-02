@@ -22,7 +22,7 @@ def cobertura(path: Path) -> tuple[float, float | None]:
     tag = re.search(r"<coverage\b[^>]*>", head)
     if not tag:
         sys.exit(f"ERROR: {path} no parece un informe Cobertura (no se encontró <coverage ...>)")
-    attrs = dict(re.findall(r'(?<![\w-])([\w-]+)="([^"]*)"', tag.group(0)))
+    attrs = dict(re.findall(r'\s(line-rate|branch-rate)="([^"]*)"', tag.group(0)))
     return float(attrs.get("line-rate", 0)) * 100, float(attrs.get("branch-rate", 0)) * 100
 
 
