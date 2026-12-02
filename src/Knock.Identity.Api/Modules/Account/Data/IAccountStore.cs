@@ -96,6 +96,18 @@ internal interface IAccountStore
     /// </summary>
     Task<IReadOnlyList<string>?> EraseAccountAsync(string userId, DateTime now, bool immediate, CancellationToken cancellationToken);
 
+    /// <summary>Los UID de Firebase de la cuenta, cifrados tal como están guardados (<c>firebaseUids</c>); vacío si no hay.</summary>
+    Task<IReadOnlyList<string>> ReadFirebaseUidsAsync(string userId, CancellationToken cancellationToken);
+
+    /// <summary>Agrega un UID cifrado con una escritura atómica (<c>$push</c>): dos inicios de sesión a la vez no se pisan y la lista no tiene tope.</summary>
+    Task PushFirebaseUidAsync(string userId, string cipher, CancellationToken cancellationToken);
+
+    /// <summary>Quita solo los UID cifrados indicados (<c>$pull</c>); el resto no cambia.</summary>
+    Task PullFirebaseUidsAsync(string userId, IReadOnlyList<string> ciphers, CancellationToken cancellationToken);
+
+    /// <summary>El celular cifrado y la versión de su llave, o <see langword="null"/> si la cuenta ya no lo conserva.</summary>
+    Task<(byte[] Ciphertext, int KeyVersion)?> ReadPhoneCiphertextAsync(string userId, CancellationToken cancellationToken);
+
     /// <summary>Borra el celular cifrado de una cuenta <c>eliminando</c> (spec 039, ELI-02): el último dato personal que Identidad conserva. Idempotente.</summary>
     Task RemovePhoneAsync(string userId, DateTime now, CancellationToken cancellationToken);
 

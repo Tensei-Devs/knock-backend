@@ -23,6 +23,7 @@ internal static class AccountErrorCodes
     public const string DeletionNotAllowed = "deletion_not_allowed";
     public const string NoDeletionScheduled = "no_deletion_scheduled";
     public const string MarketUnavailable = "market_unavailable";
+    public const string FirebaseUnavailable = "firebase_unavailable";
 }
 
 /// <summary>Cuenta tal como la necesita el módulo: sin el celular, solo el hash para compararlo (spec 039, R-27: la persona es siempre la del <c>sub</c>).</summary>
@@ -172,6 +173,9 @@ internal sealed record RecoveryCase(string UserId, ProtectedPhone NewPhone, Phon
 {
     /// <summary>Si la cuenta tenía una sesión no revocada ni vencida con actividad en los 7 días anteriores a crear el caso (spec 039, SEL-03 b); el panel solo ve sí o no.</summary>
     public bool RecentActivity { get; init; }
+
+    /// <summary>UID de Firebase del número nuevo, cifrado con el cifrado de campos y ligado al <c>usuarios|firebaseUid|{usuario}</c>: al ejecutarse la recuperación pasa a la cuenta (spec 039, UID-01).</summary>
+    public string? FirebaseUidCipher { get; init; }
 
     /// <summary>Sin datos: un registro imprimiría el celular cifrado y su hash.</summary>
     public sealed override string ToString() => nameof(RecoveryCase);

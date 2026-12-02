@@ -49,7 +49,7 @@ public class Spec039EliminarCuentaTests
         var outbox = new Spec039Outbox();
         var cancelled = new Spec039Cancelled();
         var eliminations = new FakeEliminaciones();
-        var erasure = new AccountErasureService(store, trust, outbox, eliminations, cancelled);
+        var erasure = new AccountErasureService(store, trust, outbox, eliminations, cancelled, new Spec039VerificarEliminacionesTests.FakeFirebase());
         return new Rig(new EliminarCuentaHandler(store, erasure, new Spec039Clock(new DateTimeOffset(now)), NullLogger<EliminarCuentaHandler>.Instance), store, trust, outbox, cancelled, eliminations);
     }
 

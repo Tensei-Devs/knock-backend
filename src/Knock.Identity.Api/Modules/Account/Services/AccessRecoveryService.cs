@@ -1,3 +1,4 @@
+using Knock.Identity.Api.Common.Crypto;
 using Knock.Identity.Api.Modules.Account.Data;
 using Knock.Identity.Api.Modules.Account.Domain;
 using Knock.Identity.Api.Modules.Sesiones.Services;
@@ -40,7 +41,8 @@ internal sealed partial class AccessRecoveryService(
     PhoneProtector phones,
     IRecoveryAttemptLimiter limiter,
     TimeProvider timeProvider,
-    ILogger<AccessRecoveryService> logger)
+    ILogger<AccessRecoveryService> logger,
+    FieldCipher? fieldCipher = null)
 {
     public async Task<AccessRecoveryOutcome> RequestAsync(AccessRecoveryInput input, CancellationToken cancellationToken)
     {
@@ -81,6 +83,8 @@ internal sealed partial class AccessRecoveryService(
                 createdAt)
             {
                 RecentActivity = recentActivity,
+                // El UID del número nuevo viaja con el caso y pasa a la cuenta solo si se aprueba y ejecuta (spec 039, UID-01).
+                FirebaseUidCipher = SealUid(fieldCipher, account.Id, identity.Uid),
             },
             cancellationToken);
         if (created)
@@ -97,6 +101,19 @@ internal sealed partial class AccessRecoveryService(
 
         LogCase(logger, created);
         return new AccessRecoveryOutcome.Accepted();
+    }
+
+    // Sin llave de cifrado de campos el caso se crea igual, sin UID (nunca en claro).
+    private static string? SealUid(FieldCipher? cipher, string userId, string uid)
+    {
+        try
+        {
+            return cipher is null ? null : FirebaseUidCrypto.Seal(cipher, userId, uid);
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
     }
 
     // Una cuenta sirve para ser cliente y técnico: «cliente» vale para cualquiera; «tecnico» exige la marca de técnico.

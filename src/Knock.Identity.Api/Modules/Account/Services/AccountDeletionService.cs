@@ -48,7 +48,8 @@ internal sealed partial class AccountDeletionService(
     AccountErasureService erasure,
     ProfileCacheInvalidator profileCache,
     TimeProvider timeProvider,
-    ILogger<AccountDeletionService> logger)
+    ILogger<AccountDeletionService> logger,
+    IFirebaseUidRegistry? uids = null)
 {
     /// <summary>Días de gracia antes de borrar (R-15).</summary>
     public static readonly TimeSpan GracePeriod = TimeSpan.FromDays(7);
@@ -130,6 +131,7 @@ internal sealed partial class AccountDeletionService(
             throw NotAllowed();
         }
 
+        await RememberUidOfTokenAsync(account, input, cancellationToken);
         if (await erasure.ExecuteAsync(account, immediate: true, now, cancellationToken) is null)
         {
             LogRefused(logger);
@@ -180,7 +182,31 @@ internal sealed partial class AccountDeletionService(
             return new DeletionOutcome.ReauthRejected();
         }
 
+        // La re-autenticación verificó este UID: se guarda para borrar ese usuario de Firebase cuando se elimine la cuenta (spec 039, UID-01).
+        if (uids is not null)
+        {
+            await uids.RememberAsync(account.Id, account.Sub, identity.Uid, cancellationToken);
+        }
+
         return null;
+    }
+
+    /// <summary>
+    /// UID-04: si la solicitud trae <c>firebaseIdToken</c>, su UID verificado se agrega a la cuenta antes de ejecutar, pero solo si <c>Derive(uid)</c> coincide con el <c>sub</c> (si ya estaba guardado no cambia nada).
+    /// Un token que no verifica o que no es de esta cuenta no impide la eliminación: simplemente no aporta UID.
+    /// </summary>
+    private async Task RememberUidOfTokenAsync(AccountSnapshot account, DeleteAccountInput input, CancellationToken cancellationToken)
+    {
+        if (uids is null || string.IsNullOrEmpty(input.FirebaseIdToken))
+        {
+            return;
+        }
+
+        var identity = await verifier.VerifyAsync(input.FirebaseIdToken, cancellationToken);
+        if (identity is not null && UserIdDerivation.Derive(identity.Uid).ToString("D") == account.Sub)
+        {
+            await uids.RememberAsync(account.Id, account.Sub, identity.Uid, cancellationToken);
+        }
     }
 
     // La caché del perfil lleva el estado de la cuenta: se borra, pero un fallo de Redis no deshace una escritura ya confirmada.

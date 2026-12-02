@@ -184,12 +184,47 @@ internal sealed class FakeAccountStore : IAccountStore
     /// <summary>Cuentas borradas por <see cref="EraseAccountAsync"/>, por <c>_id</c>.</summary>
     public List<string> Erased { get; } = [];
 
+    /// <summary>UID de Firebase cifrados por <c>_id</c> de usuario, en el orden en que se guardaron.</summary>
+    public Dictionary<string, List<string>> FirebaseUids { get; } = [];
+
+    /// <summary>Celular cifrado por <c>_id</c> de usuario, para el borrado externo de cuentas anteriores.</summary>
+    public Dictionary<string, (byte[] Ciphertext, int KeyVersion)> PhoneCiphertexts { get; } = [];
+
+    public Task<IReadOnlyList<string>> ReadFirebaseUidsAsync(string userId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<string>>(FirebaseUids.TryGetValue(userId, out var list) ? [.. list] : []);
+
+    public Task PushFirebaseUidAsync(string userId, string cipher, CancellationToken cancellationToken)
+    {
+        if (!FirebaseUids.TryGetValue(userId, out var list))
+        {
+            FirebaseUids[userId] = list = [];
+        }
+
+        list.Add(cipher);
+        return Task.CompletedTask;
+    }
+
+    public Task PullFirebaseUidsAsync(string userId, IReadOnlyList<string> ciphers, CancellationToken cancellationToken)
+    {
+        if (FirebaseUids.TryGetValue(userId, out var list))
+        {
+            list.RemoveAll(ciphers.Contains);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task<(byte[] Ciphertext, int KeyVersion)?> ReadPhoneCiphertextAsync(string userId, CancellationToken cancellationToken) =>
+        Task.FromResult<(byte[] Ciphertext, int KeyVersion)?>(PhoneCiphertexts.TryGetValue(userId, out var phone) ? phone : null);
+
     /// <summary>Cuentas a las que se les borró el celular cifrado, por <c>_id</c>.</summary>
     public List<string> PhonesRemoved { get; } = [];
 
     public Task RemovePhoneAsync(string userId, DateTime now, CancellationToken cancellationToken)
     {
         PhonesRemoved.Add(userId);
+        PhoneCiphertexts.Remove(userId);
+        FirebaseUids.Remove(userId);
         return Task.CompletedTask;
     }
 

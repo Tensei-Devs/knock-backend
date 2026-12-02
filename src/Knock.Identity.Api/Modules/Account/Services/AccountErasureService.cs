@@ -1,3 +1,4 @@
+using Knock.Identity.Api.Common.Errors;
 using Knock.Identity.Api.Modules.Account.Data;
 using Knock.Identity.Api.Modules.Account.Domain;
 using Knock.Identity.Api.Modules.Sesiones.Services;
@@ -15,7 +16,8 @@ internal sealed class AccountErasureService(
     ITrustApi trust,
     IAccountOutbox outbox,
     IEliminacionesStore eliminations,
-    ISessionCanceller cancelled)
+    ISessionCanceller cancelled,
+    IFirebaseAccountEraser firebase)
 {
     /// <summary>Cada cuántos minutos corre <c>VerificarEliminaciones</c> (spec 054, TAR-01).</summary>
     public static readonly TimeSpan CheckInterval = TimeSpan.FromMinutes(15);
@@ -24,6 +26,13 @@ internal sealed class AccountErasureService(
     public async Task<int?> ExecuteAsync(AccountSnapshot account, bool immediate, DateTime now, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(account);
+
+        // Sin la cuenta de servicio de Firebase la eliminación completa no empieza: falla cerrado antes de borrar nada (spec 039, FIR-04 y CA-E11).
+        if (!firebase.IsAvailable)
+        {
+            throw new DomainException(DomainErrorKind.ServiceUnavailable, "The Firebase user deletion is not available.", AccountErrorCodes.FirebaseUnavailable);
+        }
+
         await trust.PurgeAccountAsync(account.Sub, cancellationToken);
         await eliminations.StartAsync(account.Sub, now, cancellationToken);
         await outbox.EnqueueDeletionCheckAsync(now + CheckInterval, cancellationToken);

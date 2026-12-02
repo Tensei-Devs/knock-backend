@@ -180,7 +180,9 @@ public sealed class Spec039VerificarEliminacionesTests
     {
         public bool Result { get; set; } = true;
 
-        public Task<bool> EraseAsync(string sub, CancellationToken cancellationToken) => Task.FromResult(Result);
+        public bool IsAvailable { get; set; } = true;
+
+        public Task<bool> EraseAsync(AccountSnapshot account, CancellationToken cancellationToken) => Task.FromResult(Result);
     }
 
     internal sealed class RecordingLogger<T> : ILogger<T>

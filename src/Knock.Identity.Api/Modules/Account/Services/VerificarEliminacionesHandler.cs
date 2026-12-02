@@ -131,7 +131,7 @@ internal sealed partial class VerificarEliminacionesHandler(
     /// <summary>El paso de Identidad: el borrado en el servicio externo (si lo hay) y, solo después, el celular cifrado. <see langword="false"/> si el servicio externo todavía no lo confirma.</summary>
     private async Task<bool> IdentityDoneAsync(AccountSnapshot account, DateTime now, CancellationToken cancellationToken)
     {
-        if (!await firebase.EraseAsync(account.Sub, cancellationToken))
+        if (!await firebase.EraseAsync(account, cancellationToken))
         {
             return false;
         }

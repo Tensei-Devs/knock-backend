@@ -48,7 +48,7 @@ public class Spec039DeletionTests
         var cache = new NoCache();
         var outbox = new Spec039Outbox();
         var eliminations = new FakeEliminaciones();
-        var erasure = new AccountErasureService(store, new Spec039EliminarCuentaTests.FakeTrust(), outbox, eliminations, new Spec039Cancelled());
+        var erasure = new AccountErasureService(store, new Spec039EliminarCuentaTests.FakeTrust(), outbox, eliminations, new Spec039Cancelled(), new Spec039VerificarEliminacionesTests.FakeFirebase());
         return new Rig(new AccountDeletionService(store, market, outbox, verifier, phones, erasure, new ProfileCacheInvalidator(cache), new Spec039Clock(_now), NullLogger<AccountDeletionService>.Instance), store, market, verifier, cache, outbox, eliminations);
     }
 

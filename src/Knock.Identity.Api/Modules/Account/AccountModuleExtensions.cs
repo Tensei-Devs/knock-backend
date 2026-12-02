@@ -8,6 +8,7 @@ using Knock.Identity.Api.Modules.Account.Domain;
 using Knock.Identity.Api.Modules.Account.Services;
 using Knock.Identity.Api.Modules.HomeAndCar.Services;
 using Knock.Identity.Api.Modules.Moderation.Services;
+using Knock.Identity.Api.Modules.Sesiones.Services;
 using Knock.Identity.Api.Modules.Usuarios.Services;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
@@ -70,7 +71,12 @@ public static class AccountModuleExtensions
         services.AddSingleton<IManejadorDeTarea, PrepararExportacionHandler>();
         services.AddSingleton<PendingService>();
         services.AddSingleton<IEliminacionesStore>(provider => new EliminacionesStore(provider.GetRequiredKeyedService<MongoDB.Driver.IMongoDatabase>(Hosting.DataExtensions.DatabaseKey)));
-        services.TryAddSingleton<IFirebaseAccountEraser, NoFirebaseAccountEraser>();
+        // Firebase Authentication (spec 039, FIR-04): con `Firebase:ServiceAccount` borra usuarios por UID; sin ella la eliminación completa responde 503 `firebase_unavailable` antes de borrar nada.
+        services.TryAddSingleton<IFirebaseUsers>(provider => string.IsNullOrWhiteSpace(provider.GetRequiredService<IConfiguration>()["Firebase:ServiceAccount"])
+            ? new UnconfiguredFirebaseUsers()
+            : new FirebaseUsers(provider.GetRequiredService<IConfiguration>()));
+        services.TryAddSingleton<IFirebaseAccountEraser, FirebaseAccountEraser>();
+        services.TryAddSingleton<IFirebaseUidRegistry, FirebaseUidRegistry>();
         services.AddSingleton<AccountErasureService>();
         services.AddSingleton<AccountDeletionService>();
         services.AddSingleton<IManejadorDeTarea, EliminarCuentaHandler>();

@@ -38,6 +38,10 @@ internal sealed class AccountStore(
     public const string ExportRequestedAtField = "exportacionSolicitadaEn";
     public const string LastExportField = "exportacionUltima";
     public const string NewPhoneField = "celularNuevoProtegido";
+
+    /// <summary>UID de Firebase de la cuenta, cifrados con <c>FieldCipher</c> (spec 039, UID-01); la lista no tiene tope duro.</summary>
+    public const string FirebaseUidsField = "firebaseUids";
+    public const string RecoveryFirebaseUidField = "firebaseUidCifrado";
     public const string RecoveryTypeField = "tipo";
     public const string RecentActivityField = "actividadReciente";
 
@@ -176,6 +180,7 @@ internal sealed class AccountStore(
                 { "hashVersion", recoveryCase.NewPhoneHash.KeyVersion },
             })
             .SetOnInsert(RecoveryTypeField, recoveryCase.Type)
+            .SetOnInsert(RecoveryFirebaseUidField, (BsonValue)(recoveryCase.FirebaseUidCipher is { } uidCipher ? new BsonString(uidCipher) : BsonNull.Value))
             .SetOnInsert(RecentActivityField, recoveryCase.RecentActivity)
             .SetOnInsert(Fields.CreatedAtField, created)
             .SetOnInsert(UpdatedAtField, created);
@@ -467,10 +472,33 @@ internal sealed class AccountStore(
         }
     }
 
+    public async Task<IReadOnlyList<string>> ReadFirebaseUidsAsync(string userId, CancellationToken cancellationToken)
+    {
+        var document = await Users.Find(_filter.Eq(Fields.IdField, ObjectId.Parse(userId)), _findOptions).Project(Builders<BsonDocument>.Projection.Include(FirebaseUidsField)).FirstOrDefaultAsync(cancellationToken);
+        return document is not null && document.TryGetValue(FirebaseUidsField, out var list) && list.IsBsonArray ? [.. list.AsBsonArray.Where(v => v.IsString).Select(v => v.AsString)] : [];
+    }
+
+    public Task PushFirebaseUidAsync(string userId, string cipher, CancellationToken cancellationToken) =>
+        Users.UpdateOneAsync(_filter.Eq(Fields.IdField, ObjectId.Parse(userId)), Builders<BsonDocument>.Update.Push(FirebaseUidsField, cipher), cancellationToken: cancellationToken);
+
+    public Task PullFirebaseUidsAsync(string userId, IReadOnlyList<string> ciphers, CancellationToken cancellationToken) =>
+        ciphers.Count == 0
+            ? Task.CompletedTask
+            : Users.UpdateOneAsync(_filter.Eq(Fields.IdField, ObjectId.Parse(userId)), Builders<BsonDocument>.Update.PullAll(FirebaseUidsField, ciphers), cancellationToken: cancellationToken);
+
+    public async Task<(byte[] Ciphertext, int KeyVersion)?> ReadPhoneCiphertextAsync(string userId, CancellationToken cancellationToken)
+    {
+        var document = await Users.Find(_filter.Eq(Fields.IdField, ObjectId.Parse(userId)), _findOptions)
+            .Project(Builders<BsonDocument>.Projection.Include(Fields.PhoneCiphertextField).Include(Fields.PhoneCiphertextVersionField)).FirstOrDefaultAsync(cancellationToken);
+        return document is not null && document.TryGetValue(Fields.PhoneCiphertextField, out var cipher) && cipher.IsBsonBinaryData
+            ? (cipher.AsBsonBinaryData.Bytes, document.GetValue(Fields.PhoneCiphertextVersionField, 1).ToInt32())
+            : null;
+    }
+
     public Task RemovePhoneAsync(string userId, DateTime now, CancellationToken cancellationToken) =>
         Users.UpdateOneAsync(
             _filter.And(_filter.Eq(Fields.IdField, ObjectId.Parse(userId)), _filter.Eq(Fields.StateField, AccountStates.Deleting)),
-            Builders<BsonDocument>.Update.Unset(Fields.PhoneCiphertextField).Unset(Fields.PhoneCiphertextVersionField).Set(UpdatedAtField, new BsonDateTime(now)),
+            Builders<BsonDocument>.Update.Unset(Fields.PhoneCiphertextField).Unset(Fields.PhoneCiphertextVersionField).Unset(FirebaseUidsField).Set(UpdatedAtField, new BsonDateTime(now)),
             cancellationToken: cancellationToken);
 
     public Task CompleteDeletionAsync(string userId, DateTime now, CancellationToken cancellationToken) =>
