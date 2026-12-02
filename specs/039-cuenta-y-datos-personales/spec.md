@@ -409,6 +409,20 @@ Las pruebas citan el caso como `CA_039_NN` en el nombre (para `python scripts/sd
 - **CA-E16:** Dado cualquier registro o evento, cuando se inspecciona, entonces no contiene un UID de Firebase.
 - **No cambia:** la baja con 7 días, la confirmación por servicio ni FIR-01, FIR-04 y FIR-05.
 
+## Nota de enmienda (2026-12-01, umbral de UID)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (umbral de UID)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** José pidió el 2026-12-02 que el límite de cinco UID no pierda identificadores pendientes de borrar ni deje usuarios de Firebase huérfanos. **Sustituye la frase «hasta 5» de UID-01** de la enmienda «UID exacto de Firebase».
+- **UMB-01 · Cinco es un umbral de limpieza, no un tope:** Identidad conserva **todos** los UID de Firebase de la cuenta. Al agregar uno nuevo con cinco o más guardados, primero consulta a Firebase (`GetUserAsync`) por los guardados y **solo descarta los que Firebase confirma que ya no existen**. Si todos siguen existiendo, el UID nuevo se guarda igual.
+- **UMB-02 · Tope de seguridad de 20:** con 20 UID guardados que siguen existiendo, no se descarta ninguno ni se rechaza el inicio de sesión: se registra un `Warning` (`firebase_uids_en_tope`, solo `usuarioId`) y se **sigue conservando** el UID nuevo. El tope solo marca cuándo avisar; nunca se pierde un identificador vigente.
+- **UMB-03 · Eliminación:** la eliminación completa borra **todos** los UID guardados, también los que excedan el umbral, y no se completa hasta que Firebase confirme cada uno (o que ya no existe).
+- **UMB-04 · Fallo de Firebase al podar:** si la consulta falla, no se descarta nada y se guarda el UID nuevo; la poda se reintenta en el siguiente inicio de sesión.
+- **CA-E17:** Dada una cuenta con seis UID vigentes en Firebase, cuando inicia sesión con uno nuevo, entonces se conservan los siete y la eliminación los borra todos.
+- **CA-E18:** Dada una cuenta con cinco UID de los que dos ya no existen en Firebase, cuando inicia sesión con uno nuevo, entonces se descartan solo esos dos.
+- **CA-E19:** Dada una cuenta con 20 UID vigentes, cuando inicia sesión con uno nuevo, entonces se guarda el nuevo, no se descarta ninguno y queda el `Warning`.
+- **CA-E20:** Dado un fallo de Firebase al podar, cuando se guarda el UID nuevo, entonces no se descarta ninguno.
+- **No cambia:** el resto de la enmienda «UID exacto de Firebase».
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
@@ -419,4 +433,5 @@ Las pruebas citan el caso como `CA_039_NN` en el nombre (para `python scripts/sd
 - [x] Enmienda 2026-12-01 (eliminar ahora y verificación) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - [x] Enmienda 2026-12-01 (borrado en Firebase Authentication) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - [x] Enmienda 2026-12-01 (UID exacto de Firebase) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
+- [ ] Enmienda 2026-12-01 (umbral de UID) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
