@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Knock.Market.Api.Common.Errors;
-using Knock.Market.Api.Modules.Reviews.Data;
 using Knock.Market.Api.Modules.Media;
+using Knock.Market.Api.Modules.Reviews.Data;
 using Knock.Market.Api.Modules.Reviews.Domain;
 using Knock.Market.Api.Modules.Reviews.Dtos;
 using MongoDB.Bson;
@@ -22,7 +22,7 @@ internal static class ReviewCacheGenerations
 /// Ocultar y volver a mostrar una opinión desde el panel (spec 061). La persona es la del <c>sub</c> del token del panel. No toca MongoDB: pasa por <see cref="IReviewStore"/>, que recalcula la reputación
 /// y escribe el evento en la misma transacción. Una opinión que no cambia no sube la generación de la caché ni escribe otro evento.
 /// </summary>
-internal sealed class ReviewModerationService(IReviewStore store, TimeProvider clock, IMediaApi? media = null)
+internal sealed class ReviewModerationService(IReviewStore store, TimeProvider clock, IServiceProvider? services = null)
 {
     public Task HideAsync(string moderatorId, ObjectId reviewId, string reason, CancellationToken cancellationToken) =>
         SetAsync(moderatorId, reviewId, true, reason.Trim(), cancellationToken);
@@ -55,7 +55,8 @@ internal sealed class ReviewModerationService(IReviewStore store, TimeProvider c
     private async Task<IReadOnlyList<AdminReviewPhoto>> PhotosAsync(IReadOnlyList<string> photoIds, string moderatorId, CancellationToken cancellationToken)
     {
         var ids = photoIds.Select(id => Guid.TryParseExact(id, "D", out var parsed) || Guid.TryParseExact(id, "N", out parsed) ? parsed : (Guid?)null).OfType<Guid>().ToList();
-        if (media is null || ids.Count == 0)
+        // IMediaApi se resuelve solo si hay fotos que enlazar: ocultar y mostrar no necesitan el almacenamiento privado.
+        if (ids.Count == 0 || services?.GetService(typeof(IMediaApi)) is not IMediaApi media)
         {
             return [];
         }
