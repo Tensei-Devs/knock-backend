@@ -76,6 +76,11 @@ locals {
     Exportaciones__Blob__CuentaUrl  = trimsuffix(local.infra.storage_account_blob_endpoint, "/")
   } : {}
 
+  # Borrado del usuario en Firebase Authentication al eliminar la cuenta (spec 039, FIR-04): solo con `enable_firebase_user_deletion`. Identidad lee la MISMA cuenta de servicio que ya usa Mensajería para FCM
+  # (secreto `fcm-service-account`, sin copias); el módulo `service` da el rol de lectura solo sobre los secretos que cada servicio declara, así que apagado no se define ni el secreto ni el permiso y la eliminación
+  # completa responde 503 `firebase_unavailable` antes de borrar nada.
+  firebase_user_deletion_secret = var.enable_firebase_user_deletion ? { Firebase__ServiceAccount = "fcm-service-account" } : {}
+
   # Imágenes públicas (spec 032, R-03): la dirección base sale de la infraestructura compartida; el host se pasa a las specs consumidoras (017: Perfil:HostsFoto).
   images_base_url = local.infra.public_images_base_url
   images_host     = split("/", local.infra.public_images_base_url)[2]
@@ -135,7 +140,7 @@ locals {
         # Entrega de la bandeja de salida a Mensajería (spec 037 R-11 y spec 043 R-23): dirección interna del servicio; la clave va en `secret_env`.
         Services__Messaging__BaseUrl = local.cluster_address.messaging
       }, local.verification_storage_env)
-      secret_env = merge(local.redis_secret, {
+      secret_env = merge(local.redis_secret, local.firebase_user_deletion_secret, {
         ConnectionStrings__KnockMongo                = "mongo-identity"
         Jwt__SigningKey                              = "jwt-signing-key"
         Identity__PhoneProtection__EncryptionKeys__1 = "pii-encryption-key"
