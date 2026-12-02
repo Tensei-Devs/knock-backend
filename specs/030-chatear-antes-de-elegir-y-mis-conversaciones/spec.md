@@ -312,4 +312,4 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - [x] Sin conflicto con la constitución
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
 - [x] Enmienda 2026-11-29 (mensajes tras eliminar la cuenta) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
-- [ ] Enmienda 2026-12-01 (persona eliminada) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-01 (persona eliminada) — nombre: José Julián Hernández Hernández fecha: 2026-12-01

@@ -237,4 +237,4 @@ Que el teléfono de cada persona reciba un aviso de Knock cuando pasa algo en su
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
-- [ ] Enmienda 2026-12-01 (preferencias y avisos nuevos) — nombre: ________ fecha: ________
+- [x] Enmienda 2026-12-01 (preferencias y avisos nuevos) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
