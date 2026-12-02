@@ -56,6 +56,40 @@ internal sealed class AccountDataStore(
         return [.. found.Select(x => x["_id"].AsObjectId)];
     }
 
+    /// <summary>
+    /// Los técnicos que la persona, como cliente, deja sin contraparte: los de las cotizaciones <c>enviada</c> a sus solicitudes abiertas y los de sus visitas <c>confirmada</c>, con una solicitud o visita para abrir desde el aviso.
+    /// Un técnico sale una sola vez.
+    /// </summary>
+    public async Task<IReadOnlyList<(string TechnicianUserId, string ResourceId)>> TechniciansOfClientAsync(string sub, CancellationToken cancellationToken)
+    {
+        var f = Builders<BsonDocument>.Filter;
+        var found = new Dictionary<string, string>(StringComparer.Ordinal);
+        var open = (await Requests.Find(f.Eq("clienteId", sub) & f.In(_stateField, _openRequestStates)).Project(Builders<BsonDocument>.Projection.Include("_id")).ToListAsync(cancellationToken))
+            .Select(x => x["_id"].AsObjectId).ToList();
+        foreach (var quote in await Quotes.Find(f.In("solicitudId", open) & f.Eq(_stateField, _sentState)).Project(Builders<BsonDocument>.Projection.Include("solicitudId").Include(_technicianField)).ToListAsync(cancellationToken))
+        {
+            found.TryAdd(quote[_technicianField].AsString, quote["solicitudId"].ToString()!);
+        }
+
+        foreach (var visit in await Visits.Find(f.Eq("clienteId", sub) & f.Eq(_stateField, VisitRules.Confirmed)).Project(Builders<BsonDocument>.Projection.Include("_id").Include(_technicianField)).ToListAsync(cancellationToken))
+        {
+            found.TryAdd(visit[_technicianField].AsString, visit["_id"].AsObjectId.ToString());
+        }
+
+        return [.. found.Select(x => (x.Key, x.Value))];
+    }
+
+    /// <summary>
+    /// Si todavía queda texto o archivos de la persona que la eliminación debía borrar en solicitudes y cotizaciones (spec 039, ELI-02): descripción, fotos o dirección en sus solicitudes y notas en sus cotizaciones.
+    /// </summary>
+    public async Task<bool> HasPersonalDataAsync(string sub, CancellationToken cancellationToken)
+    {
+        var f = Builders<BsonDocument>.Filter;
+        var requestText = f.Eq("clienteId", sub) & (f.And(f.Exists("descripcion"), f.Ne("descripcion", string.Empty)) | f.SizeGt("fotos", 0) | f.Exists("direccionCifrada"));
+        return await Requests.Find(requestText).Limit(1).AnyAsync(cancellationToken)
+            || await Quotes.Find(f.Eq(_technicianField, sub) & f.Exists("nota")).Limit(1).AnyAsync(cancellationToken);
+    }
+
     /// <summary>Si la persona tiene una visita <c>en_curso</c> como técnico (spec 046, PRO-D01: con una visita en curso no puede quitar su perfil).</summary>
     public Task<bool> HasVisitInProgressAsTechnicianAsync(string sub, CancellationToken cancellationToken)
     {

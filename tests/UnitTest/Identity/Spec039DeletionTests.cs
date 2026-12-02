@@ -35,7 +35,7 @@ public class Spec039DeletionTests
         }
     }
 
-    private sealed record Rig(AccountDeletionService Service, FakeAccountStore Store, Spec039Market Market, Spec039Verifier Verifier, NoCache Cache, Spec039Outbox Outbox);
+    private sealed record Rig(AccountDeletionService Service, FakeAccountStore Store, Spec039Market Market, Spec039Verifier Verifier, NoCache Cache, Spec039Outbox Outbox, FakeEliminaciones Eliminations);
 
     private static Rig Build(TimeSpan sessionAge = default, string state = AccountState.Active)
     {
@@ -47,7 +47,9 @@ public class Spec039DeletionTests
         var verifier = new Spec039Verifier(new FirebaseIdentity(_uid, _phone));
         var cache = new NoCache();
         var outbox = new Spec039Outbox();
-        return new Rig(new AccountDeletionService(store, market, outbox, verifier, phones, new ProfileCacheInvalidator(cache), new Spec039Clock(_now), NullLogger<AccountDeletionService>.Instance), store, market, verifier, cache, outbox);
+        var eliminations = new FakeEliminaciones();
+        var erasure = new AccountErasureService(store, new Spec039EliminarCuentaTests.FakeTrust(), outbox, eliminations, new Spec039Cancelled());
+        return new Rig(new AccountDeletionService(store, market, outbox, verifier, phones, erasure, new ProfileCacheInvalidator(cache), new Spec039Clock(_now), NullLogger<AccountDeletionService>.Instance), store, market, verifier, cache, outbox, eliminations);
     }
 
     private static DeleteAccountInput Input(string? token = null) => new(token);
@@ -66,6 +68,69 @@ public class Spec039DeletionTests
         rig.Market.Cancelled.Should().Equal(_sub);
         rig.Cache.Removed.Should().Be(1);
         rig.Outbox.DeletionTasks.Should().Equal((_sub, _now.UtcDateTime.AddDays(7)));
+    }
+
+    [Fact]
+    public async Task DeleteNow_ErasesAtOnceLeavesTheAccountDeletingAndAsksEveryServiceToConfirm_CA_039_E01()
+    {
+        var rig = Build();
+
+        var outcome = await rig.Service.DeleteNowAsync(_sub, _session, Input(), CancellationToken.None);
+
+        outcome.Should().Be(new DeletionOutcome.Started());
+        rig.Store.Accounts.Single().State.Should().Be("eliminando");
+        rig.Outbox.AccountDeletedEvents.Should().Equal((_sub, "market", 1), (_sub, "messaging", 1));
+        rig.Eliminations.Records.Should().Equal(_sub);
+        rig.Outbox.DeletionChecks.Should().Equal(_now.UtcDateTime.AddMinutes(15));
+        rig.Cache.Removed.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task DeleteNow_Repeated_AnswersTheSameWithoutDuplicatingNoticesOrErasures_CA_039_E06()
+    {
+        var rig = Build();
+
+        var first = await rig.Service.DeleteNowAsync(_sub, _session, Input(), CancellationToken.None);
+        var second = await rig.Service.DeleteNowAsync(_sub, _session, Input(), CancellationToken.None);
+
+        first.Should().Be(second);
+        rig.Store.Erased.Should().HaveCount(1);
+        rig.Outbox.AccountDeletedEvents.Should().HaveCount(2, "un envío por servicio, solo la primera vez");
+    }
+
+    [Fact]
+    public async Task DeleteNow_TurnsAScheduledDeletionIntoAnImmediateOneWithoutRestartingAnything_CA_039_E01()
+    {
+        var rig = Build(state: "eliminacion_programada");
+
+        var outcome = await rig.Service.DeleteNowAsync(_sub, _session, Input(), CancellationToken.None);
+
+        outcome.Should().Be(new DeletionOutcome.Started());
+        rig.Store.Accounts.Single().State.Should().Be("eliminando");
+    }
+
+    [Fact]
+    public async Task DeleteNow_WithAVisitInProgress_Is409AndNothingIsErased_CA_039_E01()
+    {
+        var rig = Build();
+        rig.Market.Pending = new AccountPending(1, ["a"], 0, [], VisitInProgress: true);
+
+        var act = () => rig.Service.DeleteNowAsync(_sub, _session, Input(), CancellationToken.None);
+
+        (await act.Should().ThrowAsync<DomainException>()).Which.Code.Should().Be("deletion_not_allowed");
+        rig.Store.Erased.Should().BeEmpty();
+        rig.Store.Accounts.Single().State.Should().Be("activa");
+    }
+
+    [Fact]
+    public async Task DeleteNow_WithAnOldSessionAndNoFirebaseToken_AsksForReauthenticationAndErasesNothing_CA_039_E01()
+    {
+        var rig = Build(sessionAge: TimeSpan.FromHours(25));
+
+        var outcome = await rig.Service.DeleteNowAsync(_sub, _session, Input(), CancellationToken.None);
+
+        outcome.Should().Be(new DeletionOutcome.ReauthRequired());
+        rig.Store.Erased.Should().BeEmpty();
     }
 
     [Fact]

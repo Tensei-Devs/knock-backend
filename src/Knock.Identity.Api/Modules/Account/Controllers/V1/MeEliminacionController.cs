@@ -54,6 +54,38 @@ internal sealed class MeEliminacionController(AccountDeletionService deletion) :
         };
     }
 
+    /// <summary>
+    /// ELI-01 (spec 039, enmienda del 2026-12-01). Elimina la cuenta de inmediato y de forma definitiva: mismo texto de confirmación <c>ELIMINAR</c> y misma re-autenticación que la baja con gracia. Responde 202 <c>eliminando</c>;
+    /// la eliminación solo se completa cuando Identidad, Mercado y Mensajería confirman. Repetir la llamada es idempotente.
+    /// </summary>
+    [HttpPost("inmediata")]
+    [EnableRateLimiting(IdentityRateLimits.DeletionPolicy)]
+    [RequestSizeLimit(MaxBodyBytes)]
+    [ProducesResponseType<DeletionStartedResponse>(StatusCodes.Status202Accepted)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status413PayloadTooLarge)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> DeleteNow([FromBody] DeleteAccountRequest request, CancellationToken cancellationToken)
+    {
+        Response.Headers.CacheControl = "private, no-store";
+        if (!TryGetCaller(out var sub, out var sessionId))
+        {
+            return UnauthorizedProblem();
+        }
+
+        var outcome = await deletion.DeleteNowAsync(sub, sessionId, new DeleteAccountInput(request.FirebaseIdToken), cancellationToken);
+        return outcome switch
+        {
+            DeletionOutcome.Started => Accepted(new DeletionStartedResponse("eliminando")),
+            DeletionOutcome.ReauthRequired => await ReauthErrorAsync("Is required because the session is older than 24 hours."),
+            _ => await ReauthErrorAsync("The token is not valid."),
+        };
+    }
+
     /// <summary>USR-11. Cancela la eliminación durante los 7 días de gracia.</summary>
     [HttpPost("cancelar")]
     [RequestSizeLimit(MaxCancelBodyBytes)]

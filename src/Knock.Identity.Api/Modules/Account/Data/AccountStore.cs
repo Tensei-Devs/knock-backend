@@ -406,7 +406,7 @@ internal sealed class AccountStore(
         return (await Users.UpdateOneAsync(filter, update, cancellationToken: cancellationToken)).ModifiedCount == 1;
     }
 
-    public async Task<IReadOnlyList<string>?> EraseAccountAsync(string userId, DateTime now, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<string>?> EraseAccountAsync(string userId, DateTime now, bool immediate, CancellationToken cancellationToken)
     {
         var owner = ObjectId.Parse(userId);
         var attempt = 0;
@@ -419,18 +419,19 @@ internal sealed class AccountStore(
                 return await session.WithTransactionAsync(
                     async (transaction, token) =>
                     {
-                        var due = _filter.And(
-                            _filter.Eq(Fields.IdField, owner),
-                            _filter.Eq(Fields.StateField, AccountStates.DeletionScheduled),
-                            _filter.Lte(DeleteAtField, new BsonDateTime(now)));
-                        // El HMAC es único y obligatorio: se reemplaza por bytes al azar para liberar el celular sin dejar duplicados. El celular cifrado se borra.
+                        var due = immediate
+                            ? _filter.And(_filter.Eq(Fields.IdField, owner), _filter.In(Fields.StateField, [AccountStates.Active, AccountStates.DeletionScheduled]))
+                            : _filter.And(
+                                _filter.Eq(Fields.IdField, owner),
+                                _filter.Eq(Fields.StateField, AccountStates.DeletionScheduled),
+                                _filter.Lte(DeleteAtField, new BsonDateTime(now)));
+                        // El HMAC es único y obligatorio: se reemplaza por bytes al azar para liberar el celular sin dejar duplicados. El celular cifrado se conserva solo mientras la cuenta está
+                        // eliminando, porque el borrado externo lo necesita (spec 039, ELI-02); RemovePhoneAsync lo borra al confirmarse.
                         var update = Builders<BsonDocument>.Update
-                            .Set(Fields.StateField, AccountStates.Deleted)
+                            .Set(Fields.StateField, AccountStates.Deleting)
                             .Set(Fields.PhoneHashField, new BsonBinaryData(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)))
                             .Set(Fields.IsTechnicianField, false)
                             .Set(_profileCompleteField, false)
-                            .Unset(Fields.PhoneCiphertextField)
-                            .Unset(Fields.PhoneCiphertextVersionField)
                             .Unset(_nameField)
                             .Unset(_photoUrlField)
                             .Unset(_coloniaField)
@@ -465,6 +466,18 @@ internal sealed class AccountStore(
             }
         }
     }
+
+    public Task RemovePhoneAsync(string userId, DateTime now, CancellationToken cancellationToken) =>
+        Users.UpdateOneAsync(
+            _filter.And(_filter.Eq(Fields.IdField, ObjectId.Parse(userId)), _filter.Eq(Fields.StateField, AccountStates.Deleting)),
+            Builders<BsonDocument>.Update.Unset(Fields.PhoneCiphertextField).Unset(Fields.PhoneCiphertextVersionField).Set(UpdatedAtField, new BsonDateTime(now)),
+            cancellationToken: cancellationToken);
+
+    public Task CompleteDeletionAsync(string userId, DateTime now, CancellationToken cancellationToken) =>
+        Users.UpdateOneAsync(
+            _filter.And(_filter.Eq(Fields.IdField, ObjectId.Parse(userId)), _filter.Eq(Fields.StateField, AccountStates.Deleting)),
+            Builders<BsonDocument>.Update.Set(Fields.StateField, AccountStates.Deleted).Set(UpdatedAtField, new BsonDateTime(now)).Inc(Fields.VersionField, 1),
+            cancellationToken: cancellationToken);
 
     private static FilterDefinition<BsonDocument> OpenSessionsExcept(string userId, string currentSessionId, DateTime now) =>
         _filter.And(

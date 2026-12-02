@@ -63,13 +63,18 @@ public static class AccountModuleExtensions
             client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
         });
         services.TryAddSingleton<IMessagingExport>(provider => provider.GetRequiredService<MessagingExportClient>());
+        services.TryAddSingleton<IMessagingDeletion>(provider => provider.GetRequiredService<MessagingExportClient>());
         services.AddExportStorage();
         services.AddSingleton<IExportNotice, OutboxExportNotice>();
         services.AddSingleton<LatestExportService>();
         services.AddSingleton<IManejadorDeTarea, PrepararExportacionHandler>();
         services.AddSingleton<PendingService>();
+        services.AddSingleton<IEliminacionesStore>(provider => new EliminacionesStore(provider.GetRequiredKeyedService<MongoDB.Driver.IMongoDatabase>(Hosting.DataExtensions.DatabaseKey)));
+        services.TryAddSingleton<IFirebaseAccountEraser, NoFirebaseAccountEraser>();
+        services.AddSingleton<AccountErasureService>();
         services.AddSingleton<AccountDeletionService>();
         services.AddSingleton<IManejadorDeTarea, EliminarCuentaHandler>();
+        services.AddSingleton<IManejadorDeTarea, VerificarEliminacionesHandler>();
         services.AddSingleton<IManejadorDeTarea, VencerRecuperacionHandler>();
         return services;
     }

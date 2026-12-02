@@ -15,6 +15,9 @@ internal interface IMarketAccountClient
 
     /// <summary>Cancela las solicitudes abiertas y las cotizaciones pendientes de la persona, avisando a la otra parte (R-25).</summary>
     Task CancelOpenAsync(string sub, CancellationToken cancellationToken);
+
+    /// <summary>Si Mercado todavía guarda datos personales de la persona eliminada (spec 039, ELI-02): <c>GET .../eliminacion/verificacion</c>. Un fallo se lanza como 503; nunca se supone que terminó.</summary>
+    Task<bool> IsDeletionPendingAsync(string sub, CancellationToken cancellationToken);
 }
 
 /// <summary>Datos de la persona en Mercado para su exportación (spec 039, R-22): un texto JSON que Identidad guarda como el archivo de ese servicio en el ZIP.</summary>
@@ -29,6 +32,8 @@ internal sealed class UnavailableMarketAccountClient : IMarketAccountClient
     public Task<AccountPending> GetPendingAsync(string sub, CancellationToken cancellationToken) => throw Unavailable();
 
     public Task CancelOpenAsync(string sub, CancellationToken cancellationToken) => throw Unavailable();
+
+    public Task<bool> IsDeletionPendingAsync(string sub, CancellationToken cancellationToken) => throw Unavailable();
 
     internal static DomainException Unavailable() =>
         new(DomainErrorKind.ServiceUnavailable, "The internal Market routes are not available.", AccountErrorCodes.MarketUnavailable);

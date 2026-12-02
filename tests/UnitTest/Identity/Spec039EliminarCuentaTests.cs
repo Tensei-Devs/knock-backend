@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using Knock.Identity.Api.Hosting.Procesos.TareasProgramadas;
 using Knock.Identity.Api.Modules.Account.Data;
+using Knock.Identity.Api.Modules.Account.Services;
 using Knock.Identity.Api.Modules.Trust;
 using Microsoft.Extensions.Logging.Abstractions;
 using MongoDB.Bson;
@@ -36,7 +37,7 @@ public class Spec039EliminarCuentaTests
         }
     }
 
-    internal sealed record Rig(EliminarCuentaHandler Handler, FakeAccountStore Store, FakeTrust Trust, Spec039Outbox Outbox, Spec039Cancelled Cancelled);
+    internal sealed record Rig(EliminarCuentaHandler Handler, FakeAccountStore Store, FakeTrust Trust, Spec039Outbox Outbox, Spec039Cancelled Cancelled, FakeEliminaciones Eliminations);
 
     internal static Rig Build(string state, DateTime? deleteAt, DateTime now)
     {
@@ -47,7 +48,9 @@ public class Spec039EliminarCuentaTests
         var trust = new FakeTrust();
         var outbox = new Spec039Outbox();
         var cancelled = new Spec039Cancelled();
-        return new Rig(new EliminarCuentaHandler(store, trust, outbox, cancelled, new Spec039Clock(new DateTimeOffset(now)), NullLogger<EliminarCuentaHandler>.Instance), store, trust, outbox, cancelled);
+        var eliminations = new FakeEliminaciones();
+        var erasure = new AccountErasureService(store, trust, outbox, eliminations, cancelled);
+        return new Rig(new EliminarCuentaHandler(store, erasure, new Spec039Clock(new DateTimeOffset(now)), NullLogger<EliminarCuentaHandler>.Instance), store, trust, outbox, cancelled, eliminations);
     }
 
     private static TareaReservada Reserved(DateTime deleteAt) =>
@@ -61,9 +64,11 @@ public class Spec039EliminarCuentaTests
         await rig.Handler.HandleAsync(Reserved(_deleteAt), CancellationToken.None);
 
         rig.Trust.Purged.Should().Equal(_sub);
-        rig.Outbox.AccountDeleted.Should().Equal(_sub);
+        rig.Outbox.AccountDeletedEvents.Should().Equal((_sub, "market", 1), (_sub, "messaging", 1));
         rig.Store.Erased.Should().Equal(_userId);
-        rig.Store.Accounts.Single().State.Should().Be("eliminada");
+        rig.Store.Accounts.Single().State.Should().Be("eliminando", "solo pasa a eliminada cuando los tres servicios confirman (spec 039, ELI-02)");
+        rig.Eliminations.Records.Should().ContainSingle().Which.Should().Be(_sub);
+        rig.Outbox.DeletionChecks.Should().ContainSingle();
         rig.Cancelled.Cancelled.Select(x => x.SessionId).Should().BeEquivalentTo("665f1b2c3d4e5f6071829a01", "665f1b2c3d4e5f6071829a02");
     }
 
@@ -110,7 +115,7 @@ public class Spec039EliminarCuentaTests
 
         rig.Store.Erased.Should().HaveCount(1);
         rig.Trust.Purged.Should().HaveCount(1);
-        rig.Store.Accounts.Single().State.Should().Be("eliminada", "la segunda ejecución deja el mismo resultado");
+        rig.Store.Accounts.Single().State.Should().Be("eliminando", "la segunda ejecución deja el mismo resultado");
     }
 
     [Fact]

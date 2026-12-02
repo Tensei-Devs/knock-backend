@@ -17,6 +17,9 @@ public interface ITecnicosApi
     /// </summary>
     Task AnonymizeProfileAsync(string accountSub, CancellationToken cancellationToken);
 
+    /// <summary>Si el perfil de técnico de la persona todavía conserva datos personales (spec 039, ELI-02). No cambia nada.</summary>
+    Task<bool> HasPersonalDataAsync(string accountSub, CancellationToken cancellationToken);
+
     /// <summary>El identificador del perfil de técnico de la persona, o <see langword="null"/> si no tiene (spec 046, PRO-D01).</summary>
     Task<string?> FindProfileIdAsync(string accountSub, CancellationToken cancellationToken);
 

@@ -27,6 +27,18 @@ internal sealed class ReviewsAccountEraser([FromKeyedServices(ReviewsModuleExten
         }
     }
 
+    public async Task<bool> HasDataAsync(string sub, CancellationToken cancellationToken)
+    {
+        if (await Reviews.Find(_filter.Eq("clienteId", sub) & _filter.SizeGt("fotos", 0)).Limit(1).AnyAsync(cancellationToken))
+        {
+            return true;
+        }
+
+        var technician = await database.GetCollection<BsonDocument>("tecnicos").Find(_filter.Eq("usuarioId", sub))
+            .Project(Builders<BsonDocument>.Projection.Include("_id")).FirstOrDefaultAsync(cancellationToken);
+        return technician is not null && await Reviews.Find(_filter.Eq("tecnicoId", technician["_id"]) & _filter.Exists("respuesta")).Limit(1).AnyAsync(cancellationToken);
+    }
+
     public Task DissociateAsync(string sub, string pseudonym, CancellationToken cancellationToken) =>
         Reviews.UpdateManyAsync(
             _filter.Eq("clienteId", sub),

@@ -30,6 +30,9 @@ internal sealed record DeleteAccountRequest(string? Confirmacion = null, [proper
 /// <summary>Eliminación programada (USR-10): cuándo vence la gracia de 7 días.</summary>
 internal sealed record DeletionScheduledResponse(DateTime EliminarEn);
 
+/// <summary>Eliminación inmediata en curso (spec 039, ELI-01): <c>estado</c> es siempre <c>eliminando</c> hasta que cada servicio confirme.</summary>
+internal sealed record DeletionStartedResponse(string Estado);
+
 /// <summary>Última exportación de la persona (spec 039, USR-06b): <c>estado</c> es <c>en_preparacion</c>, <c>lista</c> o <c>vencida</c>; <c>enlace</c> y <c>venceEn</c> solo en <c>lista</c> (enlace de 24 horas, nunca guardado).</summary>
 internal sealed record LatestExportResponse(
     string Estado,

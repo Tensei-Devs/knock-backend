@@ -184,15 +184,38 @@ internal sealed class FakeAccountStore : IAccountStore
     /// <summary>Cuentas borradas por <see cref="EraseAccountAsync"/>, por <c>_id</c>.</summary>
     public List<string> Erased { get; } = [];
 
-    public Task<IReadOnlyList<string>?> EraseAccountAsync(string userId, DateTime now, CancellationToken cancellationToken)
+    /// <summary>Cuentas a las que se les borró el celular cifrado, por <c>_id</c>.</summary>
+    public List<string> PhonesRemoved { get; } = [];
+
+    public Task RemovePhoneAsync(string userId, DateTime now, CancellationToken cancellationToken)
+    {
+        PhonesRemoved.Add(userId);
+        return Task.CompletedTask;
+    }
+
+    public Task CompleteDeletionAsync(string userId, DateTime now, CancellationToken cancellationToken)
     {
         var index = Accounts.FindIndex(a => a.Id == userId);
-        if (index < 0 || Accounts[index].State != "eliminacion_programada" || Accounts[index].DeleteAt > now)
+        if (index >= 0 && Accounts[index].State == "eliminando")
+        {
+            Accounts[index] = Accounts[index] with { State = "eliminada" };
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<string>?> EraseAccountAsync(string userId, DateTime now, bool immediate, CancellationToken cancellationToken)
+    {
+        var index = Accounts.FindIndex(a => a.Id == userId);
+        var allowed = index >= 0 && (immediate
+            ? Accounts[index].State is "activa" or "eliminacion_programada"
+            : Accounts[index].State == "eliminacion_programada" && Accounts[index].DeleteAt <= now);
+        if (!allowed)
         {
             return Task.FromResult<IReadOnlyList<string>?>(null);
         }
 
-        Accounts[index] = Accounts[index] with { State = "eliminada", DeleteAt = null };
+        Accounts[index] = Accounts[index] with { State = "eliminando", DeleteAt = null };
         Erased.Add(userId);
         var revoked = Sessions.Where(s => s.UserId == userId && !s.Revoked).ToList();
         revoked.ForEach(s => s.Revoked = true);

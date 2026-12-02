@@ -26,6 +26,8 @@ public sealed class Spec052PuertosRealesTests
 
         public Task AnonymizeProfileAsync(string accountSub, CancellationToken cancellationToken) => Task.CompletedTask;
 
+        public Task<bool> HasPersonalDataAsync(string accountSub, CancellationToken cancellationToken) => Task.FromResult(false);
+
         public Task<string?> FindProfileIdAsync(string accountSub, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
 
         public Task RemoveProfileAsync(string accountSub, CancellationToken cancellationToken) => Task.CompletedTask;

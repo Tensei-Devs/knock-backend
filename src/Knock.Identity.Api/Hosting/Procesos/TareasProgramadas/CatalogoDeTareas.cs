@@ -24,6 +24,7 @@ internal static class CatalogoDeTareas
         ["AvisarAlVerificador"] = _veinticuatroHoras,
         ["BorrarFotosDeVerificacion"] = TimeSpan.FromDays(7),
         ["EliminarCuenta"] = TimeSpan.FromDays(7),
+        ["VerificarEliminaciones"] = TimeSpan.FromMinutes(15),
         ["PrepararExportacion"] = TimeSpan.Zero,
         ["VencerRecuperacion"] = TimeSpan.FromDays(7),
         [EjecutarRecuperacion] = _veinticuatroHoras,

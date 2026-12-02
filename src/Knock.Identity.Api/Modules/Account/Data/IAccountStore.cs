@@ -89,9 +89,16 @@ internal interface IAccountStore
     Task<bool> CancelDeletionAsync(string userId, DateTime now, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Borra los datos personales de la cuenta y cierra sus sesiones en una sola transacción, condicionada a que siga <c>eliminacion_programada</c> con la gracia vencida
-    /// (<c>eliminarEn</c> menor o igual que <paramref name="now"/>). La cuenta queda <c>eliminada</c> sin celular legible ni perfil. <c>null</c> si no se cumple la condición
-    /// (cancelada, ya borrada o gracia vigente); si se cumple, los ids de las sesiones que cerró para cancelarlos en Redis.
+    /// Borra los datos personales de la cuenta y cierra sus sesiones en una sola transacción. Con <paramref name="immediate"/> falso la condición es que siga <c>eliminacion_programada</c> con la gracia vencida
+    /// (<c>eliminarEn</c> menor o igual que <paramref name="now"/>); con verdadero basta con que esté <c>activa</c> o <c>eliminacion_programada</c> (spec 039, ELI-01). La cuenta queda <c>eliminando</c>, sin perfil, direcciones ni sesiones;
+    /// solo conserva el celular cifrado hasta que se confirme el borrado externo (<see cref="RemovePhoneAsync"/>). <c>null</c> si no se cumple la condición (cancelada, ya borrada o gracia vigente); si se cumple, los ids de las
+    /// sesiones que cerró para cancelarlos en Redis.
     /// </summary>
-    Task<IReadOnlyList<string>?> EraseAccountAsync(string userId, DateTime now, CancellationToken cancellationToken);
+    Task<IReadOnlyList<string>?> EraseAccountAsync(string userId, DateTime now, bool immediate, CancellationToken cancellationToken);
+
+    /// <summary>Borra el celular cifrado de una cuenta <c>eliminando</c> (spec 039, ELI-02): el último dato personal que Identidad conserva. Idempotente.</summary>
+    Task RemovePhoneAsync(string userId, DateTime now, CancellationToken cancellationToken);
+
+    /// <summary>Pasa la cuenta de <c>eliminando</c> a <c>eliminada</c> cuando los tres servicios confirmaron (spec 039, ELI-02). Idempotente.</summary>
+    Task CompleteDeletionAsync(string userId, DateTime now, CancellationToken cancellationToken);
 }

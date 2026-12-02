@@ -31,6 +31,20 @@ internal sealed class TechnicianAccountStore([FromKeyedServices(TecnicosModuleEx
         return picked.ToJson(new JsonWriterSettings { OutputMode = JsonOutputMode.RelaxedExtendedJson });
     }
 
+    /// <summary>Si el perfil de técnico de la persona todavía no está anonimizado o conserva fotos de trabajos (verificación de la eliminación, spec 039, ELI-02).</summary>
+    public async Task<bool> HasPersonalDataAsync(string sub, CancellationToken cancellationToken)
+    {
+        var f = Builders<BsonDocument>.Filter;
+        var profile = await Technicians.Find(f.Eq("usuarioId", sub)).Project(Builders<BsonDocument>.Projection.Include("_id").Include("estado")).FirstOrDefaultAsync(cancellationToken);
+        if (profile is null)
+        {
+            return false;
+        }
+
+        return profile.GetValue("estado", string.Empty).AsString != "eliminado"
+            || await database.GetCollection<BsonDocument>(WorkPhotoStore.CollectionName).Find(f.Eq("tecnicoId", profile["_id"])).Limit(1).AnyAsync(cancellationToken);
+    }
+
     /// <summary>El identificador del perfil de técnico de la persona, o <see langword="null"/> si no tiene.</summary>
     public async Task<string?> FindProfileIdAsync(string sub, CancellationToken cancellationToken)
     {

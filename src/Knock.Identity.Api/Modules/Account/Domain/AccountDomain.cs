@@ -7,6 +7,9 @@ internal static class AccountStates
 {
     public const string Active = "activa";
     public const string DeletionScheduled = "eliminacion_programada";
+
+    /// <summary>La eliminación ya se ejecutó pero falta que cada servicio confirme (spec 039, ELI-02): la cuenta es inutilizable y conserva solo el celular cifrado hasta confirmar el borrado externo.</summary>
+    public const string Deleting = "eliminando";
     public const string Deleted = "eliminada";
 }
 

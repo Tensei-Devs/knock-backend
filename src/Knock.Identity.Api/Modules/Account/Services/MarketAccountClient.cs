@@ -31,6 +31,13 @@ internal sealed class MarketAccountClient(HttpClient http, IOptions<MarketHistor
         using var response = await SendAsync(HttpMethod.Post, sub, "cancelaciones", cancellationToken);
     }
 
+    public async Task<bool> IsDeletionPendingAsync(string sub, CancellationToken cancellationToken)
+    {
+        using var response = await SendAsync(HttpMethod.Get, sub, "eliminacion/verificacion", cancellationToken);
+        var body = await ReadAsync<DeletionVerification>(response, cancellationToken);
+        return body?.Pendiente ?? throw UnavailableMarketAccountClient.Unavailable();
+    }
+
     public async Task<string> ExportJsonAsync(string sub, CancellationToken cancellationToken)
     {
         using var response = await SendAsync(HttpMethod.Get, sub, "exportacion", cancellationToken);
@@ -84,6 +91,8 @@ internal sealed class MarketAccountClient(HttpClient http, IOptions<MarketHistor
             throw UnavailableMarketAccountClient.Unavailable();
         }
     }
+
+    private sealed record DeletionVerification(bool? Pendiente);
 
     private sealed record MarketPending(int AppointmentTotal, IReadOnlyList<string>? AppointmentIds, int QuoteTotal, IReadOnlyList<string>? QuoteIds, bool VisitInProgress);
 }
