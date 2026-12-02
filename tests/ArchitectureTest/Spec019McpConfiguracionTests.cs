@@ -44,7 +44,7 @@ public sealed class Spec019McpConfiguracionTests
 
         // Una sola dirección remota: ningún otro servidor ni acceso paralelo a Jira.
         UrlsOf(text).Where(u => u.Contains("atlassian", StringComparison.OrdinalIgnoreCase) || u.Contains("jira", StringComparison.OrdinalIgnoreCase))
-            .Distinct().Should().BeEquivalentTo([AtlassianUrl]);
+            .Distinct().Should().BeEquivalentTo(AtlassianUrl);
     }
 
     [Fact]
@@ -66,10 +66,12 @@ public sealed class Spec019McpConfiguracionTests
         permission.GetProperty("atlassian_*").GetString().Should().Be("ask");
     }
 
+    private static readonly string[] _agentConfigurations = [".mcp.json", ".vscode/mcp.json", "opencode.json", ".codex/config.toml"];
+
     [Fact]
     public void EveryAgentConfiguration_PointsToTheSameAtlassianServer_CA_019_05()
     {
-        var urls = new[] { ".mcp.json", ".vscode/mcp.json", "opencode.json", ".codex/config.toml" }.Select(file => UrlsOf(Read(file)).Single(u => u.Contains("atlassian.com", StringComparison.Ordinal)));
+        var urls = _agentConfigurations.Select(file => UrlsOf(Read(file)).Single(u => u.Contains("atlassian.com", StringComparison.Ordinal)));
 
         urls.Should().AllBeEquivalentTo(AtlassianUrl);
     }
