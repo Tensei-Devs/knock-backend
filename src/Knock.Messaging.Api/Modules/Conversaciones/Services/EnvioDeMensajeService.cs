@@ -42,6 +42,16 @@ internal sealed class EnvioDeMensajeService(
             throw NotFound();
         }
 
+        // Con la otra persona eliminada la conversación es de solo lectura y no se consulta a Mercado (spec 030, ELI-C01).
+        if (conversation.PersonaEliminada)
+        {
+            throw new DomainException(
+                DomainErrorKind.Conflict,
+                "The conversation is closed.",
+                CodigosDeConversacion.ConversationClosedCode,
+                new Dictionary<string, string> { ["motivoCierre"] = CodigosDeConversacion.DeletedPersonClosureReason });
+        }
+
         var permission = await PermisoAsync(conversation, role, sub, bearerToken, cancellationToken);
         if (!permission.Abierta)
         {

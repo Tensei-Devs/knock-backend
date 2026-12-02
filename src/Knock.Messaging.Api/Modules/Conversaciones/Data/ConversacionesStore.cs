@@ -36,7 +36,9 @@ internal sealed record StoredConversation(
     int NoLeidosTecnico,
     DateTime? LeidoHastaCliente,
     DateTime? LeidoHastaTecnico,
-    DateTime CreadoEn)
+    DateTime CreadoEn,
+    bool PersonaEliminada = false,
+    string? EliminadoRol = null)
 {
     /// <summary>El rol de <paramref name="subject"/> en la conversación, o <see langword="null"/> si no participa.</summary>
     public string? RoleOf(string subject)
@@ -68,6 +70,8 @@ internal sealed class ConversacionesStore(
     public const string TechnicianListIndexName = "tecnicoUsuarioId_1_ultimoMensajeEn_-1__id_-1";
 
     private const string _idField = "_id";
+    private const string _deletedField = "personaEliminada";
+    private const string _deletedRoleField = "eliminadoRol";
     private const string _requestField = "solicitudId";
     private const string _technicianField = "tecnicoId";
     private const string _clientField = "clienteId";
@@ -186,6 +190,48 @@ internal sealed class ConversacionesStore(
         return result.ModifiedCount;
     }
 
+    public async Task<IReadOnlyList<ConversacionCerradaPorEliminacion>> CloseForDeletionAsync(string person, string? role, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var filters = Builders<BsonDocument>.Filter;
+        var roles = role is null ? [ConversacionRoles.Cliente, ConversacionRoles.Tecnico] : new[] { role };
+        var closed = new List<ConversacionCerradaPorEliminacion>();
+        foreach (var each in roles)
+        {
+            var asClient = each == ConversacionRoles.Cliente;
+            var field = asClient ? _clientField : _technicianUserField;
+            var update = Builders<BsonDocument>.Update
+                .Set("estado", ConversacionEstados.Cerrada)
+                .Set("motivoCierre", CodigosDeConversacion.DeletedPersonClosureReason)
+                .Set(_deletedField, true)
+                .Set(_deletedRoleField, each)
+                .Set("actualizadoEn", nowUtc);
+            if (!asClient)
+            {
+                // El nombre y la foto públicos del técnico eliminado ya no se guardan (ELI-C01).
+                update = update.Set("tecnicoPublico.nombre", string.Empty).Set("tecnicoPublico.fotoUrl", BsonNull.Value);
+            }
+
+            var mine = filters.Eq(field, person);
+            await Conversations.UpdateManyAsync(mine & filters.Ne(_deletedField, true), update, cancellationToken: cancellationToken);
+            var found = await Conversations.Find(mine & filters.Eq(_deletedRoleField, each), _findOptions)
+                .Project(Builders<BsonDocument>.Projection.Include(_idField).Include(_clientField).Include(_technicianUserField))
+                .ToListAsync(cancellationToken);
+            closed.AddRange(found.Select(d => new ConversacionCerradaPorEliminacion(
+                d[_idField].AsObjectId.ToString(),
+                asClient ? d[_technicianUserField].AsString : d[_clientField].AsString,
+                asClient ? ConversacionRoles.Tecnico : ConversacionRoles.Cliente)));
+        }
+
+        return closed;
+    }
+
+    public Task<bool> HasOpenForPersonAsync(string person, CancellationToken cancellationToken)
+    {
+        var filters = Builders<BsonDocument>.Filter;
+        var mine = filters.Eq(_clientField, person) | filters.Eq(_technicianUserField, person);
+        return Conversations.Find(mine & filters.Ne(_deletedField, true), _findOptions).Limit(1).AnyAsync(cancellationToken);
+    }
+
     /// <summary>
     /// Cierra las conversaciones abiertas de la solicitud cuyo técnico no es el elegido, con <c>other_quote_chosen</c> (spec 048, CA-21). No borra mensajes ni toca las ya cerradas, así que repetir el
     /// evento no cambia nada.
@@ -287,7 +333,9 @@ internal sealed class ConversacionesStore(
             document[_unreadTechnicianField].ToInt32(),
             OptionalDate(document, _readUntilClientField),
             OptionalDate(document, _readUntilTechnicianField),
-            document["creadoEn"].ToUniversalTime());
+            document["creadoEn"].ToUniversalTime(),
+            document.GetValue(_deletedField, false).ToBoolean(),
+            OptionalString(document, _deletedRoleField));
     }
 
     private static BsonDocument Write(StoredConversation c) => new()
