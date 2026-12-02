@@ -115,7 +115,20 @@ CA-01 a CA-13 con prueba; `python scripts/sdd_lint.py --trace 060` en OK; OpenAP
 - Las dudas de vigencia y de tope de apelaciones quedaron **decididas** (D-04).
 - **Duda abierta (técnica):** las pruebas de integración con el emulador de Firebase solo corren en el CI (hoy dos pruebas de Identidad lo necesitan y fallan en local).
 
+## Nota de enmienda (2026-12-01, cola de apelaciones)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (cola de apelaciones)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01 (panel en alcance). La spec define resolver una apelación (`POST /api/v1/admin/apelaciones/{id}/resolucion`) pero no cómo la encuentra el panel: las apelaciones de origen `suspension` se excluyen de REP-05 y no aparecen en ninguna lista.
+- **APE-01 (nuevo):** `GET /api/v1/admin/apelaciones` lista los reportes con apelación de origen `suspension`. Filtro `estado` (`pendiente` por omisión, `aceptada` o `rechazada`); paginación por cursor (20 por omisión, 50 como máximo); orden por antigüedad de la apelación. Cada elemento: `{ id (del reporte), estado, presentadaEn, resueltaEn?, gravedad, mismaPersona }`, sin texto de la apelación ni del reporte y sin datos de la persona. Exige `reports:resolve` y doble factor; política de límite `panel-lectura`. Errores: 401, 403, 422 (filtro inválido, sin repetir el valor), 429.
+- **APE-02:** el texto de la apelación se lee en el detalle del reporte (spec 053, enmienda del 2026-12-01, PAN-02). Las apelaciones de origen `sesion` siguen en la cola de reportes con estado `en_apelacion` y se deciden con REP-05.
+- **CA-E01:** Dadas dos apelaciones de suspensión pendientes y una resuelta, cuando el panel pide la lista sin filtro, entonces recibe solo las dos pendientes, de la más antigua a la más reciente, sin textos ni datos personales.
+- **CA-E02:** Dada una apelación marcada «misma persona» (R-05), cuando aparece en la lista, entonces trae `mismaPersona: true`.
+- **CA-E03:** Dada una persona del panel sin `reports:resolve` o sin doble factor, cuando pide la lista, entonces responde 403; con `estado=otro`, 422 con `errors.estado`.
+- **Decisiones tomadas sin consulta:** orden por antigüedad (alternativa: por gravedad, como la cola de reportes).
+- **No cambia:** la ruta pública de apelación, la resolución ni sus efectos.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-23
 - [x] Sin conflicto con la constitución
+- [x] Enmienda 2026-12-01 (cola de apelaciones) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)

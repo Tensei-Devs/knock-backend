@@ -377,6 +377,22 @@ Las pruebas citan el caso como `CA_053_NN` en el nombre (para `python scripts/sd
   - **Código sin usar:** `IssueFinalReadLinkAsync` y `FotoVerificacionStore.IssueReadLinksAsync` (SAS de lectura al blob cifrado) ya no se usan en el panel; quitarlos es una tarea aparte, junto con su prueba.
   - **Panel:** la pantalla debe guardar la imagen solo en memoria (enmienda de la spec 043 del panel, propuesta sin firma).
 
+## Nota de enmienda (2026-12-01, cola de reportes completa)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (cola de reportes completa)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-01: el panel entra en el alcance y debe completar la moderación de opiniones y la resolución de apelaciones. La auditoría del 2026-12-01 encontró que `GET /api/v1/admin/reportes` devuelve solo `id`, `motivo`, `descripcion`, `gravedad`, `estado`, `creadoEn` y `prioridad` (`ReportQueueItem`, `Modules/Moderation/Dtos/ModerationDtos.cs`): el moderador no sabe a qué solicitud, visita u opinión se refiere el reporte (spec 043 R-20, `referencia`), no ve la evidencia y no puede leer el texto de una apelación con origen `sesion`, que decide con REP-05.
+- **PAN-01 (amplía REP-04):** cada elemento de la cola agrega `referencia` (`{ tipo: "solicitud" | "visita" | "opinion", id }`, o `null` si el reporte no tiene referencia) y `apelacion` (`{ origen: "sesion" | "suspension", estado: "pendiente" | "aceptada" | "rechazada", presentadaEn }`, o `null` si no hay apelación). Ninguno lleva el texto de la apelación ni datos de las partes (R-19 no cambia).
+- **PAN-02 (REP-06, nuevo):** `GET /api/v1/admin/reportes/{id}` devuelve el detalle de un reporte: los campos de la cola, `apelacion.texto` (solo en esta respuesta) y `evidencia` (`[{ url, venceEn }]`, las imágenes de la spec 043 R-20 con el mismo tipo de enlace con que se guardaron según la spec 032; si son privadas, enlaces firmados de 5 minutos como VER-04). Exige `reports:resolve` y doble factor (spec 033). Errores: 400 identificador mal formado, 401, 403, 404 `report_not_found`, 429 (política `panel-lectura`). Cada consulta deja `reporte_consultado` en `panel_auditoria` (quién y qué reporte; nunca textos).
+- **PAN-03:** el texto de la apelación y el del reporte siguen sin aparecer en registros, auditoría ni en respuestas a las personas (spec 060 R-08); la única excepción es la respuesta de PAN-02 a quien tiene `reports:resolve`.
+- **PAN-04 (decisión de reportes de respuestas del asistente):** un reporte con `referencia.tipo = "respuesta_asistente"` (spec 043, enmienda del 2026-12-01) se decide con REP-05 registrando la gravedad y el motivo, **sin efecto sobre ninguna cuenta** (no hay persona reportada): no suspende, no oculta y no avisa a nadie más que a quien reportó (`reporte_decidido`). En el detalle (PAN-02) se muestra `referencia.texto` y `referencia.funcion`.
+- **CA-E01:** Dado un reporte con referencia a una opinión, cuando el moderador pide la cola, entonces el elemento trae `referencia { tipo: "opinion", id }` y ningún teléfono, nombre ni dirección.
+- **CA-E02:** Dado un reporte con apelación de origen `sesion`, cuando se pide su detalle con `reports:resolve` y doble factor, entonces trae `apelacion.texto` y queda un registro `reporte_consultado` sin ese texto.
+- **CA-E03:** Dada una persona del panel sin `reports:resolve` o sin doble factor, cuando pide el detalle, entonces responde 403 y no deja `reporte_consultado`.
+- **CA-E04:** Dado un reporte con evidencia, cuando se pide su detalle, entonces cada imagen trae `url` y `venceEn`, y un enlace privado deja de servir pasado su vencimiento.
+- **CA-E05:** Dado cualquier registro de la aplicación tras consultar el detalle, cuando se inspecciona, entonces no contiene el texto del reporte ni el de la apelación.
+- **Decisiones tomadas sin consulta:** (1) la evidencia se muestra en el detalle (alternativa: no mostrarla y decidir solo con el texto); (2) consultar un detalle se audita, igual que abrir las fotos de una verificación (alternativa: no auditar las lecturas); (3) el texto de la apelación solo va en el detalle y no en la cola.
+- **No cambia:** REP-05, la regla de gravedad y prioridad, ni la resolución de apelaciones de suspensión (spec 060).
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Enmienda 2026-11-24 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
@@ -384,4 +400,5 @@ Las pruebas citan el caso como `CA_053_NN` en el nombre (para `python scripts/sd
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 (rutas internas) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - [x] Enmienda 2026-11-30 (fotos descifradas) — nombre: José Julián Hernández Hernández fecha: 2026-11-30
+- [x] Enmienda 2026-12-01 (cola de reportes completa) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

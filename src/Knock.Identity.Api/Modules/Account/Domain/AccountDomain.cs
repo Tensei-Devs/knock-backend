@@ -107,6 +107,12 @@ internal static class ExportStates
     public const string Preparing = "en_preparacion";
     public const string Ready = "lista";
     public const string Expired = "vencida";
+
+    /// <summary>Aprobada por el panel pero sin efecto todavía: la cuenta tuvo actividad reciente y el número solo cambia 24 horas después de creado el caso (spec 039, SEL-03 c).</summary>
+    public const string ApprovedWaiting = "aprobada_en_espera";
+
+    /// <summary>La persona titular rechazó el caso desde su aviso: la recuperación queda invalidada y no se ejecuta (spec 039, SEL-03).</summary>
+    public const string RejectedByHolder = "rechazado_por_titular";
 }
 
 /// <summary>Resultado de pedir una exportación: una sola en curso por persona (spec 039, R-22).</summary>
@@ -123,6 +129,30 @@ internal static class RecoveryStates
     public const string Approved = "aprobada";
     public const string Rejected = "rechazada";
     public const string Expired = "vencida";
+
+    /// <summary>Aprobada por el panel pero sin efecto todavía: la cuenta tuvo actividad reciente y el número solo cambia 24 horas después de creado el caso (spec 039, SEL-03 c).</summary>
+    public const string ApprovedWaiting = "aprobada_en_espera";
+
+    /// <summary>La persona titular rechazó el caso desde su aviso: la recuperación queda invalidada y no se ejecuta (spec 039, SEL-03).</summary>
+    public const string RejectedByHolder = "rechazado_por_titular";
+}
+
+/// <summary>Resultado de que la persona titular rechace un caso de recuperación (spec 039, SEL-03).</summary>
+internal enum RecoveryRejectOutcome
+{
+    Rejected,
+    NotPending,
+    NotFound,
+}
+
+/// <summary>Reglas de tiempo de la recuperación de acceso (spec 039, SEL-03).</summary>
+internal static class RecoveryRules
+{
+    /// <summary>Ventana de «actividad reciente»: los 7 días anteriores a la creación del caso.</summary>
+    public static readonly TimeSpan RecentActivityWindow = TimeSpan.FromDays(7);
+
+    /// <summary>Con actividad reciente, la aprobación no surte efecto hasta este tiempo después de creado el caso.</summary>
+    public static readonly TimeSpan HoldWithRecentActivity = TimeSpan.FromHours(24);
 }
 
 /// <summary>Quién pide recuperar el acceso: el tipo de cuenta que dice tener (spec 039, R-21).</summary>
@@ -137,6 +167,9 @@ internal static class RecoveryTypes
 /// <summary>Caso de recuperación de acceso (spec 039, §6 <c>recuperaciones</c>): el celular nuevo se guarda protegido igual que en <c>usuarios</c>.</summary>
 internal sealed record RecoveryCase(string UserId, ProtectedPhone NewPhone, PhoneHash NewPhoneHash, string Type, DateTime CreatedAt)
 {
+    /// <summary>Si la cuenta tenía una sesión no revocada ni vencida con actividad en los 7 días anteriores a crear el caso (spec 039, SEL-03 b); el panel solo ve sí o no.</summary>
+    public bool RecentActivity { get; init; }
+
     /// <summary>Sin datos: un registro imprimiría el celular cifrado y su hash.</summary>
     public sealed override string ToString() => nameof(RecoveryCase);
 }

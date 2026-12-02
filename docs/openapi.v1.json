@@ -3321,6 +3321,158 @@
         }
       }
     },
+    "/api/v{version}/admin/opiniones/{id}": {
+      "get": {
+        "tags": [
+          "AdminReviews"
+        ],
+        "summary": "OPI-01: el detalle de la opinión (incluidas las ocultas) sin quien la escribió. Cada consulta deja `OpinionConsultada` en la bandeja, que Identidad audita como `opinion_consultada` (OPI-02).\n400 identificador mal formado; 404 `review_not_found`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReviewDetail"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReviewDetail"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReviewDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Segundos que el cliente debe esperar antes de reintentar.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/admin/opiniones/{id}/ocultar": {
       "post": {
         "tags": [
@@ -15055,6 +15207,92 @@
         },
         "description": "Ajuste de precio propuesto (201)."
       },
+      "AdminReviewDetail": {
+        "required": [
+          "id",
+          "tecnicoId",
+          "calificacion",
+          "texto",
+          "fotos",
+          "creadaEn",
+          "oculta",
+          "ocultaEn",
+          "ocultaMotivo",
+          "respuesta"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tecnicoId": {
+            "type": "string"
+          },
+          "calificacion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "texto": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminReviewPhoto"
+            }
+          },
+          "creadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "oculta": {
+            "type": "boolean"
+          },
+          "ocultaEn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "ocultaMotivo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "respuesta": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReviewAnswer"
+              }
+            ]
+          }
+        },
+        "description": "El detalle de una opinión para el panel (spec 061, OPI-01): incluye las ocultas, con el motivo; nunca el nombre, el teléfono ni el identificador de quien la escribió."
+      },
+      "AdminReviewPhoto": {
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "description": "Una foto de la opinión en el detalle del panel (spec 061, OPI-01): solo el enlace de lectura."
+      },
       "AdminTradeListResponse": {
         "required": [
           "items"
@@ -15149,7 +15387,8 @@
           "fechaHora",
           "dia",
           "hora",
-          "precio"
+          "precio",
+          "zona"
         ],
         "type": "object",
         "properties": {
@@ -15180,9 +15419,19 @@
               "string"
             ],
             "format": "int32"
+          },
+          "zona": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AgendaZone"
+              }
+            ]
           }
         },
-        "description": "Una visita de la agenda del técnico: solo lo que necesita para planear el día, sin código, dirección, nombre ni teléfono del cliente."
+        "description": "Una visita de la agenda del técnico: solo lo que necesita para planear el día, sin código, dirección, nombre ni teléfono del cliente. `Zona` es el centro de la colonia\n(AGE-01) y va siempre en la respuesta: `null` en taller o sin centro registrado (AGE-02)."
       },
       "AgendaResponse": {
         "required": [
@@ -15204,6 +15453,32 @@
             ]
           }
         }
+      },
+      "AgendaZone": {
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "type": "object",
+        "properties": {
+          "lat": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "lng": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        },
+        "description": "Zona aproximada de una visita: el centro de la colonia, nunca la dirección (spec 050, AGE-01)."
       },
       "AnswerReviewBody": {
         "required": [

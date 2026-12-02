@@ -27,3 +27,15 @@ internal sealed class AppealResolutionBodyValidator : AbstractValidator<AppealRe
             .NotEmpty().WithMessage(RequiredReason)
             .Must(AppealDecisions.IsKnown).WithMessage(FormatReason);
 }
+
+/// <summary>Formato de <c>GET /admin/apelaciones</c> (spec 060, APE-01): <c>estado</c> pendiente, aceptada o rechazada y <c>limite</c> de 1 a 50. Un valor inválido responde 422 con <c>errors.&lt;campo&gt;</c> sin repetirlo.</summary>
+internal sealed class AppealQueueQueryValidator : AbstractValidator<AppealQueueQuery>
+{
+    public const string FormatReason = "The value is not valid.";
+
+    public AppealQueueQueryValidator()
+    {
+        RuleFor(x => x.Estado).Must(value => value is AppealStates.Pending or AppealStates.Accepted or AppealStates.Rejected).WithMessage(FormatReason).When(x => x.Estado is not null);
+        RuleFor(x => x.Limite).InclusiveBetween(1, AppealQueueQuery.MaxLimit).WithMessage(FormatReason);
+    }
+}

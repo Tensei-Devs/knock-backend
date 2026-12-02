@@ -299,8 +299,17 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - **Decisión (D-E01):** al eliminar una cuenta, los mensajes del chat **no se borran de inmediato**: se conservan hasta cumplir sus 180 días (índice TTL ya existente, R-21), porque la otra parte los necesita durante una reclamación. Esto resuelve el «hueco: baja de cuenta» de §15. El aviso de privacidad lo dice tal cual.
 - No cambia código ni contratos. Alternativa descartada: borrarlos al instante, que deja a la otra persona sin su conversación.
 
+## Nota de enmienda (2026-12-01, persona eliminada)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (persona eliminada)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-02 (spec 039, ELI-04): la otra parte de una conversación debe saber que la persona ya no está disponible.
+- **ELI-C01:** al recibir `CuentaEliminada`, Mensajería marca cada conversación de esa persona como `cerrada_por_eliminacion`: queda en solo lectura (no admite mensajes nuevos, 409 `conversation_closed`), sin borrar los mensajes (se conservan hasta su plazo de 180 días, enmienda del 2026-11-29) y conserva el orden de la lista. `GET /api/v1/conversaciones` y `GET /api/v1/conversaciones/{id}` traen `personaEliminada: true`. El nombre de la persona eliminada ya no se devuelve.
+- **CA-E01:** Dada una conversación con una persona eliminada, cuando la otra intenta escribir, entonces responde 409 `conversation_closed` y el detalle trae `personaEliminada: true`.
+- **No cambia:** los mensajes ya guardados ni su plazo.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
 - [x] Enmienda 2026-11-29 (mensajes tras eliminar la cuenta) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
+- [x] Enmienda 2026-12-01 (persona eliminada) — nombre: José Julián Hernández Hernández fecha: 2026-12-01

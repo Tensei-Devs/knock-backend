@@ -32,7 +32,7 @@ internal sealed class OpinionesController(ReviewService service) : ControllerBas
     public async Task<IActionResult> List([FromRoute] TechnicianReviewsQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        return Ok(await service.ListAsync(query.Id!, query.Cursor, query.Limite, cancellationToken));
+        return Ok(await service.ListAsync(query.Id!, Subject(), query.Cursor, query.Limite, cancellationToken));
     }
 
     /// <summary>OPI-02: el cliente de una visita terminada la califica una sola vez, hasta 30 días después.</summary>

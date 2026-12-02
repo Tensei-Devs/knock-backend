@@ -69,8 +69,18 @@ No expone endpoints. Interfaces que fija: variables de Terraform (réplicas, tam
 - **Alcance de la nota del 2026-11-12:** informativa; ya decía que esta spec no cambia su contrato. No agrega reglas.
 - **Estado verificado en `origin/sprint-05`:** los secretos `avisos-key-market` y `avisos-key-identity` existen en `deploy/apps/main.tf` y cada servicio recibe el suyo; las redes conocidas de `ForwardedHeaders` (`ForwardedHeaders__KnownNetworks__0`) se fijan en el mismo archivo. La credencial entre servicios la define después la spec 056.
 
+## Nota de enmienda (2026-11-30, trazabilidad: verificación por comando de CA-04)
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-11-30» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: conciliación de trazabilidad de la rama `test/KNOCK-266-trace-reconcile-backend` (KNOCK-266). Solo documentación: no cambia código, contratos ni valores.
+- **Motivo:** `python scripts/sdd_lint.py --trace` informa estos casos sin una prueba que los nombre. CA-04 (no hay contraseñas ni llaves en el repositorio) se verifica con la búsqueda de secretos. El script acepta la marca «(comando)» en la columna Verificación de una fila de tabla, con la salida del comando como evidencia.
+- **Texto vigente:** los criterios no cambian; solo se declara cómo se verifica cada uno.
+
+| Caso | Verificación |
+|---|---|
+| CA-04 | Verificación (comando): `gitleaks detect --source . --config .gitleaks.toml`. Evidencia: Trabajo «Secretos (Gitleaks)» de la ejecución de CI de `sprint-05` https://github.com/Tensei-Devs/knock-backend/actions/runs/46348878698 (merge del PR #468, commit 2b174437): `success`. El trabajo corre `gitleaks detect --source . --config .gitleaks.toml --redact --exit-code 1` (`.github/workflows/ci-pr.yml`) y falla con cualquier hallazgo. |
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
+- [x] Enmienda 2026-11-30 (trazabilidad por comando) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

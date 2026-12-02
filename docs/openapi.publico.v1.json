@@ -5,6 +5,179 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/v{version}/admin/apelaciones": {
+      "get": {
+        "tags": [
+          "AdminApelaciones"
+        ],
+        "summary": "APE-01: las apelaciones de suspensión por estado (`pendiente` por omisión), de la más antigua a la más reciente, con cursor. Sin el texto de la apelación ni del reporte y sin datos de la persona.\n422 con `errors.estado` si el filtro no vale.",
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "description": "pendiente (default), aceptada or rechazada.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Opaque cursor returned as nextCursor by the previous page.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "description": "Page size, 1 to 50. Defaults to 20.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealQueuePage"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealQueuePage"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealQueuePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Segundos que el cliente debe esperar antes de reintentar.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/admin/apelaciones/{id}/resolucion": {
       "post": {
         "tags": [
@@ -1075,6 +1248,158 @@
         }
       }
     },
+    "/api/v{version}/admin/opiniones/{id}": {
+      "get": {
+        "tags": [
+          "AdminReviews"
+        ],
+        "summary": "OPI-01: el detalle de la opinión (incluidas las ocultas) sin quien la escribió. Cada consulta deja `OpinionConsultada` en la bandeja, que Identidad audita como `opinion_consultada` (OPI-02).\n400 identificador mal formado; 404 `review_not_found`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReviewDetail"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReviewDetail"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReviewDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Segundos que el cliente debe esperar antes de reintentar.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v{version}/admin/opiniones/{id}/mostrar": {
       "post": {
         "tags": [
@@ -1572,6 +1897,182 @@
           },
           "429": {
             "description": "Too Many Requests",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Segundos que el cliente debe esperar antes de reintentar.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/admin/reportes/{id}": {
+      "get": {
+        "tags": [
+          "AdminReportes"
+        ],
+        "summary": "REP-06 (PAN-02): el detalle de un reporte con el texto de su apelación y los enlaces de su evidencia; cada consulta queda en la auditoría como `reporte_consultado`. 400 identificador mal formado;\n404 `report_not_found`; 503 `audit_unavailable`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportDetail"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportDetail"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Segundos que el cliente debe esperar antes de reintentar.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
             "headers": {
               "X-Correlation-Id": {
                 "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
@@ -12078,6 +12579,165 @@
           },
           "429": {
             "description": "Too Many Requests",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Segundos que el cliente debe esperar antes de reintentar.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v{version}/me/recuperaciones/{id}/rechazo": {
+      "post": {
+        "tags": [
+          "MeRecuperaciones"
+        ],
+        "summary": "SEL-03. La persona titular rechaza el caso desde el aviso `recuperacion_solicitada` con su sesión: 204. 401 sin sesión; 404 `recovery_not_found` si no existe o no es suyo; 409 `recovery_not_pending` si ya\nse ejecutó, venció o se decidió. Deja `recuperacion_rechazada_por_titular` en la auditoría del panel.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "headers": {
+              "X-Correlation-Id": {
+                "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Segundos que el cliente debe esperar antes de reintentar.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
             "headers": {
               "X-Correlation-Id": {
                 "description": "Identificador de correlación de la petición (se reenvía o se genera en el gateway).",
@@ -24638,6 +25298,92 @@
         },
         "description": "Ajuste de precio propuesto (201)."
       },
+      "AdminReviewDetail": {
+        "required": [
+          "id",
+          "tecnicoId",
+          "calificacion",
+          "texto",
+          "fotos",
+          "creadaEn",
+          "oculta",
+          "ocultaEn",
+          "ocultaMotivo",
+          "respuesta"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "tecnicoId": {
+            "type": "string"
+          },
+          "calificacion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "texto": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminReviewPhoto"
+            }
+          },
+          "creadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "oculta": {
+            "type": "boolean"
+          },
+          "ocultaEn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "ocultaMotivo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "respuesta": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReviewAnswer"
+              }
+            ]
+          }
+        },
+        "description": "El detalle de una opinión para el panel (spec 061, OPI-01): incluye las ocultas, con el motivo; nunca el nombre, el teléfono ni el identificador de quien la escribió."
+      },
+      "AdminReviewPhoto": {
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "description": "Una foto de la opinión en el detalle del panel (spec 061, OPI-01): solo el enlace de lectura."
+      },
       "AdminTradeListResponse": {
         "required": [
           "items"
@@ -24732,7 +25478,8 @@
           "fechaHora",
           "dia",
           "hora",
-          "precio"
+          "precio",
+          "zona"
         ],
         "type": "object",
         "properties": {
@@ -24763,9 +25510,19 @@
               "string"
             ],
             "format": "int32"
+          },
+          "zona": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AgendaZone"
+              }
+            ]
           }
         },
-        "description": "Una visita de la agenda del técnico: solo lo que necesita para planear el día, sin código, dirección, nombre ni teléfono del cliente."
+        "description": "Una visita de la agenda del técnico: solo lo que necesita para planear el día, sin código, dirección, nombre ni teléfono del cliente. `Zona` es el centro de la colonia\n(AGE-01) y va siempre en la respuesta: `null` en taller o sin centro registrado (AGE-02)."
       },
       "AgendaResponse": {
         "required": [
@@ -24787,6 +25544,32 @@
             ]
           }
         }
+      },
+      "AgendaZone": {
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "type": "object",
+        "properties": {
+          "lat": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "lng": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        },
+        "description": "Zona aproximada de una visita: el centro de la colonia, nunca la dirección (spec 050, AGE-01)."
       },
       "AnswerReviewBody": {
         "required": [
@@ -24814,6 +25597,67 @@
           }
         },
         "description": "Cuerpo de `POST /reportes/{id}/apelacion` (spec 043, R-14): el texto de la apelación."
+      },
+      "AppealQueueItem": {
+        "required": [
+          "id",
+          "estado",
+          "presentadaEn",
+          "resueltaEn",
+          "gravedad",
+          "mismaPersona"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string"
+          },
+          "presentadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resueltaEn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "gravedad": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mismaPersona": {
+            "type": "boolean"
+          }
+        },
+        "description": "Una apelación de suspensión en la lista del panel (spec 060, APE-01): el identificador del reporte, cómo va y cuándo se presentó y se resolvió. `MismaPersona` es la marca de R-05, que se guarda al resolver:\nuna apelación pendiente trae `false`. Nunca lleva el texto de la apelación ni del reporte, ni datos de la persona."
+      },
+      "AppealQueuePage": {
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppealQueueItem"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "AppealResolutionBody": {
         "type": "object",
@@ -28396,6 +29240,26 @@
         },
         "description": "Rango sugerido por la referencia de mercado de la spec 048 (percentiles 25 a 75 de cotizaciones aceptadas, con el rango de la categoría como respaldo)."
       },
+      "RecoveryVerificationInfo": {
+        "required": [
+          "estado",
+          "verificadaEn"
+        ],
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string"
+          },
+          "verificadaEn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "Verificación de la persona técnica de un caso de recuperación: estado y fecha, nunca fotos ni biometría (spec 039, SEL-01)."
+      },
       "RefreshRequest": {
         "type": "object",
         "properties": {
@@ -28544,6 +29408,33 @@
           }
         }
       },
+      "ReportAppealView": {
+        "required": [
+          "origen",
+          "estado",
+          "presentadaEn"
+        ],
+        "type": "object",
+        "properties": {
+          "origen": {
+            "type": "string"
+          },
+          "estado": {
+            "type": "string"
+          },
+          "presentadaEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "texto": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "La apelación de un reporte en la cola (PAN-01): de dónde viene, cómo va y cuándo se presentó; sin su texto, que solo sale en el detalle."
+      },
       "ReportCreated": {
         "required": [
           "reporteId",
@@ -28617,36 +29508,18 @@
           }
         }
       },
-      "ReportPage": {
-        "required": [
-          "items",
-          "nextCursor"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReportSummary"
-            }
-          },
-          "nextCursor": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        },
-        "description": "Una página de reportes propios; `NextCursor` falta en la última."
-      },
-      "ReportQueueItem": {
+      "ReportDetail": {
         "required": [
           "id",
           "motivo",
           "descripcion",
           "gravedad",
           "estado",
-          "creadoEn"
+          "creadoEn",
+          "prioridad",
+          "referencia",
+          "apelacion",
+          "evidencia"
         ],
         "type": "object",
         "properties": {
@@ -28677,9 +29550,139 @@
               "null",
               "string"
             ]
+          },
+          "referencia": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReportReferenceView"
+              }
+            ]
+          },
+          "apelacion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReportAppealView"
+              }
+            ]
+          },
+          "evidencia": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportEvidenceLink"
+            }
           }
         },
-        "description": "Una fila de la cola de reportes: motivo y texto, nunca teléfono ni dirección (R-19)."
+        "description": "El detalle de un reporte (spec 053, PAN-02): los campos de la cola, el texto de la apelación y la evidencia con enlaces. Solo lo ve quien tiene `reports:resolve` con doble factor."
+      },
+      "ReportEvidenceLink": {
+        "required": [
+          "url",
+          "venceEn"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "venceEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "Una imagen de evidencia del reporte: su enlace y cuándo deja de servir (PAN-02)."
+      },
+      "ReportPage": {
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportSummary"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Una página de reportes propios; `NextCursor` falta en la última."
+      },
+      "ReportQueueItem": {
+        "required": [
+          "id",
+          "motivo",
+          "descripcion",
+          "gravedad",
+          "estado",
+          "creadoEn",
+          "prioridad",
+          "referencia",
+          "apelacion"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "gravedad": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "estado": {
+            "type": "string"
+          },
+          "creadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "prioridad": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "referencia": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReportReferenceView"
+              }
+            ]
+          },
+          "apelacion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReportAppealView"
+              }
+            ]
+          }
+        },
+        "description": "Una fila de la cola de reportes: motivo y texto, nunca teléfono ni dirección (R-19), con su referencia y su apelación, o `null` si no tiene (PAN-01)."
       },
       "ReportQueuePage": {
         "required": [
@@ -28716,9 +29719,53 @@
               "null",
               "string"
             ]
+          },
+          "texto": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Solo con `respuesta_asistente` (spec 043, REP-IA-01): la respuesta mostrada, de 1 a 4000 caracteres."
+          },
+          "funcion": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Solo con `respuesta_asistente` (REP-IA-01): `asistente`, `resumen`, `borrador`, `rango`, `bitacora` o `sugerencia_oficio`."
           }
         },
         "description": "La referencia opcional de un reporte: de qué solicitud, visita u opinión viene (spec 043, R-20)."
+      },
+      "ReportReferenceView": {
+        "required": [
+          "tipo"
+        ],
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string"
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "texto": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "funcion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A qué se refiere un reporte (spec 053, PAN-01; spec 043, R-20): `solicitud`, `visita` u `opinion` con su identificador, o `respuesta_asistente` sin identificador. `Texto` y `Funcion` solo van\nen el detalle de un reporte de una respuesta del asistente (PAN-02 y PAN-04)."
       },
       "ReportSummary": {
         "required": [
@@ -31008,8 +32055,32 @@
             "items": {
               "$ref": "#/components/schemas/VerificationPhotoLink"
             }
+          },
+          "actividadReciente": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "verificacion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RecoveryVerificationInfo"
+              }
+            ]
+          },
+          "ejecutaDespuesDe": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
-        }
+        },
+        "description": "Detalle de una verificación o de un caso de recuperación. Un caso de recuperación no trae fotos; trae `ActividadReciente` (sí o no, sin fechas ni dispositivos), la verificación de la persona técnica y, si espera\nsus 24 horas, `EjecutaDespuesDe` (spec 039, SEL-01 y SEL-03)."
       },
       "VerificationPhotoLink": {
         "required": [
@@ -31881,6 +32952,9 @@
     },
     {
       "name": "MePreferenciasAvisos"
+    },
+    {
+      "name": "MeRecuperaciones"
     },
     {
       "name": "MeSesiones"

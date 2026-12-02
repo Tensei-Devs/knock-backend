@@ -21,7 +21,7 @@ public sealed partial class Spec054SinDestinoArquitecturaTests
     private static readonly string[] _specList =
     [
         "SolicitudCreada", "CotizacionRechazada", "CotizacionRetirada", "VisitaConfirmada", "VisitaEnCurso", "VisitaBloqueada",
-        "VisitaCerrada", "AvisoConfianzaPreparado", "PermisoFotosCambiado", "OpinionCreada", "OpinionRespondida", "PeriodoDeOpinionCerrado",
+        "VisitaCerrada", "AvisoConfianzaPreparado", "PermisoFotosCambiado", "OpinionRespondida", "PeriodoDeOpinionCerrado",
     ];
 
     /// <summary>Parámetros que solo reenvían un tipo resuelto en otro punto de escritura que esta prueba también lee.</summary>

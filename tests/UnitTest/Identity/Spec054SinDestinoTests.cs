@@ -27,6 +27,7 @@ public sealed class Spec054SinDestinoTests
         { "ReporteDecidido", "messaging", ["usuarioId", "reporteId"] },
         { "exportacion_lista", "messaging", ["usuarioId", "recurso"] },
         { "sesion_revocada", "messaging", ["sid"] },
+        { "recuperacion_solicitada", "messaging", ["usuarioId", "recurso"] },
         { "ApelacionResuelta", "identity", ["reporteId"] },
     };
 

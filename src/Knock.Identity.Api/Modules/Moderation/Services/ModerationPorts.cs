@@ -42,6 +42,25 @@ internal sealed class NoVerificationBlobs : IVerificationBlobPurger
     public Task PurgeBlobsAsync(string verificationId, CancellationToken cancellationToken) => Task.CompletedTask;
 }
 
+/// <summary>
+/// Enlaces de lectura de la evidencia de un reporte (spec 053, PAN-02; spec 043, R-20): para cada imagen, su enlace y cuándo vence (de 5 minutos si la imagen es privada, spec 032, R-16). Quien emite el
+/// enlace lo registra como acceso.
+/// </summary>
+internal interface IReportEvidenceLinks
+{
+    Task<IReadOnlyList<ReportEvidenceLink>> CreateAsync(IReadOnlyList<string> evidenceIds, string requesterSub, CancellationToken cancellationToken);
+}
+
+/// <summary>
+/// Sin una vía hacia las imágenes de la evidencia no hay enlaces que entregar: el detalle trae la lista vacía y no inventa ninguno. Las imágenes de un reporte se guardan hoy como identificadores de 24
+/// hexadecimales que Mercado, dueño del almacenamiento de imágenes (spec 032), no conoce; mientras una spec no fije cómo se suben y se leen, ninguna implementación real reemplaza a esta.
+/// </summary>
+internal sealed class NoReportEvidenceLinks : IReportEvidenceLinks
+{
+    public Task<IReadOnlyList<ReportEvidenceLink>> CreateAsync(IReadOnlyList<string> evidenceIds, string requesterSub, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<ReportEvidenceLink>>([]);
+}
+
 /// <summary>Resultado de decidir una recuperación de acceso (spec 039).</summary>
 internal enum RecoveryDecisionOutcome
 {
@@ -61,6 +80,32 @@ internal interface IAccessRecoveryReviews
     Task<IReadOnlyList<QueuedVerification>> ListAsync(string state, DateTime from, DateTime to, ReviewCursor? after, int take, CancellationToken cancellationToken);
 
     Task<RecoveryDecisionOutcome> DecideAsync(ObjectId id, bool approved, string deciderSub, Func<StoreTransaction, Task> writeAudit, CancellationToken cancellationToken);
+}
+
+/// <summary>El caso de recuperación tal como lo abre el panel (spec 053, VER-04; spec 039, SEL-01 y SEL-03): sin fotos, sin biometría y sin el número nuevo.</summary>
+internal sealed record RecoveryDetailRecord(
+    ObjectId Id,
+    string OwnerSub,
+    string AccountType,
+    string State,
+    DateTime CreatedAt,
+    bool RecentActivity,
+    string? VerificationState,
+    DateTime? VerifiedAt,
+    DateTime? ExecuteAfter);
+
+/// <summary>Lectura de un caso de recuperación para abrirlo en el panel (spec 039, SEL-01 y SEL-03).</summary>
+internal interface IAccessRecoveryDetails
+{
+    /// <summary><see langword="null"/> si no existe un caso con ese identificador.</summary>
+    Task<RecoveryDetailRecord?> FindDetailAsync(ObjectId id, CancellationToken cancellationToken);
+}
+
+/// <summary>Ejecuta las recuperaciones aprobadas que esperan sus 24 horas (spec 039, SEL-03 c; tarea <c>EjecutarRecuperacion</c> de la spec 054).</summary>
+internal interface IRecoveryExecution
+{
+    /// <summary><see langword="true"/> si cambió el número y cerró las sesiones; <see langword="false"/> si el caso ya no espera (lo rechazó el titular, venció o ya se ejecutó) o su plazo no se cumple.</summary>
+    Task<bool> ExecuteWaitingAsync(ObjectId id, CancellationToken cancellationToken);
 }
 
 /// <summary>Sin la spec 039 la cola de recuperaciones está vacía y ningún identificador es una recuperación.</summary>
@@ -93,8 +138,8 @@ internal sealed class NoRecoverySessionClosures : IRecoverySessionClosures
     public Task RetryCancellationAsync(IReadOnlyList<string> sessionIds, CancellationToken cancellationToken) => Task.CompletedTask;
 }
 
-/// <summary>Lo que se decidió sobre un reporte, con los identificadores que necesitan los efectos y nada más (sin textos ni datos de las personas).</summary>
-internal sealed record ReportDecisionApplied(string ReportId, string Severity, string Response, string ReporterId, string ReportedId, string DeciderSub);
+/// <summary>Lo que se decidió sobre un reporte, con los identificadores (<c>ReportedId</c> es nulo en un reporte de una respuesta del asistente: sin persona reportada, spec 053 PAN-04) que necesitan los efectos y nada más (sin textos ni datos de las personas).</summary>
+internal sealed record ReportDecisionApplied(string ReportId, string Severity, string Response, string ReporterId, string? ReportedId, string DeciderSub);
 
 /// <summary>
 /// La respuesta de la gravedad (spec 053, R-20): suspensión preventiva (spec 059), ocultar al técnico, advertencia o mediación, y los avisos a las dos partes sin datos de la otra (specs 054 y 037).

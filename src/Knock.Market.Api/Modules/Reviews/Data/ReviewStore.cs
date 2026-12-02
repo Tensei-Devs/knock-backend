@@ -41,12 +41,28 @@ internal sealed record NewReview(
     string Moderation,
     bool SaveAsTrusted);
 
+/// <summary>La opinión tal como la lee el panel (spec 061, OPI-01): sin quien la escribió.</summary>
+internal sealed record StoredReviewDetail(
+    ObjectId Id,
+    ObjectId TechnicianId,
+    int Stars,
+    string? Comment,
+    IReadOnlyList<string> PhotoIds,
+    DateTime CreatedAtUtc,
+    bool Hidden,
+    DateTime? HiddenAtUtc,
+    string? HiddenReason,
+    ReviewAnswer? Answer);
+
 /// <summary>Acceso a MongoDB de las opiniones (spec 051): colección <c>opiniones</c>, la reputación en <c>tecnicos</c> y el cierre en <c>visitas</c> y <c>solicitudes</c> de la misma base.</summary>
 internal interface IReviewStore
 {
     Task<ReviewVisit?> FindVisitAsync(ObjectId visitId, CancellationToken cancellationToken);
 
     Task<bool> IsTechnicianVisibleAsync(ObjectId technicianId, CancellationToken cancellationToken);
+
+    /// <summary><c>usuarioId</c> de la cuenta dueña del perfil <paramref name="technicianId"/>, o <see langword="null"/> si el perfil no existe o ya no tiene cuenta (spec 043, enmienda 2026-12-01, BLQ-02).</summary>
+    Task<string?> FindTechnicianOwnerAsync(ObjectId technicianId, CancellationToken cancellationToken);
 
     /// <summary>Marca <c>anonimizada</c> las opiniones que escribió esa cuenta (spec 039, R-25). Repetirlo no cambia nada.</summary>
     Task AnonymizeByAuthorAsync(string clientId, CancellationToken cancellationToken);
@@ -68,6 +84,12 @@ internal interface IReviewStore
     Task<ReviewModerationResult> SetHiddenAsync(ObjectId id, bool hidden, string? reason, string moderatorId, DateTime nowUtc, CancellationToken cancellationToken);
 
     Task<ReviewPage> ListAsync(ObjectId technicianId, (DateTime CreatedAtUtc, ObjectId Id)? cursor, int limit, CancellationToken cancellationToken);
+
+    /// <summary>La opinión completa para el panel, oculta o no (spec 061, OPI-01); <see langword="null"/> si no existe.</summary>
+    Task<StoredReviewDetail?> FindDetailAsync(ObjectId id, CancellationToken cancellationToken);
+
+    /// <summary>Escribe <c>OpinionConsultada</c> en la bandeja (spec 061, OPI-02): quién abrió el detalle de qué opinión, sin ningún dato de la opinión. Cada consulta escribe un evento propio.</summary>
+    Task RecordViewedAsync(ObjectId id, ObjectId technicianId, string moderatorId, DateTime nowUtc, CancellationToken cancellationToken);
 
     /// <summary>Marca que el plazo de 30 días de la visita terminó sin opinión y escribe el evento; repetirlo no hace nada.</summary>
     Task CloseOpinionPeriodAsync(ObjectId visitId, DateTime nowUtc, CancellationToken cancellationToken);
@@ -107,6 +129,48 @@ internal sealed class ReviewStore(
     {
         var filters = Builders<BsonDocument>.Filter;
         return Technicians.Find(filters.Eq(_id, technicianId) & filters.Eq("oculto", false) & filters.Eq("estado", "activo"), _find).Limit(1).AnyAsync(cancellationToken);
+    }
+
+    public async Task<StoredReviewDetail?> FindDetailAsync(ObjectId id, CancellationToken cancellationToken)
+    {
+        var d = await Reviews.Find(Builders<BsonDocument>.Filter.Eq(_id, id), _find).FirstOrDefaultAsync(cancellationToken);
+        if (d is null)
+        {
+            return null;
+        }
+
+        return new StoredReviewDetail(
+            id,
+            d[_technician].AsObjectId,
+            d[_stars].ToInt32(),
+            d.TryGetValue("comentario", out var comment) && comment.IsString ? comment.AsString : null,
+            [.. d.GetValue("fotos", new BsonArray()).AsBsonArray.Where(x => x.IsString).Select(x => x.AsString)],
+            d[_created].ToUniversalTime(),
+            d.GetValue("oculta", false).AsBoolean,
+            d.TryGetValue("ocultaEn", out var hiddenAt) && hiddenAt.IsBsonDateTime ? hiddenAt.ToUniversalTime() : null,
+            d.TryGetValue("ocultaMotivo", out var reason) && reason.IsString ? reason.AsString : null,
+            d.TryGetValue("respuesta", out var r) && r.IsBsonDocument ? new ReviewAnswer(r["texto"].AsString, r["fecha"].ToUniversalTime()) : null);
+    }
+
+    public async Task RecordViewedAsync(ObjectId id, ObjectId technicianId, string moderatorId, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var data = new BsonDocument
+        {
+            { "opinionId", id.ToString() },
+            { _technician, technicianId.ToString() },
+            { "accion", ReviewRules.ViewedAction },
+            { "porId", moderatorId },
+        };
+        await database.GetCollection<BsonDocument>("outbox").InsertOneAsync(
+            DocumentoDeBandeja.Nuevo($"{ReviewRules.ViewedEvent}:{ObjectId.GenerateNewId()}", ReviewRules.ViewedEvent, id.ToString(), data, nowUtc),
+            cancellationToken: cancellationToken);
+        DocumentoDeBandeja.Escrito(ReviewRules.ViewedEvent);
+    }
+
+    public async Task<string?> FindTechnicianOwnerAsync(ObjectId technicianId, CancellationToken cancellationToken)
+    {
+        var d = await Technicians.Find(Builders<BsonDocument>.Filter.Eq(_id, technicianId), _find).Project(Builders<BsonDocument>.Projection.Include("usuarioId")).FirstOrDefaultAsync(cancellationToken);
+        return d is not null && d.TryGetValue("usuarioId", out var owner) && owner.IsString ? owner.AsString : null;
     }
 
     public async Task<ObjectId?> FindTechnicianByUserAsync(string sub, CancellationToken cancellationToken)
@@ -177,7 +241,9 @@ internal sealed class ReviewStore(
                 }
 
                 await RecalculateAsync(transaction, review.TechnicianId, token);
-                await AddEventAsync(transaction, ReviewRules.CreatedEvent, id.ToString(), review.VisitId, review.TechnicianId, nowUtc, token);
+                var owner = await Technicians.Find(transaction, Builders<BsonDocument>.Filter.Eq(_id, review.TechnicianId), _find).Project(Builders<BsonDocument>.Projection.Include("usuarioId")).FirstOrDefaultAsync(token);
+                var ownerUserId = owner is not null && owner.TryGetValue("usuarioId", out var user) && user.IsString ? user.AsString : null;
+                await AddEventAsync(transaction, ReviewRules.CreatedEvent, id.ToString(), review.VisitId, review.TechnicianId, nowUtc, token, ownerUserId);
                 return id;
             }, cancellationToken: cancellationToken);
         }
@@ -375,7 +441,7 @@ internal sealed class ReviewStore(
     }
 
     /// <summary>Buzón de salida en la misma transacción; el evento solo lleva identificadores (R-19).</summary>
-    private async Task AddEventAsync(IClientSessionHandle session, string type, string aggregateId, ObjectId? visitId, ObjectId? technicianId, DateTime nowUtc, CancellationToken cancellationToken)
+    private async Task AddEventAsync(IClientSessionHandle session, string type, string aggregateId, ObjectId? visitId, ObjectId? technicianId, DateTime nowUtc, CancellationToken cancellationToken, string? technicianUserId = null)
     {
         var data = new BsonDocument();
         if (visitId is not null)
@@ -386,6 +452,12 @@ internal sealed class ReviewStore(
         if (technicianId is not null)
         {
             data.Add(_technician, technicianId.Value.ToString());
+        }
+
+        if (technicianUserId is not null)
+        {
+            // Solo identificadores: el aviso de opinión nueva (spec 051, AVI-01) necesita a quién entregarlo, nunca la calificación ni el texto.
+            data.Add("tecnicoUsuarioId", technicianUserId);
         }
 
         await database.GetCollection<BsonDocument>("outbox").InsertOneAsync(session, DocumentoDeBandeja.Nuevo($"{type}:{aggregateId}", type, aggregateId, data, nowUtc), cancellationToken: cancellationToken);

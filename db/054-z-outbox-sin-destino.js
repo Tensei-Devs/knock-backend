@@ -34,7 +34,7 @@ const sinDestinoGrupos = [
     base: sinDestinoMarket,
     tipos: [
       "SolicitudCreada", "CotizacionRechazada", "CotizacionRetirada", "VisitaConfirmada", "VisitaEnCurso", "VisitaBloqueada", "VisitaCerrada",
-      "AvisoConfianzaPreparado", "PermisoFotosCambiado", "OpinionCreada", "OpinionRespondida", "PeriodoDeOpinionCerrado",
+      "AvisoConfianzaPreparado", "PermisoFotosCambiado", "OpinionRespondida", "PeriodoDeOpinionCerrado",
     ],
     estados: ["pendiente", "en_proceso"],
     extra: {},
