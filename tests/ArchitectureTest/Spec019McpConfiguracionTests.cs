@@ -10,9 +10,9 @@ namespace Knock.ArchitectureTest;
 /// </summary>
 public sealed class Spec019McpConfiguracionTests
 {
-    private const string AtlassianUrl = "https://mcp.atlassian.com/v2/mcp";
+    private const string _atlassianUrl = "https://mcp.atlassian.com/v2/mcp";
 
-    private static readonly string[] WriteTools =
+    private static readonly string[] _writeTools =
     [
         "addCommentToJiraIssue", "addWorklogToJiraIssue", "createJiraIssue", "editJiraIssue", "transitionJiraIssue",
         "createIssueLink", "createConfluencePage", "createConfluenceFooterComment", "createConfluenceInlineComment",
@@ -20,9 +20,9 @@ public sealed class Spec019McpConfiguracionTests
         "createCompassCustomFieldDefinition", "addTeamworkGraphContext",
     ];
 
-    private static readonly char[] UrlSeparators = ['"', '\'', ' ', '\n', '\r', ',', ']'];
+    private static readonly char[] _urlSeparators = ['"', '\'', ' ', '\n', '\r', ',', ']'];
 
-    private static readonly string[] SecretMarkers = ["headers", "Authorization", "bearer_token", "env", "token", "apiKey"];
+    private static readonly string[] _secretMarkers = ["headers", "Authorization", "bearer_token", "env", "token", "apiKey"];
 
     [Theory]
     [InlineData(".mcp.json")]
@@ -36,15 +36,15 @@ public sealed class Spec019McpConfiguracionTests
             ? text[text.IndexOf("[mcp_servers.atlassian]", StringComparison.Ordinal)..]
             : text;
 
-        atlassian.Should().Contain(AtlassianUrl);
-        foreach (var marker in SecretMarkers)
+        atlassian.Should().Contain(_atlassianUrl);
+        foreach (var marker in _secretMarkers)
         {
             atlassian.Should().NotContainEquivalentOf($"\"{marker}\"").And.NotContainEquivalentOf($"{marker} =");
         }
 
         // Una sola dirección remota: ningún otro servidor ni acceso paralelo a Jira.
         UrlsOf(text).Where(u => u.Contains("atlassian", StringComparison.OrdinalIgnoreCase) || u.Contains("jira", StringComparison.OrdinalIgnoreCase))
-            .Distinct().Should().BeEquivalentTo(AtlassianUrl);
+            .Distinct().Should().BeEquivalentTo(_atlassianUrl);
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class Spec019McpConfiguracionTests
         var enabled = codex.Split('\n').Single(l => l.StartsWith("enabled_tools", StringComparison.Ordinal));
         var disabled = codex.Split('\n').Single(l => l.StartsWith("disabled_tools", StringComparison.Ordinal));
 
-        foreach (var tool in WriteTools)
+        foreach (var tool in _writeTools)
         {
             permission.GetProperty($"atlassian_{tool}").GetString().Should().Be("deny", tool);
             disabled.Should().Contain($"\"{tool}\"");
@@ -73,7 +73,7 @@ public sealed class Spec019McpConfiguracionTests
     {
         var urls = _agentConfigurations.Select(file => UrlsOf(Read(file)).Single(u => u.Contains("atlassian.com", StringComparison.Ordinal)));
 
-        urls.Should().AllBeEquivalentTo(AtlassianUrl);
+        urls.Should().AllBeEquivalentTo(_atlassianUrl);
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public sealed class Spec019McpConfiguracionTests
     }
 
     private static IEnumerable<string> UrlsOf(string text) =>
-        text.Split(UrlSeparators, StringSplitOptions.RemoveEmptyEntries)
+        text.Split(_urlSeparators, StringSplitOptions.RemoveEmptyEntries)
             .Where(token => token.StartsWith("https://", StringComparison.Ordinal) || token.StartsWith("http://", StringComparison.Ordinal));
 
     private static string Read(string relative)
