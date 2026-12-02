@@ -140,6 +140,18 @@ public sealed class Spec039VerificarEliminacionesTests
     }
 
     [Fact]
+    public async Task TheCompleteDeletionRemovesTheFirebaseUserBeforeThePhoneAndIsNotCompletedEarlier_CA_039_E07()
+    {
+        var rig = new Rig();
+
+        await rig.RunAfterAsync(TimeSpan.FromMinutes(15));
+
+        rig.Firebase.Calls.Should().Equal(_sub);
+        rig.Store.PhonesRemoved.Should().Equal(_userId);
+        rig.Store.Accounts.Single().State.Should().Be("eliminando", "la eliminación no se completa antes de que Mercado y Mensajería confirmen");
+    }
+
+    [Fact]
     public async Task WhenFirebaseIsNotConfirmedTheEncryptedPhoneIsKept_CA_039_E08()
     {
         var rig = new Rig();
@@ -182,7 +194,13 @@ public sealed class Spec039VerificarEliminacionesTests
 
         public bool IsAvailable { get; set; } = true;
 
-        public Task<bool> EraseAsync(AccountSnapshot account, CancellationToken cancellationToken) => Task.FromResult(Result);
+        public List<string> Calls { get; } = [];
+
+        public Task<bool> EraseAsync(AccountSnapshot account, CancellationToken cancellationToken)
+        {
+            Calls.Add(account.Sub);
+            return Task.FromResult(Result);
+        }
     }
 
     internal sealed class RecordingLogger<T> : ILogger<T>

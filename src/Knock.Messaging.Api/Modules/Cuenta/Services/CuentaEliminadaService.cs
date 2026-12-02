@@ -1,9 +1,6 @@
 using Knock.Contracts.Accounts;
 using Knock.Messaging.Api.Modules.Avisos;
-using Knock.Messaging.Api.Modules.Avisos.Domain;
-using Knock.Messaging.Api.Modules.Avisos.Push;
 using Knock.Messaging.Api.Modules.Conversaciones;
-using Knock.Messaging.Api.Modules.Conversaciones.Domain;
 
 namespace Knock.Messaging.Api.Modules.Cuenta.Services;
 
@@ -12,25 +9,25 @@ namespace Knock.Messaging.Api.Modules.Cuenta.Services;
 /// parte, borrar los dispositivos, los avisos y las preferencias de la persona y responder la verificación. El aviso a la otra parte usa el mismo <c>eventoId</c> que el de Mercado
 /// (<see cref="AvisoNoDisponible.EventId"/>, un resumen opaco de la pareja), así que quien lo recibe de las dos fuentes lo ve una sola vez. Cada paso es idempotente: repetir el evento no cambia nada.
 /// </summary>
-internal sealed class CuentaEliminadaService(IAvisosApi notices, IConversacionesApi conversations, DespachadorDeAvisos dispatcher, TimeProvider clock)
+internal sealed class CuentaEliminadaService(IAvisosApi notices, IConversacionesApi conversations, TimeProvider clock)
 {
     public async Task EraseAsync(string person, CancellationToken cancellationToken)
     {
-        await CloseConversationsAsync(person, null, cancellationToken);
+        await CloseConversationsAsync(person, onlyAsTechnician: false, cancellationToken);
         await notices.ErasePersonAsync(person, cancellationToken);
     }
 
     /// <summary>
-    /// Cierra las conversaciones de <paramref name="person"/> en el rol indicado (los dos si es <see langword="null"/>) y avisa a la otra parte con texto fijo: <c>tecnico_no_disponible</c> si quien se va era el técnico,
-    /// <c>cuenta_no_disponible</c> si era el cliente (spec 039, ELI-04).
+    /// Cierra las conversaciones de <paramref name="person"/> (solo las de técnico si <paramref name="onlyAsTechnician"/>) y avisa a la otra parte con texto fijo: <c>tecnico_no_disponible</c> si quien se va era el
+    /// técnico, <c>cuenta_no_disponible</c> si era el cliente (spec 039, ELI-04).
     /// </summary>
-    public async Task CloseConversationsAsync(string person, string? role, CancellationToken cancellationToken)
+    public async Task CloseConversationsAsync(string person, bool onlyAsTechnician, CancellationToken cancellationToken)
     {
-        var closed = await conversations.CloseForDeletionAsync(person, role, clock.GetUtcNow().UtcDateTime, cancellationToken);
+        var closed = await conversations.CloseForDeletionAsync(person, onlyAsTechnician, clock.GetUtcNow().UtcDateTime, cancellationToken);
         foreach (var conversation in closed)
         {
-            var notice = conversation.ContraparteRol == ConversacionRoles.Cliente ? AvisoRules.TechnicianUnavailableEvent : AvisoRules.AccountUnavailableEvent;
-            await dispatcher.DispatchAsync(new AvisoEvent(NoticeId(person, conversation.ContraparteId), notice, conversation.ContraparteId, conversation.ConversacionId, null, conversation.ContraparteRol), cancellationToken);
+            await notices.NotifyUnavailableAsync(
+                NoticeId(person, conversation.ContraparteId), conversation.ContraparteId, conversation.ContraparteRol, conversation.ConversacionId, conversation.PersonaEraTecnico, cancellationToken);
         }
     }
 

@@ -18,7 +18,8 @@ internal static class AvisosDataExtensions
             provider.GetRequiredService<ILogger<DeviceTokens>>()));
         services.AddSingleton<IAvisosEnApp>(provider => new AvisosEnAppStore(provider.GetRequiredKeyedService<IMongoDatabase>(DataExtensions.DatabaseKey)));
         services.AddSingleton<IPreferenciasDeAvisos>(provider => new PreferenciasDeAvisosStore(provider.GetRequiredKeyedService<IMongoDatabase>(DataExtensions.DatabaseKey), provider.GetRequiredService<TimeProvider>()));
-        services.AddSingleton<IAvisosApi>(provider => new AvisosDePersonaStore(provider.GetRequiredKeyedService<IMongoDatabase>(DataExtensions.DatabaseKey)));
+        services.AddSingleton<IAvisosDePersona>(provider => new AvisosDePersonaStore(provider.GetRequiredKeyedService<IMongoDatabase>(DataExtensions.DatabaseKey)));
+        services.AddSingleton<IAvisosApi, AvisosApi>();
         services.AddSingleton<IPresenceReader, RedisPresenceReader>();
         return services;
     }

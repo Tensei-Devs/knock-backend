@@ -1,6 +1,5 @@
 using Asp.Versioning;
 using Knock.Messaging.Api.Hosting;
-using Knock.Messaging.Api.Modules.Conversaciones.Domain;
 using Knock.Messaging.Api.Modules.Cuenta.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -36,7 +35,7 @@ internal sealed class InternoTecnicoController(CuentaEliminadaService service) :
                 extensions: new Dictionary<string, object?> { ["code"] = InternalNoticeAuthentication.ServiceNotAllowedCode });
         }
 
-        await service.CloseConversationsAsync(usuarioId, ConversacionRoles.Tecnico, cancellationToken);
+        await service.CloseConversationsAsync(usuarioId, onlyAsTechnician: true, cancellationToken);
         return Accepted();
     }
 }

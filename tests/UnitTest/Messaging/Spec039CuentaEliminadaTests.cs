@@ -5,7 +5,9 @@ using AvisoEnApp = messaging::Knock.Messaging.Api.Modules.Avisos.Push.AvisoEnApp
 using ConversacionCerradaPorEliminacion = messaging::Knock.Messaging.Api.Modules.Conversaciones.ConversacionCerradaPorEliminacion;
 using CuentaEliminadaService = messaging::Knock.Messaging.Api.Modules.Cuenta.Services.CuentaEliminadaService;
 using DespachadorDeAvisos = messaging::Knock.Messaging.Api.Modules.Avisos.Push.DespachadorDeAvisos;
-using IAvisosApi = messaging::Knock.Messaging.Api.Modules.Avisos.IAvisosApi;
+using AvisosApi = messaging::Knock.Messaging.Api.Modules.Avisos.Services.AvisosApi;
+using IAvisosDePersona = messaging::Knock.Messaging.Api.Modules.Avisos.IAvisosDePersona;
+using IPreferenciasDeAvisos = messaging::Knock.Messaging.Api.Modules.Avisos.Push.IPreferenciasDeAvisos;
 using IAvisosEnApp = messaging::Knock.Messaging.Api.Modules.Avisos.Push.IAvisosEnApp;
 using IConversacionesApi = messaging::Knock.Messaging.Api.Modules.Conversaciones.IConversacionesApi;
 using PushOptions = messaging::Knock.Messaging.Api.Modules.Avisos.Push.PushOptions;
@@ -33,7 +35,7 @@ public sealed class Spec039CuentaEliminadaTests
     public async Task Erase_Repeated_DoesNotDuplicateTheNoticeToTheCounterpart_CA_039_E06()
     {
         var harness = new Harness(["tech"]);
-        harness.Conversations.Closed.Add(new ConversacionCerradaPorEliminacion(_conversation, "client", "cliente"));
+        harness.Conversations.Closed.Add(new ConversacionCerradaPorEliminacion(_conversation, "client", "cliente", true));
 
         await harness.Service.EraseAsync("tech", CancellationToken.None);
         await harness.Service.EraseAsync("tech", CancellationToken.None);
@@ -48,7 +50,7 @@ public sealed class Spec039CuentaEliminadaTests
     public async Task Erase_NoticesTheCounterpartWithFixedTextAndNoName_CA_039_E04(string counterpartRole, string notice, string text)
     {
         var harness = new Harness(["gone"]);
-        harness.Conversations.Closed.Add(new ConversacionCerradaPorEliminacion(_conversation, "other", counterpartRole));
+        harness.Conversations.Closed.Add(new ConversacionCerradaPorEliminacion(_conversation, "other", counterpartRole, counterpartRole == "cliente"));
 
         await harness.Service.EraseAsync("gone", CancellationToken.None);
 
@@ -76,9 +78,8 @@ public sealed class Spec039CuentaEliminadaTests
             Notices = new FakeNotices(peopleWithNotices);
             Conversations = new FakeConversations(this);
             Service = new CuentaEliminadaService(
-                Notices,
+                new AvisosApi(Notices, new DespachadorDeAvisos(new PushOptions(false), null!, null!, null!, null!, InApp, new FakePreferences(), TimeProvider.System)),
                 Conversations,
-                new DespachadorDeAvisos(new PushOptions(false), null!, null!, null!, null!, InApp, null!, TimeProvider.System),
                 TimeProvider.System);
         }
 
@@ -93,7 +94,7 @@ public sealed class Spec039CuentaEliminadaTests
         public CuentaEliminadaService Service { get; }
     }
 
-    private sealed class FakeNotices(string[] people) : IAvisosApi
+    private sealed class FakeNotices(string[] people) : IAvisosDePersona
     {
         private readonly HashSet<string> _people = [.. people];
 
@@ -106,13 +107,18 @@ public sealed class Spec039CuentaEliminadaTests
         public Task<bool> HasPersonDataAsync(string person, CancellationToken cancellationToken) => Task.FromResult(_people.Contains(person));
     }
 
+    private sealed class FakePreferences : IPreferenciasDeAvisos
+    {
+        public Task<bool> IsEnabledAsync(string person, string category, CancellationToken cancellationToken) => Task.FromResult(true);
+    }
+
     private sealed class FakeConversations(Harness owner) : IConversacionesApi
     {
         public List<ConversacionCerradaPorEliminacion> Closed { get; } = [];
 
         public Task<long> CloseForBlockAsync(string personA, string personB, DateTime nowUtc, CancellationToken cancellationToken) => Task.FromResult(0L);
 
-        public Task<IReadOnlyList<ConversacionCerradaPorEliminacion>> CloseForDeletionAsync(string person, string? role, DateTime nowUtc, CancellationToken cancellationToken)
+        public Task<IReadOnlyList<ConversacionCerradaPorEliminacion>> CloseForDeletionAsync(string person, bool onlyAsTechnician, DateTime nowUtc, CancellationToken cancellationToken)
         {
             owner.OpenConversations = false;
             return Task.FromResult<IReadOnlyList<ConversacionCerradaPorEliminacion>>(Closed);

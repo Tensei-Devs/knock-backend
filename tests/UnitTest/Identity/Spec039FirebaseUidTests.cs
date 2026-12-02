@@ -199,6 +199,17 @@ public sealed class Spec039FirebaseUidTests
     }
 
     [Fact]
+    public async Task AUidThatNoLongerExistsInFirebase_IsTreatedAsDeletedWithoutError_CA_039_E09()
+    {
+        var rig = new Rig();
+        await rig.SeedAsync(_ownUid);
+        rig.Users.Existing.Clear();
+
+        (await rig.Eraser.EraseAsync(rig.Account, CancellationToken.None)).Should().BeTrue();
+        (await rig.Eraser.EraseAsync(rig.Account, CancellationToken.None)).Should().BeTrue("repetirlo tampoco falla");
+    }
+
+    [Fact]
     public async Task AnOlderAccountWithoutUid_DeletesTheUserFoundByPhoneOnlyWhenDeriveMatchesTheSub_CA_039_E14()
     {
         var rig = new Rig();

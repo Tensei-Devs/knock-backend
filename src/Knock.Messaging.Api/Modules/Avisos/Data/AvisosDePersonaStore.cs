@@ -1,4 +1,3 @@
-using Knock.Messaging.Api.Modules.Avisos.Push;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -8,7 +7,7 @@ namespace Knock.Messaging.Api.Modules.Avisos.Data;
 /// Borra y verifica lo que Mensajería guarda de una persona eliminada en este módulo (spec 037, PRE-03): dispositivos (<c>notifications.dispositivos</c>), avisos y preferencias. Cada colección se filtra
 /// solo por el identificador de la persona; no toca los avisos de nadie más.
 /// </summary>
-internal sealed class AvisosDePersonaStore(IMongoDatabase database) : IAvisosApi
+internal sealed class AvisosDePersonaStore(IMongoDatabase database) : IAvisosDePersona
 {
     private readonly (IMongoCollection<BsonDocument> Collection, string Field)[] _collections =
     [

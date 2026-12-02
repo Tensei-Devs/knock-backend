@@ -8,4 +8,18 @@ internal interface IAvisosApi
 
     /// <summary>Si todavía queda algún dispositivo, aviso o preferencia de la persona.</summary>
     Task<bool> HasPersonDataAsync(string person, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Avisa con texto fijo y sin nombre a la contraparte de una persona que dejó de estar disponible (spec 039, ELI-04): <c>tecnico_no_disponible</c> si <paramref name="personWasTechnician"/>, si no
+    /// <c>cuenta_no_disponible</c>. <paramref name="eventId"/> hace idempotente el aviso por destinatario.
+    /// </summary>
+    Task NotifyUnavailableAsync(string eventId, string recipient, string recipientRole, string resource, bool personWasTechnician, CancellationToken cancellationToken);
+}
+
+/// <summary>Lo que el módulo Avisos guarda de una persona y puede borrar y consultar (spec 037, PRE-03): dispositivos, avisos y preferencias.</summary>
+internal interface IAvisosDePersona
+{
+    Task ErasePersonAsync(string person, CancellationToken cancellationToken);
+
+    Task<bool> HasPersonDataAsync(string person, CancellationToken cancellationToken);
 }

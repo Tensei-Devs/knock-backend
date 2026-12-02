@@ -190,10 +190,10 @@ internal sealed class ConversacionesStore(
         return result.ModifiedCount;
     }
 
-    public async Task<IReadOnlyList<ConversacionCerradaPorEliminacion>> CloseForDeletionAsync(string person, string? role, DateTime nowUtc, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ConversacionCerradaPorEliminacion>> CloseForDeletionAsync(string person, bool onlyAsTechnician, DateTime nowUtc, CancellationToken cancellationToken)
     {
         var filters = Builders<BsonDocument>.Filter;
-        var roles = role is null ? [ConversacionRoles.Cliente, ConversacionRoles.Tecnico] : new[] { role };
+        var roles = onlyAsTechnician ? new[] { ConversacionRoles.Tecnico } : [ConversacionRoles.Cliente, ConversacionRoles.Tecnico];
         var closed = new List<ConversacionCerradaPorEliminacion>();
         foreach (var each in roles)
         {
@@ -219,7 +219,8 @@ internal sealed class ConversacionesStore(
             closed.AddRange(found.Select(d => new ConversacionCerradaPorEliminacion(
                 d[_idField].AsObjectId.ToString(),
                 asClient ? d[_technicianUserField].AsString : d[_clientField].AsString,
-                asClient ? ConversacionRoles.Tecnico : ConversacionRoles.Cliente)));
+                asClient ? ConversacionRoles.Tecnico : ConversacionRoles.Cliente,
+                !asClient)));
         }
 
         return closed;

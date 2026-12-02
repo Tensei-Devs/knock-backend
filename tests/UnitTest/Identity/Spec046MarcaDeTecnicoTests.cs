@@ -77,6 +77,14 @@ public sealed class Spec046MarcaDeTecnicoTests
         cache.Removed.Should().Equal(_sub);
     }
 
+    [Fact]
+    public void QuienSoloEliminaSuPerfilDeTecnico_NuncaTocaFirebase_CA_039_E10()
+    {
+        var dependencies = typeof(TechnicianDeletedConsumer).GetConstructors().Single().GetParameters().Select(p => p.ParameterType.Name);
+
+        dependencies.Should().NotContain(name => name.Contains("Firebase", StringComparison.Ordinal), "dejar de ser técnico conserva el usuario de Firebase y el acceso como cliente (spec 046, PRO-D01)");
+    }
+
     [Theory]
     [InlineData("TecnicoEliminado:abc", "TecnicoRegistrado", _sub)]
     [InlineData("TecnicoEliminado:abc", "TecnicoEliminado", "no-es-un-sub")]
