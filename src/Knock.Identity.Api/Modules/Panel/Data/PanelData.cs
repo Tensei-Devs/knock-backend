@@ -65,6 +65,7 @@ internal static class PanelAuditValues
     public const string TotpReiniciado = "totp_reiniciado";
     public const string OpinionOcultada = "opinion_ocultada";
     public const string OpinionMostrada = "opinion_mostrada";
+    public const string OpinionConsultada = "opinion_consultada";
     public const string OficioCreado = "oficio_creado";
     public const string OficioEditado = "oficio_editado";
 }

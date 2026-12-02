@@ -19,7 +19,7 @@ namespace Knock.Market.Api.Modules.Tecnicos.Controllers.V1;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/tecnicos")]
 internal sealed class TecnicosController(TechnicianRegistrationService registration, TechnicianProfileService profiles, TechnicianLookupService lookup,
-    TechnicianWorkPhotoService workPhotos)
+    TechnicianWorkPhotoService workPhotos, TechnicianBlockFilter blocks)
     : ControllerBase
 {
     private const string _problemJson = TechnicianProblems.ProblemJson;
@@ -67,8 +67,14 @@ internal sealed class TecnicosController(TechnicianRegistrationService registrat
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, _problemJson)]
     public async Task<IActionResult> Profile([FromRoute] TechnicianIdRoute route, CancellationToken cancellationToken)
     {
-        var signedIn = !string.IsNullOrWhiteSpace(User.FindFirst("sub")?.Value);
+        var viewer = User.FindFirst("sub")?.Value;
+        var signedIn = !string.IsNullOrWhiteSpace(viewer);
         Response.Headers.CacheControl = "private, no-store";
+        if (await blocks.IsHiddenAsync(viewer, route.Id!, cancellationToken))
+        {
+            return Rule(StatusCodes.Status404NotFound, TechnicianRules.TechnicianNotFoundCode);
+        }
+
         var profile = await profiles.GetAsync(MongoDB.Bson.ObjectId.Parse(route.Id), signedIn, cancellationToken);
         return profile is null ? Rule(StatusCodes.Status404NotFound, TechnicianRules.TechnicianNotFoundCode) : Ok(profile);
     }
@@ -81,8 +87,9 @@ internal sealed class TecnicosController(TechnicianRegistrationService registrat
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, _problemJson)]
     public async Task<IActionResult> Autocomplete([FromQuery] AutocompleteQuery query, CancellationToken cancellationToken)
     {
-        Response.Headers.CacheControl = "public, max-age=30";
-        return Ok(await lookup.AutocompleteAsync(query.Q!, cancellationToken));
+        var viewer = User.FindFirst("sub")?.Value;
+        Response.Headers.CacheControl = string.IsNullOrWhiteSpace(viewer) ? "public, max-age=30" : "private, no-store";
+        return Ok(await lookup.AutocompleteAsync(query.Q!, viewer, cancellationToken));
     }
 
     /// <summary>
@@ -119,6 +126,11 @@ internal sealed class TecnicosController(TechnicianRegistrationService registrat
     public async Task<IActionResult> Coverage([FromRoute] TechnicianIdRoute route, [FromQuery] CoverageQuery query, CancellationToken cancellationToken)
     {
         Response.Headers.CacheControl = "private, no-store";
+        if (await blocks.IsHiddenAsync(User.FindFirst("sub")?.Value, route.Id!, cancellationToken))
+        {
+            return Rule(StatusCodes.Status404NotFound, TechnicianRules.TechnicianNotFoundCode);
+        }
+
         var outcome = await lookup.CoverageAsync(MongoDB.Bson.ObjectId.Parse(route.Id), query.Colonia!, cancellationToken);
         return outcome.Status switch
         {
@@ -142,6 +154,11 @@ internal sealed class TecnicosController(TechnicianRegistrationService registrat
     public async Task<IActionResult> WorkPhotos([FromRoute] TechnicianIdRoute route, [FromQuery] WorkPhotoQuery query, CancellationToken cancellationToken)
     {
         Response.Headers.CacheControl = "private, no-store";
+        if (await blocks.IsHiddenAsync(User.FindFirst("sub")?.Value, route.Id!, cancellationToken))
+        {
+            return Rule(StatusCodes.Status404NotFound, TechnicianRules.TechnicianNotFoundCode);
+        }
+
         var photos = await workPhotos.ListAsync(MongoDB.Bson.ObjectId.Parse(route.Id), query, cancellationToken);
         return photos is null ? Rule(StatusCodes.Status404NotFound, TechnicianRules.TechnicianNotFoundCode) : Ok(photos);
     }

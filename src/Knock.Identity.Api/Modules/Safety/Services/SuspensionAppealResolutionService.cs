@@ -73,6 +73,20 @@ internal sealed class SuspensionAppealResolutionService(
         return new AppealResolutionResult(reportId, ReportStates.Decided, decision);
     }
 
+    /// <summary>
+    /// APE-01: las apelaciones de suspensión de un estado (<c>pendiente</c> por omisión), de la más antigua a la más reciente, con cursor. Sin el texto de la apelación ni del reporte y sin datos de la persona.
+    /// Un cursor ilegible lanza 400 (<c>invalid_safety_cursor</c>).
+    /// </summary>
+    public async Task<AppealQueuePage> ListAsync(AppealQueueQuery query, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        var rows = await store.ListAsync(query.Estado ?? AppealStates.Pending, AppealQueueCursor.Parse(query.Cursor), query.Limite + 1, cancellationToken);
+        var page = rows.Take(query.Limite).ToList();
+        return new AppealQueuePage(
+            [.. page.Select(r => new AppealQueueItem(r.ReportId.ToString(), r.State, r.PresentedAtUtc, r.ResolvedAtUtc, r.Severity, r.SamePerson))],
+            rows.Count > query.Limite ? new AppealQueueCursor(page[^1].PresentedAtUtc, page[^1].ReportId).Encode() : null);
+    }
+
     private static DomainException AlreadyResolved() => new(DomainErrorKind.Conflict, "The appeal was already resolved.", SafetyErrorCodes.AppealAlreadyResolvedCode);
 
     private static DateTime Millisecond(DateTime value) => value.AddTicks(-(value.Ticks % TimeSpan.TicksPerMillisecond));

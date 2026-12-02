@@ -1,3 +1,4 @@
+using Knock.Identity.Api.Hosting.Procesos.TareasProgramadas;
 using Knock.Identity.Api.Modules.Moderation.Data;
 using Knock.Identity.Api.Modules.Moderation.Services;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -22,8 +23,13 @@ public static class ModerationModuleExtensions
         services.AddSingleton<PhotoTicketSigner>();
         services.TryAddSingleton<IVerificationBlobPurger, NoVerificationBlobs>();
         services.TryAddSingleton<IRecoverySessionClosures, NoRecoverySessionClosures>();
-        services.AddSingleton<IAccessRecoveryReviews, AccessRecoveryReviewStore>();
+        services.AddSingleton<AccessRecoveryReviewStore>();
+        services.AddSingleton<IAccessRecoveryReviews>(provider => provider.GetRequiredService<AccessRecoveryReviewStore>());
+        services.AddSingleton<IAccessRecoveryDetails>(provider => provider.GetRequiredService<AccessRecoveryReviewStore>());
+        services.AddSingleton<IRecoveryExecution>(provider => provider.GetRequiredService<AccessRecoveryReviewStore>());
+        services.AddSingleton<IManejadorDeTarea, EjecutarRecuperacionHandler>();
         services.TryAddSingleton<IReportDecisionEffects, ReportDecisionEffects>();
+        services.TryAddSingleton<IReportEvidenceLinks, NoReportEvidenceLinks>();
         services.AddSingleton<VerificationReviewService>();
         services.AddSingleton<ReportReviewService>();
         return services;

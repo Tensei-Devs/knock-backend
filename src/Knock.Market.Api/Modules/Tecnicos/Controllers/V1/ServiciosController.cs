@@ -20,7 +20,7 @@ namespace Knock.Market.Api.Modules.Tecnicos.Controllers.V1;
 [Authorize]
 [PrivateNoStore]
 [EnableRateLimiting(MarketRateLimits.ServicesPolicy)]
-internal sealed class ServiciosController(ServiceService service) : ControllerBase
+internal sealed class ServiciosController(ServiceService service, TechnicianBlockFilter blocks) : ControllerBase
 {
     public const string ServiceNotFoundCode = "service_not_found";
     public const string ServiceLimitReachedCode = "service_limit_reached";
@@ -34,7 +34,7 @@ internal sealed class ServiciosController(ServiceService service) : ControllerBa
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, _problemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, _problemJson)]
     public async Task<IActionResult> List([FromRoute] TechnicianServicesRoute route, CancellationToken cancellationToken) =>
-        await service.ListAsync(route.Id!, cancellationToken) is { } list
+        !await blocks.IsHiddenAsync(User.FindFirst("sub")?.Value, route.Id!, cancellationToken) && await service.ListAsync(route.Id!, cancellationToken) is { } list
             ? Ok(list)
             : TechnicianProblems.Rule(this, StatusCodes.Status404NotFound, TechnicianRules.TechnicianNotFoundCode);
 

@@ -10,7 +10,8 @@ internal sealed class ReportDecisionEffects(ISafetyApi safety) : IReportDecision
     public Task<ReportActionResult> ApplyAsync(StoreTransaction transaction, ReportDecisionApplied decision, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(decision);
-        var action = decision.Response switch
+        // Un reporte sin persona reportada (respuesta del asistente) no tiene efecto sobre ninguna cuenta: solo avisa a quien reportó (spec 053, PAN-04).
+        var action = decision.ReportedId is null ? ReportAction.NotifyOnly : decision.Response switch
         {
             ReportResponses.PreventiveSuspension => ReportAction.Suspend,
             ReportResponses.Hide => ReportAction.Hide,

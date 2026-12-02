@@ -36,6 +36,11 @@ internal sealed class ReportService(ReportesStore store, IUsuariosApi users, ICo
     public async Task<ReportCreation> CreateAsync(string sub, CreateReportBody body, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(body);
+        if (ReportRules.IsAssistantReport(body.Referencia?.Tipo))
+        {
+            return await CreateAssistantReportAsync(sub, body, cancellationToken);
+        }
+
         var reportedId = body.ReportadoId!;
         if (string.Equals(sub, reportedId, StringComparison.OrdinalIgnoreCase) || await users.FindPublicUserAsync(reportedId, cancellationToken) is null)
         {
@@ -48,6 +53,39 @@ internal sealed class ReportService(ReportesStore store, IUsuariosApi users, ICo
         }
 
         var text = body.Descripcion!.Trim();
+        await ModerateAsync(text, cancellationToken);
+        var now = clock.GetUtcNow().UtcDateTime;
+        var saved = await store.InsertAsync(
+            new NewReport(sub, reportedId, body.Referencia?.Tipo, body.Referencia?.Id, body.Motivo!, text, body.Evidencia ?? [], now.AddTicks(-(now.Ticks % TimeSpan.TicksPerMillisecond))),
+            cancellationToken);
+        return new ReportCreation(ReportOutcome.Created, ToCreated(saved));
+    }
+
+    /// <summary>
+    /// REP-IA-01 a REP-IA-03: reporte de una respuesta del asistente. No hay persona reportada ni reporte duplicado que detectar; la descripción, si existe, pasa por la moderación y el texto de la respuesta se
+    /// guarda sin escribirse en los registros. El reporte queda <c>abierto</c> para el panel (spec 053, PAN-04).
+    /// </summary>
+    private async Task<ReportCreation> CreateAssistantReportAsync(string sub, CreateReportBody body, CancellationToken cancellationToken)
+    {
+        var description = body.Descripcion?.Trim() ?? string.Empty;
+        if (description.Length > 0)
+        {
+            await ModerateAsync(description, cancellationToken);
+        }
+
+        var now = clock.GetUtcNow().UtcDateTime;
+        var saved = await store.InsertAsync(
+            new NewReport(sub, null, ReportReferenceKinds.AssistantResponse, null, body.Motivo!, description, [], now.AddTicks(-(now.Ticks % TimeSpan.TicksPerMillisecond)))
+            {
+                AssistantText = body.Referencia!.Texto,
+                AssistantFunction = body.Referencia.Funcion,
+            },
+            cancellationToken);
+        return new ReportCreation(ReportOutcome.Created, ToCreated(saved));
+    }
+
+    private async Task ModerateAsync(string text, CancellationToken cancellationToken)
+    {
         var review = await moderator.ReviewTextAsync(text, cancellationToken);
         if (review.Outcome == ModerationOutcome.Rejected)
         {
@@ -58,12 +96,6 @@ internal sealed class ReportService(ReportesStore store, IUsuariosApi users, ICo
         {
             throw new DomainException(DomainErrorKind.ServiceUnavailable, "Moderation is not available.", SafetyErrorCodes.ModerationUnavailableCode);
         }
-
-        var now = clock.GetUtcNow().UtcDateTime;
-        var saved = await store.InsertAsync(
-            new NewReport(sub, reportedId, body.Referencia?.Tipo, body.Referencia?.Id, body.Motivo!, text, body.Evidencia ?? [], now.AddTicks(-(now.Ticks % TimeSpan.TicksPerMillisecond))),
-            cancellationToken);
-        return new ReportCreation(ReportOutcome.Created, ToCreated(saved));
     }
 
     /// <summary>Los reportes hechos por quien llama, del más reciente al más antiguo. Un cursor que no se puede leer lanza 400 (<c>invalid_safety_cursor</c>).</summary>

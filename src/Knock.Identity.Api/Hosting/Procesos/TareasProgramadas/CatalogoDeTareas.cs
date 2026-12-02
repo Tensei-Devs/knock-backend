@@ -10,6 +10,9 @@ internal static class CatalogoDeTareas
     /// <summary>Spec 060, R-06a: levanta sola la suspensión gradual a los 7 días (el plazo real lo fija <c>Suspension:DuracionGradualDias</c> al programarla).</summary>
     public const string VencerSuspension = "VencerSuspension";
 
+    /// <summary>Spec 039, SEL-03 c: ejecuta la recuperación aprobada con actividad reciente 24 horas después de creado el caso.</summary>
+    public const string EjecutarRecuperacion = "EjecutarRecuperacion";
+
     private static readonly TimeSpan _dosHoras = TimeSpan.FromHours(2);
     private static readonly TimeSpan _veinticuatroHoras = TimeSpan.FromHours(24);
 
@@ -23,6 +26,7 @@ internal static class CatalogoDeTareas
         ["EliminarCuenta"] = TimeSpan.FromDays(7),
         ["PrepararExportacion"] = TimeSpan.Zero,
         ["VencerRecuperacion"] = TimeSpan.FromDays(7),
+        [EjecutarRecuperacion] = _veinticuatroHoras,
         [VencerSuspension] = TimeSpan.FromDays(7),
         ["VencerCotizacionFinal"] = TimeSpan.FromHours(48),
         ["VencerAjuste"] = _veinticuatroHoras,

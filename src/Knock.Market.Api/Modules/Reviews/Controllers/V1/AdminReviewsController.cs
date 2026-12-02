@@ -26,6 +26,24 @@ internal sealed class AdminReviewsController(ReviewModerationService service) : 
 {
     private const string _problemJson = "application/problem+json";
 
+    /// <summary>
+    /// OPI-01: el detalle de la opinión (incluidas las ocultas) sin quien la escribió. Cada consulta deja <c>OpinionConsultada</c> en la bandeja, que Identidad audita como <c>opinion_consultada</c> (OPI-02).
+    /// 400 identificador mal formado; 404 <c>review_not_found</c>.
+    /// </summary>
+    [HttpGet]
+    [ProducesResponseType<AdminReviewDetail>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, _problemJson)]
+    public async Task<IActionResult> Get(string id, CancellationToken cancellationToken)
+    {
+        if (!ObjectId.TryParse(id, out var reviewId))
+        {
+            return BadRequest();
+        }
+
+        return Ok(await service.GetAsync(User.FindFirst("sub")?.Value ?? string.Empty, reviewId, cancellationToken));
+    }
+
     /// <summary>Oculta la opinión con un motivo de 8 a 300 caracteres. Repetirlo responde 200 sin cambios.</summary>
     [HttpPost("ocultar")]
     [RequestSizeLimit(HideReviewBody.MaxBodyBytes)]
