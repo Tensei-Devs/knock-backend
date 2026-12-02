@@ -162,7 +162,7 @@ internal sealed class ReviewStore(
             { "porId", moderatorId },
         };
         await database.GetCollection<BsonDocument>("outbox").InsertOneAsync(
-            DocumentoDeBandeja.Nuevo($"{ReviewRules.ViewedEvent}:{id}:{ObjectId.GenerateNewId()}", ReviewRules.ViewedEvent, id.ToString(), data, nowUtc),
+            DocumentoDeBandeja.Nuevo($"{ReviewRules.ViewedEvent}:{ObjectId.GenerateNewId()}", ReviewRules.ViewedEvent, id.ToString(), data, nowUtc),
             cancellationToken: cancellationToken);
         DocumentoDeBandeja.Escrito(ReviewRules.ViewedEvent);
     }

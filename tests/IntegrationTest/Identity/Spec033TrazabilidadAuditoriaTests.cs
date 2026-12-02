@@ -71,8 +71,8 @@ public sealed class Spec033TrazabilidadAuditoriaTests
         var technician = ObjectId.GenerateNewId().ToString();
         var moderator = Guid.NewGuid().ToString("D");
         var hiddenId = $"OpinionModerada:{review}:1";
-        var firstViewId = $"OpinionConsultada:{review}:{ObjectId.GenerateNewId()}";
-        var secondViewId = $"OpinionConsultada:{review}:{ObjectId.GenerateNewId()}";
+        var firstViewId = $"OpinionConsultada:{ObjectId.GenerateNewId()}";
+        var secondViewId = $"OpinionConsultada:{ObjectId.GenerateNewId()}";
 
         using var hidden = await DeliverAsync(client, _reviewPath, new { eventoId = hiddenId, tipo = "OpinionModerada", opinionId = review, tecnicoId = technician, accion = "ocultada", porId = moderator }, "opinion-moderada");
         using var firstView = await DeliverAsync(client, _reviewPath, new { eventoId = firstViewId, tipo = "OpinionConsultada", opinionId = review, tecnicoId = technician, accion = "consultada", porId = moderator }, "opinion-moderada");

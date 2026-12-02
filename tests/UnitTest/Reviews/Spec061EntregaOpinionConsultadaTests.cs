@@ -46,7 +46,7 @@ public sealed class Spec061EntregaOpinionConsultadaTests
     }
 
     private static MensajeReservado Message() =>
-        new($"OpinionConsultada:{ObjectId.GenerateNewId()}:{ObjectId.GenerateNewId()}", "OpinionConsultada", new BsonDocument
+        new($"OpinionConsultada:{ObjectId.GenerateNewId()}", "OpinionConsultada", new BsonDocument
         {
             { "opinionId", ObjectId.GenerateNewId().ToString() },
             { "tecnicoId", ObjectId.GenerateNewId().ToString() },

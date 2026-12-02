@@ -13,7 +13,7 @@ namespace Knock.SecurityTest.Messaging;
 /// </summary>
 internal static class AvisoTecnicoRechazos
 {
-    private const string Path = "/api/v1/interno/avisos";
+    private const string _path = "/api/v1/interno/avisos";
 
     public static async Task DatosExtraRolClienteOSinPermisoSeRechazanAsync(string type, string eventPrefix)
     {
@@ -30,11 +30,11 @@ internal static class AvisoTecnicoRechazos
         string Id() => eventPrefix + ":" + Guid.NewGuid().ToString("N");
 
         using var withText = await SecureHttp.PostJsonAsync(
-            client, Path, new { eventoId = Id(), tipo = type, destinatarioId = Guid.NewGuid().ToString("D"), rol = "tecnico", recurso = visit, texto = extra }, credential);
+            client, _path, new { eventoId = Id(), tipo = type, destinatarioId = Guid.NewGuid().ToString("D"), rol = "tecnico", recurso = visit, texto = extra }, credential);
         using var clientRole = await SecureHttp.PostJsonAsync(
-            client, Path, new { eventoId = Id(), tipo = type, destinatarioId = Guid.NewGuid().ToString("D"), rol = "cliente", recurso = visit }, credential);
+            client, _path, new { eventoId = Id(), tipo = type, destinatarioId = Guid.NewGuid().ToString("D"), rol = "cliente", recurso = visit }, credential);
         using var otherPermission = await SecureHttp.PostJsonAsync(
-            client, Path, new { eventoId = Id(), tipo = type, destinatarioId = Guid.NewGuid().ToString("D"), rol = "tecnico", recurso = visit }, Spec037InternoAvisosSeguridadTests.Mint("knock-market", marketKey, "opinion_oculta"));
+            client, _path, new { eventoId = Id(), tipo = type, destinatarioId = Guid.NewGuid().ToString("D"), rol = "tecnico", recurso = visit }, Spec037InternoAvisosSeguridadTests.Mint("knock-market", marketKey, "opinion_oculta"));
 
         withText.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
         clientRole.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
