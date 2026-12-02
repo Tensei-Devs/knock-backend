@@ -1,6 +1,6 @@
 # Evaluación del backend: respuestas verificadas
 
-Fecha: 2026-12-02. Base: rama `sprint-05` en el commit `4069be4b` (#526). La rama `main` está en `05e266af` (#505) y es lo que corre en el ambiente dev de Azure. Cada respuesta indica dónde se comprueba y dice también lo que **no** hay. Lo que no se pudo medir dice «sin medir». Los valores que solo se conocerán al publicar la versión final van marcados como `[PENDIENTE main: …]`.
+Fecha: 2026-12-02. Base: rama `sprint-05` en el commit `4069be4b` (#526). La rama `main` está en `dc6f0b23` (#522, fusionado el 2-dic); en la última consulta el ambiente dev de Azure seguía en `05e266af`, a la espera del despliegue. Cada respuesta indica dónde se comprueba y dice también lo que **no** hay. Lo que no se pudo medir dice «sin medir». Los valores que solo se conocerán al publicar la versión final van marcados como `[PENDIENTE main: …]`.
 
 Comprobado en vivo el 2-dic, sin sesión: `/health`, `/health/ready` y `/api/v1/oficios` responden 200 por el gateway; `/api/v1/me`, 401; la respuesta incluye `Strict-Transport-Security`. Los flujos con sesión de lo más reciente no se han probado contra Azure.
 
@@ -8,7 +8,7 @@ Comprobado en vivo el 2-dic, sin sesión: `/health`, `/health/ready` y `/api/v1/
 
 | Qué | Estado |
 |---|---|
-| Panel (detalle de reportes, opiniones y apelaciones), aviso de opinión nueva, zona en la agenda, bloqueos, reportes de respuestas de IA, recuperación de acceso, eliminación inmediata verificada, preferencias y recordatorios, dejar de ser técnico y corrección de un interbloqueo al reservar avisos | En `release` (`1f6a387d`); la promoción a `main` (#522) tiene la integración continua en curso. `[PENDIENTE main: SHA e imagen del backend]` `[PENDIENTE main: salud de los 4 servicios]` |
+| Panel (detalle de reportes, opiniones y apelaciones), aviso de opinión nueva, zona en la agenda, bloqueos, reportes de respuestas de IA, recuperación de acceso, eliminación inmediata verificada, preferencias y recordatorios, dejar de ser técnico y corrección de un interbloqueo al reservar avisos | En `main` (`dc6f0b23`), sin despliegue comprobado. `[PENDIENTE main: SHA e imagen del backend]` `[PENDIENTE main: salud de los 4 servicios]` |
 | Borrado de usuarios en Firebase Authentication por identificador exacto | Código integrado; la variable de Terraform **no está aplicada**, por lo que hasta entonces ninguna cuenta se elimina por completo. `[PENDIENTE main: Terraform Firebase]` |
 | Firma de imágenes sin llave (cosign), SBOM atestada y verificación antes de desplegar | En `sprint-05` (#525); **sin ninguna ejecución real**. `[PENDIENTE main: firma de imágenes]` |
 | Correcciones de SonarCloud (#526) | En `sprint-05`; se cierran al llegar a `main` y reanalizar |
@@ -19,7 +19,7 @@ Comprobado en vivo el 2-dic, sin sesión: `/health`, `/health/ready` y `/api/v1/
 | Pregunta | Respuesta | Dónde se comprueba |
 |---|---|---|
 | Nube | Microsoft Azure: Container Apps, DocumentDB (API de MongoDB), Redis, Blob Storage, Key Vault, Container Registry, Application Insights y tres cuentas de IA creadas con Terraform el 30-nov: Content Safety, AI Vision (F0) y Azure OpenAI (S0, implementación `asistente` con `gpt-5.1`). | `deploy/` |
-| ¿Está desplegado? | Sí, en el ambiente dev: gateway, identity, messaging y market desde `main` (`05e266af`), por `ci-deploy`. La versión siguiente: `[PENDIENTE main: SHA e imagen del backend]`. | `.github/workflows/ci-deploy.yml`, `docs/VERSIONES_DESPLEGADAS.md` |
+| ¿Está desplegado? | Sí, en el ambiente dev: gateway, identity, messaging y market con `05e266af`, por `ci-deploy`. La versión siguiente: `[PENDIENTE main: SHA e imagen del backend]`. | `.github/workflows/ci-deploy.yml`, `docs/VERSIONES_DESPLEGADAS.md` |
 | Servicios externos fuera de Azure | Firebase Authentication (acceso por celular), Firebase Cloud Messaging (avisos push) y Firebase App Check (modo de observación) de Google; Google Play para la distribución; GitHub para el repositorio y el CI, Jira para la gestión y SonarCloud para el análisis. | `src/`, `deploy/apps/main.tf` |
 | Arquitectura | Microservicios: tres servicios (Identity, Messaging y Market) detrás de un API Gateway con YARP; cada servicio tiene su propia base de datos. | `src/`, `specs/001` |
 | Instancias | Dev: máximo 1 réplica por aplicación; Redis fija en 1. El perfil de evaluación define 2 réplicas por servicio y **no está aplicado**. | `deploy/apps/envs/`, `deploy/apps/main.tf` |
@@ -73,7 +73,7 @@ Comprobado en vivo el 2-dic, sin sesión: `/health`, `/health/ready` y `/api/v1/
 
 Contados en los tres contratos OpenAPI por servicio (`docs/openapi.v1.json` para Market, `openapi.identity.v1.json` y `openapi.messaging.v1.json`) y en el contrato público.
 
-| Dato | `4069be4b` (`sprint-05`) | `05e266af` (`main`, desplegado) |
+| Dato | `4069be4b` (`sprint-05`) | `05e266af` (desplegado) |
 |---|---|---|
 | Operaciones en los contratos | 181 | 170 |
 | De negocio | 154 (Market 82, Identity 57, Messaging 15) | 148 (Market 80, Identity 53, Messaging 15) |
