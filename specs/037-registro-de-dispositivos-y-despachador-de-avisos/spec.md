@@ -216,6 +216,19 @@ Que el teléfono de cada persona reciba un aviso de Knock cuando pasa algo en su
 - **Quién mantiene la lista:** cuando una spec agregue un aviso, lo agrega a esta tabla en su propia enmienda; las specs 049, 054 y 064 siguen definiendo el texto y el evento de sus avisos y apuntan a esta tabla para saber que existen. Los textos fijos de cada aviso siguen en la spec que lo define.
 - **Nombres:** el catálogo del servidor usa nombres en español en `snake_case` para los avisos (la app los toma de aquí, ver la nota del 2026-11-27); los `code` de error de HTTP siguen en inglés (spec 002).
 
+## Nota de enmienda (2026-12-01, preferencias y avisos nuevos)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (preferencias y avisos nuevos)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-02. Hoy el despachador crea el aviso y manda el push sin consultar las preferencias por categoría que la persona guarda con `PUT /me/preferencias-avisos` (spec 044): la preferencia no surte efecto.
+- **PRE-01 · Preferencias:** antes de crear el aviso en la app y de enviar el push, el despachador consulta `preferencias_avisos` de la persona para la categoría del tipo. Con la categoría apagada **no** se envía el push y el aviso se guarda sin push (visible en la bandeja). Los de la categoría `seguridad` y los de `sistema` no se pueden apagar. Sin registro de preferencias rige el valor por omisión del catálogo (`promociones` apagada, las demás encendidas). La consulta es de lectura y se cachea un minuto por persona.
+- **PRE-02 · Tipos nuevos en el catálogo:** `cuenta_no_disponible` y `tecnico_no_disponible` (categoría `sistema`, rol contraparte, texto fijo; spec 039 ELI-04) y `visita_recordatorio` (categoría `visitas`, ambos roles; spec 050 REC-01; texto fijo «Tienes una visita mañana» o «Tu visita es en una hora» según el evento).
+- **PRE-03 · Borrado de la persona eliminada:** al recibir `CuentaEliminada`, Mensajería borra los dispositivos, los avisos y las preferencias de esa persona y confirma por `GET /api/v1/interno/cuentas/{usuarioId}/eliminacion/verificacion` (spec 039, ELI-02).
+- **PRE-04 · Campañas:** las campañas de promociones, novedades y recomendaciones **no pasan por el despachador**: se envían desde la consola de Firebase a los temas `promociones`, `encuestas` y `recomendaciones` a los que la app suscribe solo a quien dio su consentimiento (spec 012 de la app, enmienda del 2026-12-02). El despachador no las envía ni las registra.
+- **CA-E01:** Dada una persona con la categoría `visitas` apagada, cuando llega `visita_recordatorio`, entonces se guarda el aviso en la bandeja y no se envía ningún push.
+- **CA-E02:** Dado un aviso de seguridad, cuando la persona tiene apagadas las demás categorías, entonces el push se envía igual.
+- **CA-E03:** Dada una persona eliminada, cuando se consulta la verificación de Mensajería, entonces `pendiente` es `false` solo si ya no quedan dispositivos, avisos ni preferencias suyos.
+- **No cambia:** el registro de dispositivos, el límite por hora ni la deduplicación.
+
 ## Aprobación
 
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-12
@@ -224,3 +237,4 @@ Que el teléfono de cada persona reciba un aviso de Knock cuando pasa algo en su
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
+- [ ] Enmienda 2026-12-01 (preferencias y avisos nuevos) — nombre: ________ fecha: ________

@@ -436,10 +436,24 @@ Las pruebas citan el caso como `CA_046_NN` en el nombre (para `python scripts/sd
 - **CA-79:** Dado el evento entregado a Identidad, cuando llega, entonces la cuenta queda con `esTecnico = true`, un cuerpo mal formado o con campos de más responde 422 sin repetir el valor, y repetirlo no falla.
 - La app necesita su propia enmienda (spec 026 del repositorio de la app) para dejar de consultar `GET /api/v1/tecnicos/me` cuando este cambio esté desplegado.
 
+## Nota de enmienda (2026-12-01, dejar de ser técnico)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (dejar de ser técnico)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-02: quien es técnico puede eliminar **solo su perfil profesional** y conservar su cuenta de cliente.
+- **PRO-D01 · `DELETE /api/v1/tecnicos/me`:** exige sesión de una cuenta con perfil de técnico y el cuerpo `{ confirmacion: "ELIMINAR" }` (422 si falta; 404 `not_a_technician` si la cuenta no es técnica). Con una visita `en_curso` responde 409 `deletion_not_allowed`. Responde 204. Efecto, en Mercado y de forma idempotente: oculta el perfil de todas las búsquedas, mapa, Explorar y recomendaciones, lo anonimiza («Técnico eliminado»), borra sus servicios con precio, horarios y fotos de trabajo, retira las cotizaciones abiertas, cancela las visitas `confirmada` como cancelación tardía y cierra sus conversaciones como solo lectura, avisando a los clientes afectados con `tecnico_no_disponible` (spec 039, ELI-04). Emite `TecnicoEliminado` por la bandeja; Identidad lo consume y deja `esTecnico = false` en la cuenta, que sigue activa como cliente con sus sesiones.
+- **PRO-D02:** las opiniones recibidas se anonimizan y sus estrellas se conservan como hoy (spec 051). Quien eliminó su perfil puede registrarse de nuevo como técnico más adelante: se crea un perfil nuevo y no se recupera nada del anterior.
+- **PRO-D03:** la ruta se publica en el gateway, lleva límite de 3 por hora por persona y deja un registro sin datos personales.
+- **CA-E01:** Dado un técnico con cotizaciones abiertas y una visita confirmada, cuando elimina su perfil, entonces responde 204, el perfil no aparece en ninguna búsqueda, la cotización se retira, la visita se cancela y el cliente recibe `tecnico_no_disponible`.
+- **CA-E02:** Dada la misma cuenta después de eliminar el perfil, cuando entra a la app, entonces conserva su sesión como cliente y `esTecnico` es `false`.
+- **CA-E03:** Dada una cuenta sin perfil de técnico, cuando llama la ruta, entonces responde 404 `not_a_technician`.
+- **CA-E04:** Dada la llamada repetida, cuando se envía dos veces, entonces la segunda responde 204 o 404 sin duplicar avisos.
+- **No cambia:** la eliminación completa de la cuenta (spec 039).
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-26 — nombre: José Julián Hernández Hernández fecha: 2026-11-26
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
 - [x] Enmienda 2026-11-30 — nombre: José Julián Hernández Hernández fecha: 2026-11-30
+- [ ] Enmienda 2026-12-01 (dejar de ser técnico) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

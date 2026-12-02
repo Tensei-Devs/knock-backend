@@ -359,10 +359,19 @@ Las pruebas citan el caso como `CA_050_NN` en el nombre (para `python scripts/sd
 - **Decisiones tomadas sin consulta:** el centro de la colonia, sin redondeo adicional (alternativa: el punto de la dirección redondeado; descartada porque deja rastro de la dirección).
 - **No cambia:** las demás rutas de visitas.
 
+## Nota de enmienda (2026-12-01, recordatorios de visita)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-01 (recordatorios de visita)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-02 (HU-040, «Recordatorios de la visita»): hoy no existe ningún aviso antes de la visita.
+- **REC-01:** una visita confirmada genera dos recordatorios, 24 horas y 1 hora antes de su fecha y hora (tarea `RecordarVisita`, spec 054, TAR-03), para el cliente y para el técnico, como aviso de texto fijo `visita_recordatorio` (spec 037, PRE-02) respetando la preferencia de la categoría `visitas`. Una visita reprogramada recalcula los recordatorios; una cancelada, terminada o con el cliente o el técnico ausente no los emite. En visitas de taller, el recordatorio no incluye la dirección.
+- **CA-E01 a CA-E03:** los de la spec 054, TAR-03, aplicados a una visita a domicilio y a una cita en taller.
+- **No cambia:** la agenda, el código de la visita ni la reprogramación.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-24
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
 - [x] Enmienda 2026-12-01 (zona en la agenda) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
+- [ ] Enmienda 2026-12-01 (recordatorios de visita) — nombre: ________ fecha: ________
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
