@@ -16,18 +16,21 @@ namespace Knock.UnitTest.Hosting;
 /// </summary>
 public class InputGuardServiceContractTests
 {
-    private const string _hostile = "valor\0con\u0007control‮";
+    private const string _hostile = "valor\0con\u0007control\u202E";
 
-    public static TheoryData<object> Credentials =>
-    [
-        new RefreshRequest(_hostile),
-        new RefreshRequest("\0"),
-        new FirebaseExchangeRequest(_hostile, "id", true, "Pixel"),
-        new PanelCelularRequest(_hostile),
-        new ConfirmPhoneChangeRequest(_hostile),
-        new AccessRecoveryRequest(_hostile, "+525512345678", "cliente"),
-        new DeleteAccountRequest("ELIMINAR", _hostile, "motivo"),
-    ];
+    // Los casos se enumeran por nombre (texto serializable) para que el explorador de pruebas los liste uno por uno (xUnit1045).
+    private static readonly Dictionary<string, object> _credentialBodies = new(StringComparer.Ordinal)
+    {
+        ["renovacion"] = new RefreshRequest(_hostile),
+        ["renovacion-nula"] = new RefreshRequest("\0"),
+        ["canje-firebase"] = new FirebaseExchangeRequest(_hostile, "id", true, "Pixel"),
+        ["celular-del-panel"] = new PanelCelularRequest(_hostile),
+        ["cambio-de-celular"] = new ConfirmPhoneChangeRequest(_hostile),
+        ["recuperacion-de-acceso"] = new AccessRecoveryRequest(_hostile, "+525512345678", "cliente"),
+        ["eliminacion-de-cuenta"] = new DeleteAccountRequest("ELIMINAR", _hostile, "motivo"),
+    };
+
+    public static TheoryData<string> Credentials => new(_credentialBodies.Keys);
 
     [Fact]
     public void ABodyField_IsNamedLikeInTheValidators_CA_041_05_CA_041_10()
@@ -38,8 +41,8 @@ public class InputGuardServiceContractTests
 
     [Theory]
     [MemberData(nameof(Credentials))]
-    public void AnOpaqueCredential_IsLeftToItsVerifier_SEC_016_03(object body) =>
-        InputGuard.Inspect("request", body).Should().BeEmpty();
+    public void AnOpaqueCredential_IsLeftToItsVerifier_SEC_016_03(string body) =>
+        InputGuard.Inspect("request", _credentialBodies[body]).Should().BeEmpty();
 
     [Fact]
     public void TheOtherFieldsOfTheSameBody_AreStillInspected()

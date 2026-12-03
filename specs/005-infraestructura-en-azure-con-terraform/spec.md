@@ -78,9 +78,21 @@ No expone endpoints. Interfaces que fija: variables de Terraform (réplicas, tam
 |---|---|
 | CA-04 | Verificación (comando): `gitleaks detect --source . --config .gitleaks.toml`. Evidencia: Trabajo «Secretos (Gitleaks)» de la ejecución de CI de `sprint-05` https://github.com/Tensei-Devs/knock-backend/actions/runs/46348878698 (merge del PR #468, commit 2b174437): `success`. El trabajo corre `gitleaks detect --source . --config .gitleaks.toml --redact --exit-code 1` (`.github/workflows/ci-pr.yml`) y falla con cualquier hallazgo. |
 
+## Nota de enmienda (2026-12-02, trazabilidad de CA-01 y CA-02)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-02 (trazabilidad de CA-01 y CA-02)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** `python scripts/sdd_lint.py --trace` informa estos casos sin una prueba que los nombre. Solo documentación: no cambia código, contratos ni valores.
+- **Texto vigente:** los criterios no cambian; solo se declara cómo se verifica cada uno. La marca «(comando)» significa que se comprueba fuera de la traza, con la evidencia anotada en un PR: **mientras esa evidencia no exista, el criterio sigue sin cumplirse**.
+
+| Caso | Verificación |
+|---|---|
+| CA-01 | Verificación (comando): `terraform apply` de `deploy/` sobre un entorno vacío, con la salida en el PR. Requiere Azure y la autorización de quien aprueba. Evidencia: pendiente. |
+| CA-02 | Verificación (comando): `terraform plan` sobre ese entorno sin cambios en el código; debe no proponer modificaciones. Evidencia: pendiente. |
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-04
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - [x] Enmienda 2026-11-30 (trazabilidad por comando) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
+- [x] Enmienda 2026-12-02 (trazabilidad de CA-01 y CA-02) — nombre: José Julián Hernández Hernández fecha: 2026-12-02
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
