@@ -138,6 +138,32 @@ public sealed class Spec028CandidatosTests
         candidates.Single(x => x.TechnicianUserId == "veteran").CompletedJobs.Should().Be(3, "al llegar al umbral deja de ser nuevo");
     }
 
+    [Fact]
+    public async Task NewTechnician_WithoutRating_IsEligibleAndSelectedAsNewcomer_CA_028_01()
+    {
+        using var factory = await MarketApiFactory.CreateAsync();
+        var technicians = factory.Database.GetCollection<BsonDocument>("tecnicos");
+        await technicians.Indexes.CreateOneAsync(new CreateIndexModel<BsonDocument>(new BsonDocument("ubicacionBase", "2dsphere")));
+        var now = DateTime.UtcNow;
+        // Como lo deja el alta (TechnicianProfileStore.ToDocument): sin «calificacion» hasta su primera opinión.
+        var near = Technician("recien-registrado", -99.001, now);
+        near.Remove("calificacion");
+        var atBase = Technician("recien-registrado-sin-ubicacion", -99.0, now);
+        atBase.Remove("calificacion");
+        atBase.Remove("ubicacionBase");
+        atBase["coloniaBaseId"] = "target";
+        await technicians.InsertManyAsync([near, atBase]);
+        var store = new CandidatosStore(factory.Database, Options.Create(new MongoOptions()));
+
+        var candidates = await store.FindAsync(ObjectId.GenerateNewId(), "client", "plomeria", "target", 19, -99, now, CancellationToken.None);
+        var selection = SeleccionDeOleada.Select(candidates, [], new OleadasOptions());
+
+        candidates.Should().HaveCount(2).And.OnlyContain(x => x.Rating == 0);
+        selection.Should().HaveCount(2);
+        selection.Should().Contain(x => x.TechnicianId == near["_id"].ToString());
+        selection.Should().Contain(x => x.TechnicianId == atBase["_id"].ToString());
+    }
+
     private static BsonDocument Visit(string technicianUserId, string state) => new()
     {
         ["_id"] = ObjectId.GenerateNewId(),

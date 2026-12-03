@@ -14,7 +14,7 @@ public sealed partial class Spec058RetiroTests
     [Fact]
     public void Sin_Blob_Store_Ni_Registros_Temporales_En_Src_Deploy_Ni_Appsettings_CA_058_16()
     {
-        var root = RepositoryRoot();
+        var root = AutorizacionDeclaradaTests.RepositoryRoot();
         var files = _folders
             .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, folder), "*", SearchOption.AllDirectories))
             .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal) && !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
@@ -37,20 +37,9 @@ public sealed partial class Spec058RetiroTests
         var implementations = market.GetTypes().Where(type => type is { IsClass: true, IsAbstract: false } && type.GetInterfaces().Any(i => i.Name == "IMediaFileStore")).Select(type => type.Name);
         implementations.Should().BeEquivalentTo("MongoMediaFileStore", "InMemoryMediaFileStore");
 
-        var module = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "Knock.Market.Api", "Modules", "Media", "MediaModuleExtensions.cs"));
+        var module = File.ReadAllText(Path.Combine(AutorizacionDeclaradaTests.RepositoryRoot(), "src", "Knock.Market.Api", "Modules", "Media", "MediaModuleExtensions.cs"));
         var registrations = StoreRegistration().Matches(module).Select(match => match.Groups[1].Value).ToList();
         registrations.Should().Equal("MongoMediaFileStore");
-    }
-
-    private static string RepositoryRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Knock.slnx")))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory?.FullName ?? throw new InvalidOperationException("Knock.slnx was not found above the test output directory.");
     }
 
     [GeneratedRegex(@"<IMediaFileStore,\s*(\w+)>", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 500)]

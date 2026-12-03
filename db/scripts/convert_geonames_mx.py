@@ -5,6 +5,7 @@ Fuente: https://download.geonames.org/export/zip/MX.zip · Licencia CC BY 4.0 (h
 la atribución a GeoNames (https://www.geonames.org) es obligatoria.
 
 Uso:  python -I db/scripts/convert_geonames_mx.py <ruta a MX.zip> <salida .tsv.gz> --fecha AAAA-MM-DD
+Las dos rutas deben quedar dentro del repositorio (las relativas parten de su raíz) o de la carpeta temporal.
 
 El volcado es un dato externo: solo se lee el miembro MX.txt en memoria (nada se descomprime al disco), cada fila se valida y las
 que no cumplen se descartan y se cuentan. La salida es determinista: mismas entradas, mismos bytes.
@@ -16,9 +17,13 @@ import gzip
 import hashlib
 import re
 import sys
+import tempfile
 import unicodedata
 import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "ci"))
+from rutas_seguras import ROOT, ruta_segura  # noqa: E402
 
 MEMBER = "MX.txt"
 MAX_MEMBER_BYTES = 64 * 1024 * 1024
@@ -57,8 +62,11 @@ def main() -> int:
     parser.add_argument("output")
     parser.add_argument("--fecha", required=True, help="fecha de descarga, AAAA-MM-DD")
     args = parser.parse_args()
-    source = Path(args.zip).read_bytes()
-    with zipfile.ZipFile(args.zip) as archive:
+    roots = (ROOT, Path(tempfile.gettempdir()))
+    zip_path = ruta_segura(args.zip, roots)  # antes de leer nada: fuera de esas carpetas no se lee ni se escribe
+    output_path = ruta_segura(args.output, roots)
+    source = zip_path.read_bytes()
+    with zipfile.ZipFile(zip_path) as archive:
         if archive.getinfo(MEMBER).file_size > MAX_MEMBER_BYTES:
             print("MX.txt es más grande de lo esperado.", file=sys.stderr)
             return 1
@@ -71,9 +79,9 @@ def main() -> int:
         "# cp\tnombre\tmunicipio\tlatitud\tlongitud",
     ]
     content = "\n".join(header + ["\t".join(row) for row in rows]) + "\n"
-    with open(args.output, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, compresslevel=9, mtime=0) as target:
+    with open(output_path, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, compresslevel=9, mtime=0) as target:
         target.write(content.encode("utf-8"))
-    print(f"filas escritas: {len(rows)}; descartadas: {discarded}; bytes: {Path(args.output).stat().st_size}")
+    print(f"filas escritas: {len(rows)}; descartadas: {discarded}; bytes: {output_path.stat().st_size}")
     return 0
 
 
