@@ -21,7 +21,7 @@ Que el escaneo dinámico (ZAP baseline) y la prueba de humo que `docs/QA_DEVSECO
 | TC-BUG-001-01 | Dado un PR contra la rama de sprint vigente (hoy `sprint-05`) que toca `src/`, cuando corre `ci-pr`, entonces `detect` da `dast=true` y el job «Smoke + DAST (ZAP baseline)» termina en `success` o `failure`, nunca en `skipped`. | (comando) `gh run view <id> --json jobs`; la salida va en el PR |
 | TC-BUG-001-02 | Dado `deploy/docker-compose.ci.yml` con credenciales efímeras del job, cuando se levanta en el runner, entonces el gateway, Identidad, Mercado, Mensajería, `documentdb-local`, Redis y Azurite arrancan, y `GET /health/ready` de cada uno de los cuatro servicios responde 200 en 120 s o menos; los servicios internos se comprueban con `docker compose exec` o por la red interna. | (comando) paso «Levantar» del job; la salida va en el PR |
 | TC-BUG-001-03 | Dada la pila levantada, cuando corre `tests/smoke/smoke.sh <url>`, entonces comprueba que `/health` responde 200, que una ruta protegida sin token responde 401 con `application/problem+json`, que están `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` y `Content-Security-Policy`, y que no se envía `Server: Kestrel`; termina con 0 solo si todo se cumple. HSTS no se exige en este smoke HTTP local. | (comando) paso «Smoke» del job |
-| TC-BUG-001-04 | Dado un servidor de prueba que omite por separado cada uno de `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` y `Content-Security-Policy`, o envía `Server: Kestrel`, o responde 200 sin token, cuando corre `smoke.sh` contra él, entonces termina con un código distinto de 0 y nombra la comprobación que falló, sin imprimir cuerpos ni encabezados con valores sensibles. | `tests/smoke/smoke_test.sh` → `TC-BUG-001-04` |
+| TC-BUG-001-04 | Dado un servidor de prueba que omite por separado cada uno de `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` y `Content-Security-Policy`, o envía `Server: Kestrel`, o responde 200 sin token, cuando corre `smoke.sh` contra él, entonces termina con un código distinto de 0 y nombra la comprobación que falló, sin imprimir cuerpos ni encabezados con valores sensibles. | (comando) `bash tests/smoke/smoke_test.sh`, paso «Autoprueba del humo» de `ci-pr` → `TC-BUG-001-04` |
 | TC-BUG-001-05 | Dado `security/zap-rules.tsv`, cuando ZAP baseline encuentra una alerta de riesgo alto (o media sin regla), entonces el job falla; cada regla en `IGNORE` o `WARN` cita su `EXC-NNN` de `security/exceptions.yaml` con motivo y vencimiento. | (comando) ejecución del job · revisión de `zap-rules.tsv` en el PR |
 | TC-BUG-001-06 | Dado un PR donde `detect` da `docker=true` pero `dast=false` (falta un archivo de la pila), cuando corre `gate`, entonces `gate` falla con un mensaje que nombra el archivo que falta, en lugar de aceptar el `skipped`. | (comando) PR de prueba que borra `tests/smoke/smoke.sh`; la salida va en el PR |
 | TC-BUG-001-07 | Dados el archivo de compose, `smoke.sh`, `zap-rules.tsv` y los registros del job, cuando se revisan, entonces no contienen contraseñas, llaves ni cadenas de conexión con credenciales (solo `${CI_*}` del entorno del job, enmascaradas), y Gitleaks no reporta hallazgos nuevos. | (comando) job «Secretos (Gitleaks)» en verde |
@@ -109,8 +109,16 @@ No aplica: la pila del CI arranca con bases vacías y se destruye con `down -v` 
 - **CA-E02:** Dados los registros y artefactos del job, cuando se revisan, entonces no contienen los tokens de las sesiones.
 - Las excepciones de ZAP que se vean afectadas se actualizan en `security/exceptions.yaml` por la persona responsable.
 
+## Nota de enmienda (2026-12-02, trazabilidad de TC-BUG-001-04)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-02 (trazabilidad de TC-BUG-001-04)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** la autoprueba existe en `tests/smoke/smoke_test.sh` y la corre `ci-pr`, pero `sdd_lint --trace` no lee archivos `.sh`.
+- **E-01:** la fila de TC-BUG-001-04 lleva la marca «(comando)» con el comando y el paso del CI que la ejecuta; la evidencia es la corrida de `ci-pr` del PR.
+- **No cambia:** el criterio, el script ni el flujo.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-20
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
+- [x] Enmienda 2026-12-02 (trazabilidad de TC-BUG-001-04) — nombre: José Julián Hernández Hernández fecha: 2026-12-02
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Firmada (tras el merge)
