@@ -116,6 +116,35 @@ public sealed class Spec062FotosPrivadasHttpTests
         (await respuesta.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString().Should().Be("storage_unavailable");
     }
 
+    [Fact]
+    public async Task PedirEnlace_Trabajo_Usa_El_Flujo_Privado_Y_Conserva_El_Limite_Por_Hora_CA_032_25_27()
+    {
+        using var factory = Crear();
+        using var client = Autenticado(factory, "persona-6");
+        const string trabajo = """{"proposito":"trabajo","tipoContenido":"image/jpeg","tamanoBytes":1000}""";
+
+        using var contenido = JsonContent.Create(JsonElement.Parse(trabajo));
+        using var emitida = await client.PostAsync(new Uri(_ruta, UriKind.Relative), contenido);
+
+        emitida.StatusCode.Should().Be(HttpStatusCode.Created, await emitida.Content.ReadAsStringAsync());
+        var id = (await emitida.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
+        var archivo = await factory.Services.GetRequiredService<IMediaFileStore>().FindAsync(Guid.ParseExact(id, "N"), CancellationToken.None);
+        archivo!.File.Usage.Should().Be(MediaUsage.Job);
+
+        var limites = factory.Services.GetRequiredService<LimitesImagen>();
+        for (var i = 1; i < LimitesImagen.MaximoSubidasPorHora; i++)
+        {
+            await limites.ConsumirAsync(LimiteImagen.Subidas, "persona-6", CancellationToken.None);
+        }
+
+        using var otroContenido = JsonContent.Create(JsonElement.Parse(trabajo));
+        using var excedida = await client.PostAsync(new Uri(_ruta, UriKind.Relative), otroContenido);
+
+        excedida.StatusCode.Should().Be(HttpStatusCode.TooManyRequests);
+        excedida.Headers.RetryAfter.Should().NotBeNull();
+        (await excedida.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString().Should().Be("limit_exceeded");
+    }
+
     /// <summary>Almacén de blobs cuyo enlace de subida falla como falla un Azure caído; el resto delega en el doble en memoria.</summary>
     private sealed class LinkFailingBlobStore : IMediaBlobStore
     {

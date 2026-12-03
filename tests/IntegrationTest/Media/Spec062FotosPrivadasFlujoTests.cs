@@ -67,6 +67,32 @@ public sealed class Spec062FotosPrivadasFlujoTests
     }
 
     [Fact]
+    public async Task Foto_De_Trabajo_Se_Confirma_En_Privado_Y_No_Sirve_A_Otros_CA_032_25_26()
+    {
+        await using var azurite = await AzuriteFixture.StartAsync();
+        await using var host = await StartAsync(azurite);
+        var owner = host.ClientSub;
+        var photo = await UploadAsync(host, azurite, owner, "trabajo");
+
+        using var foreign = await Confirm(host, Guid.NewGuid().ToString("D"), photo);
+        using var confirmed = await Confirm(host, owner, photo);
+        using var asRequestPhoto = await host.CreateAsync(RequestBody(host, photo), owner);
+
+        foreign.StatusCode.Should().Be(HttpStatusCode.NotFound, "ajeno e inexistente responden igual");
+        confirmed.StatusCode.Should().Be(HttpStatusCode.OK);
+        var json = await Spec020Host.ReadAsync(confirmed);
+        (!json.TryGetProperty("url", out var url) || url.ValueKind == JsonValueKind.Null).Should().BeTrue("la foto de un trabajo no tiene dirección pública");
+        var stored = (await host.Services.GetRequiredService<IMediaFileStore>().FindAsync(photo.Id, CancellationToken.None))!.File;
+        stored.State.Should().Be(MediaFileState.Ready);
+        stored.Usage.Should().Be(MediaUsage.Job);
+        (await azurite.ListBlobNamesAsync("imagenes-publicas")).Should().BeEmpty("una foto de trabajo nunca se publica");
+        (await host.Services.GetRequiredService<MediaService>().IsReadyOwnedAndUsedForAsync(photo.Id, owner, MediaUsage.Job, CancellationToken.None))
+            .Should().BeTrue("es la comprobación que hace el cierre de la visita");
+        asRequestPhoto.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+        (await Spec020Host.ReadAsync(asRequestPhoto)).GetProperty("code").GetString().Should().Be("photo_invalid");
+    }
+
+    [Fact]
     public async Task Moderacion_Rechaza_Responde_422_Y_Con_La_Moderacion_Caida_Responde_503_CA_062_07()
     {
         await using var azurite = await AzuriteFixture.StartAsync();

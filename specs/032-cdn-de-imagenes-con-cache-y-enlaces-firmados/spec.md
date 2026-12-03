@@ -298,9 +298,21 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - **CA-E02:** dada una imagen publicada por dos cuentas, cuando se elimina una, entonces el blob se conserva.
 - **Pendiente de despliegue:** la identidad de Mercado tiene `Storage Blob Data Contributor` sobre la cuenta pública, que alcanza para borrar; no se cambia Terraform.
 
+## Nota de enmienda (2026-12-03, fotos de trabajo en el flujo privado)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-03 (fotos de trabajo en el flujo privado)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan. Origen: defecto encontrado en el recorrido en teléfono del 3-dic: ningún servicio se podía terminar (KNOCK-288).
+- **Conflicto que resuelve:** la spec 050 (R-28) pide que las fotos de un trabajo terminado sean privadas y el servidor las busca en los archivos privados; el R-04 de esta spec las mandaba al flujo público.
+- **Cambia R-04 (y el R-01 de la spec 062, solo para `trabajo`):** `POST /api/v1/imagenes/subidas` con `proposito = trabajo` usa el flujo privado, igual que `solicitud`, con `uso = trabajo`. La confirmación responde `{ id, ancho, alto, bytes }` sin `url`. `perfil` sigue en el flujo público. La forma de las peticiones no cambia.
+- **No cambia:** las fotos de perfil, las de solicitud, la moderación con falla cerrada ni quién puede confirmar (solo su dueño; ajeno o inexistente, 404 uniforme). Las imágenes públicas de trabajo ya guardadas se conservan. Los criterios del flujo público (entre ellos CA-01) se prueban con `perfil`.
+- **Límites de `trabajo`:** conserva los 20 enlaces por hora por persona (R-14, 429 `limit_exceeded`) y el tope de 10 pendientes del flujo privado; el límite de 30 confirmaciones por hora no aplica porque cada archivo privado se confirma una sola vez.
+- **CA-25:** dado un técnico que sube y confirma una foto con `proposito = trabajo`, entonces la respuesta no trae `url`, el archivo queda `listo` en el contenedor privado con `uso = trabajo` y no se crea ningún blob público.
+- **CA-26:** dada esa foto, otra persona no puede confirmarla (404) y no sirve como foto de solicitud (422 `photo_invalid`).
+- **CA-27:** dada una persona que ya pidió 20 enlaces en la última hora, cuando pide otro con `proposito = trabajo`, entonces responde 429 `limit_exceeded` y no se crea ningún archivo.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
 - [x] Enmienda 2026-11-29 (imágenes públicas de una cuenta eliminada) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
+- [ ] Enmienda 2026-12-03 (fotos de trabajo en el flujo privado) — nombre: ______ fecha: ______
