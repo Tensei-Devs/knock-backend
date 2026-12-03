@@ -1,25 +1,29 @@
 # Evaluación del backend: respuestas verificadas
 
-Fecha: 2026-12-02. Base: rama `sprint-05` en el commit `4069be4b` (#526). La rama `main` está en `dc6f0b23` (#522, fusionado el 2-dic); en la última consulta el ambiente dev de Azure seguía en `05e266af`, a la espera del despliegue. Cada respuesta indica dónde se comprueba y dice también lo que **no** hay. Lo que no se pudo medir dice «sin medir». Los valores que solo se conocerán al publicar la versión final van marcados como `[PENDIENTE main: …]`.
+Fecha: 2026-12-02 (noche). La rama `main` está en `8b363eb4` (#534) y está desplegada en el ambiente dev de Azure (`ci-deploy` 47034689872). Specs, endpoints, trazabilidad y conteo de pruebas se midieron sobre `4069be4b` (#526) y su CI; no se volvieron a medir. Cada respuesta indica dónde se comprueba y dice también lo que **no** hay. Lo que no se pudo medir dice «sin medir». Lo que todavía no se comprueba va marcado como `[PENDIENTE main: …]`.
 
-Comprobado en vivo el 2-dic, sin sesión: `/health`, `/health/ready` y `/api/v1/oficios` responden 200 por el gateway; `/api/v1/me`, 401; la respuesta incluye `Strict-Transport-Security`. Los flujos con sesión de lo más reciente no se han probado contra Azure.
+Comprobado en vivo el 2-dic por la noche, sin sesión: `/health`, `/health/ready` y `/api/v1/oficios` responden 200 por el gateway y `/api/v1/me`, 401.
 
-## Pendiente de despliegue y de `main`
+## Despliegue y comprobaciones del 2 de diciembre
 
 | Qué | Estado |
 |---|---|
-| Panel (detalle de reportes, opiniones y apelaciones), aviso de opinión nueva, zona en la agenda, bloqueos, reportes de respuestas de IA, recuperación de acceso, eliminación inmediata verificada, preferencias y recordatorios, dejar de ser técnico y corrección de un interbloqueo al reservar avisos | En `main` (`dc6f0b23`), sin despliegue comprobado. `[PENDIENTE main: SHA e imagen del backend]` `[PENDIENTE main: salud de los 4 servicios]` |
-| Borrado de usuarios en Firebase Authentication por identificador exacto | Código integrado; la variable de Terraform **no está aplicada**, por lo que hasta entonces ninguna cuenta se elimina por completo. `[PENDIENTE main: Terraform Firebase]` |
-| Firma de imágenes sin llave (cosign), SBOM atestada y verificación antes de desplegar | En `sprint-05` (#525); **sin ninguna ejecución real**. `[PENDIENTE main: firma de imágenes]` |
-| Correcciones de SonarCloud (#526) | En `sprint-05`; se cierran al llegar a `main` y reanalizar |
-| Scripts de `db/` | Se aplican a mano: el pipeline no los ejecuta. El 30-nov se aplicaron 45 sin errores (registro del equipo); falta confirmar los posteriores al 054 |
+| Despliegue de `main` | `8b363eb4` con `ci-deploy` 47034689872 en verde. Solo cambió Mercado (imagen `8b363eb4`); gateway, Identidad y Mensajería siguen en `dc6f0b23`, sin cambios de código. Los cuatro servicios quedaron listos. El CI del push a `main` pasó al segundo intento (falso positivo intermitente de la regla 10062 de ZAP; arreglo definitivo por decidir) |
+| Borrado de usuarios en Firebase Authentication por identificador exacto | Terraform aplicado (1 recurso agregado, 1 modificado, ninguno destruido) y reflejado en `dev.tfvars` |
+| Firma de imágenes sin llave (cosign), SBOM atestada y verificación antes de desplegar | Primera corrida real en verde (47034689872), **solo para Mercado**, la única imagen reconstruida |
+| Reparto de solicitudes con técnico sin calificación | Corregido (#530) y desplegado |
+| Recorrido de 28 pasos en teléfono (tarde, antes de la corrección) | 15 correctos, 6 con fallo y 8 omitidos; eliminación de cuenta y dejar de ser técnico correctos. Causas: reparto (corregido), guion de prueba (corregido), faltaban sinónimos de búsqueda en dev (cargados) y un fallo de la edición del perfil sin causa determinada. `[PENDIENTE main: recorrido en teléfono]` |
+| Retención | Los 9 mecanismos de borrado automático comprobados en dev con los valores esperados; Application Insights a 30 días (su Terraform, #533, está en `sprint-05`). **No hay copias de seguridad automáticas** |
+| App Check | El gateway ya registra «ausente» en observación; falta la prueba con teléfono. `[PENDIENTE main: CA-09 App Check]` `[PENDIENTE main: App Check activo]` |
+| Panel desplegado | Acceso con SMS y TOTP y rol administrador comprobado; no cada acción contra el servidor |
+| Scripts de `db/` | Se aplican a mano: el pipeline no los ejecuta. Los índices de retención se comprobaron el 2-dic; falta confirmar los scripts 057 a 059 |
 
 ## Infraestructura y despliegue
 
 | Pregunta | Respuesta | Dónde se comprueba |
 |---|---|---|
 | Nube | Microsoft Azure: Container Apps, DocumentDB (API de MongoDB), Redis, Blob Storage, Key Vault, Container Registry, Application Insights y tres cuentas de IA creadas con Terraform el 30-nov: Content Safety, AI Vision (F0) y Azure OpenAI (S0, implementación `asistente` con `gpt-5.1`). | `deploy/` |
-| ¿Está desplegado? | Sí, en el ambiente dev: gateway, identity, messaging y market con `05e266af`, por `ci-deploy`. La versión siguiente: `[PENDIENTE main: SHA e imagen del backend]`. | `.github/workflows/ci-deploy.yml`, `docs/VERSIONES_DESPLEGADAS.md` |
+| ¿Está desplegado? | Sí, en el ambiente dev: Mercado con `8b363eb4`; gateway, Identity y Messaging con `dc6f0b23`, sin cambios de código entre ambos. | `.github/workflows/ci-deploy.yml`, `docs/VERSIONES_DESPLEGADAS.md` |
 | Servicios externos fuera de Azure | Firebase Authentication (acceso por celular), Firebase Cloud Messaging (avisos push) y Firebase App Check (modo de observación) de Google; Google Play para la distribución; GitHub para el repositorio y el CI, Jira para la gestión y SonarCloud para el análisis. | `src/`, `deploy/apps/main.tf` |
 | Arquitectura | Microservicios: tres servicios (Identity, Messaging y Market) detrás de un API Gateway con YARP; cada servicio tiene su propia base de datos. | `src/`, `specs/001` |
 | Instancias | Dev: máximo 1 réplica por aplicación; Redis fija en 1. El perfil de evaluación define 2 réplicas por servicio y **no está aplicado**. | `deploy/apps/envs/`, `deploy/apps/main.tf` |
@@ -53,15 +57,15 @@ Comprobado en vivo el 2-dic, sin sesión: `/health`, `/health/ready` y `/api/v1/
 | Pregunta | Respuesta | Dónde se comprueba |
 |---|---|---|
 | Herramientas en CI | Gitleaks, Semgrep, Checkov, Trivy, Dockle, ZAP baseline, OSV-Scanner, auditoría de paquetes NuGet, revisión de dependencias, oasdiff, jscpd, actionlint, SBOM CycloneDX y Stryker (informativo). El único check requerido en `main` es `gate`; `sprint-05`, `develop` y `release` **no tienen reglas**. | `.github/workflows/` |
-| Herramientas en CD | Al pasar el CI de `main`: acceso OIDC sin secretos guardados, Trivy, Dockle, imágenes etiquetadas con el SHA, actualización de Container Apps y pruebas de humo, con reversión manual. En `sprint-05` además detección de lo que cambió frente a la imagen viva, firma sin llave, atestación de SBOM y verificación antes de desplegar; la firma aún no se ha ejecutado: `[PENDIENTE main: firma de imágenes]`. | `.github/workflows/ci-deploy.yml` |
+| Herramientas en CD | Al pasar el CI de `main`: acceso OIDC sin secretos guardados, detección de lo que cambió frente a la imagen viva, Trivy, Dockle, imágenes etiquetadas con el SHA, firma sin llave, atestación de SBOM, verificación de la firma antes de desplegar, actualización de Container Apps y pruebas de humo, con reversión manual. La primera firma real fue la corrida 47034689872 y cubrió solo la imagen de Mercado. | `.github/workflows/ci-deploy.yml` |
 | CodeQL | **No se usa.** La configuración por omisión de GitHub no está activada y los análisis de code scanning revisados (los 100 más recientes) son todos de Semgrep. Fue una decisión del equipo (KNOCK-64). `codeql-action` aparece en el CI solo para subir el resultado de Semgrep. | `docs/QA_DEVSECOPS.md` §3.1, `.github/workflows/ci-pr.yml` |
-| SonarCloud | Analiza `main`. Último análisis: `05e266af` (2-dic; API pública): seguridad **C**, fiabilidad **A**, mantenibilidad **A**, cobertura **90.3 %**, duplicación 0.8 %, 13 issues (5 vulnerabilidades y 8 sugerencias), hotspots 100 % revisados y Quality Gate **sin superar**. Después de la promoción: `[PENDIENTE main: SonarCloud seguridad]` `[PENDIENTE main: SonarCloud fiabilidad]` `[PENDIENTE main: SonarCloud mantenibilidad]` `[PENDIENTE main: SonarCloud cobertura]` `[PENDIENTE main: SonarCloud duplicación]` `[PENDIENTE main: SonarCloud issues]` `[PENDIENTE main: SonarCloud hotspots]` `[PENDIENTE main: SonarCloud gate]` | `.github/workflows/sonarcloud.yml` |
+| SonarCloud | Analiza `main`. Análisis de `8b363eb4` (2-dic; API pública): seguridad **A**, fiabilidad **A**, mantenibilidad **A**, cobertura **89.9 %** (no llega a 90 % por una décima), duplicación **0.8 %**, 4 hallazgos, hotspots 100 % revisados y Quality Gate **superado**. | `.github/workflows/sonarcloud.yml` |
 | Ajustes de GitHub | Secret scanning, push protection, actualizaciones de seguridad de Dependabot y reporte privado de vulnerabilidades activos (consultado el 30-nov). El 2-dic no hay alertas de Dependabot abiertas y hay 1 de code scanning. | Ajustes del repositorio, `.github/dependabot.yml` |
-| Porcentaje de seguridad | No existe una norma que dé un porcentaje. Nuestra matriz de 52 controles tomados de OWASP ASVS y MASVS (backend y móvil juntos) da **75 % comprobado** (39 de 52) el 2-dic; era 62 % el 27-nov. Parte de lo que falta depende de activar y probar controles ya construidos y no lo contamos. **Estimación sobre una lista corta del backend:** 18 de 21 controles (cerca del 86 %). | Fila siguiente |
-| Controles de la estimación | **Presentes (18):** SAST, DAST pasivo, escaneo de secretos en CI, Key Vault, análisis de dependencias, escaneo de contenedores, escaneo de IaC, validación de entradas, JWT con revocación, autorización por recurso, límite de peticiones, TLS, encabezados, redacción de registros, `main` protegida, secret scanning, push protection y actualizaciones de seguridad. **Faltan o están incompletos (3):** firma de imágenes (implementada, sin ejecución real), DAST activo y WAF. | `.github/`, `src/`, `deploy/` |
+| Porcentaje de seguridad | No existe una norma que dé un porcentaje. Nuestra matriz de 52 controles tomados de OWASP ASVS y MASVS (backend y móvil juntos) da **76 % comprobado** (39.5 de 52) el 2-dic por la noche; era 62 % el 27-nov. Parte de lo que falta depende de activar y probar controles ya construidos y no lo contamos. **Estimación sobre una lista corta del backend:** 19 de 21 controles (cerca del 90 %). | Fila siguiente |
+| Controles de la estimación | **Presentes (19):** SAST, DAST pasivo, escaneo de secretos en CI, Key Vault, análisis de dependencias, escaneo de contenedores, escaneo de IaC, validación de entradas, JWT con revocación, autorización por recurso, límite de peticiones, TLS, encabezados, redacción de registros, `main` protegida, secret scanning, push protection, actualizaciones de seguridad y firma de imágenes (primera corrida, solo Mercado). **Faltan (2):** DAST activo y WAF. | `.github/`, `src/`, `deploy/` |
 | DAST | ZAP baseline **pasivo** contra la pila local del CI, en dos pasadas: 3 URL sin sesión y 86 con rutas con y sin sesión de prueba; 0 fallos y 0 avisos, con 1 regla ignorada por una excepción registrada (corrida 46915819312). No hay escaneo activo, ni contra la nube, ni prueba de penetración. | `security/exceptions.yaml`, `security/zap-rules.tsv` |
-| OWASP | Hay modelo de amenazas, una tabla de OWASP API Security Top 10 con control y prueba, y una prueba de arquitectura (en `sprint-05`) que exige que cada ruta declare su autorización. No equivale a una auditoría externa. | `docs/modelo-de-amenazas.md`, `docs/QA_DEVSECOPS.md` §4 |
-| ¿Nivel bancario o fintech? | **No.** No hay prueba de penetración, WAF, DAST activo ni restauración probada sobre un respaldo del entorno (solo con datos sintéticos), y la base de datos tiene acceso de red público. | `docs/modelo-de-amenazas.md` |
+| OWASP | Hay modelo de amenazas, una tabla de OWASP API Security Top 10 con control y prueba, y una prueba de arquitectura que exige que cada ruta declare su autorización. No equivale a una auditoría externa. | `docs/modelo-de-amenazas.md`, `docs/QA_DEVSECOPS.md` §4 |
+| ¿Nivel bancario o fintech? | **No.** No hay prueba de penetración, WAF, DAST activo, copias de seguridad automáticas ni restauración probada sobre un respaldo del entorno (solo con datos sintéticos), y la base de datos tiene acceso de red público. | `docs/modelo-de-amenazas.md` |
 | ¿Vulnerabilidades críticas? | No conocemos ninguna. Corrida 46915819312: Semgrep 0 hallazgos (155 reglas, 3012 archivos). Hay 1 alerta de code scanning abierta y SonarCloud reporta en `main` las vulnerabilidades de su fila. Esto no equivale a un pentest. | CI, `security/exceptions.yaml` |
 | MCP | Atlassian (Jira). El producto no expone MCP. | `.mcp.json`, `docs/mcp.md` |
 | Agentes de IA (desarrollo) | 7 definiciones en `.agents/agents` (replicadas en `.claude` y `.github`) y 11 en `.opencode/agents`. | `.agents/`, `.opencode/` |
@@ -73,7 +77,7 @@ Comprobado en vivo el 2-dic, sin sesión: `/health`, `/health/ready` y `/api/v1/
 
 Contados en los tres contratos OpenAPI por servicio (`docs/openapi.v1.json` para Market, `openapi.identity.v1.json` y `openapi.messaging.v1.json`) y en el contrato público.
 
-| Dato | `4069be4b` (`sprint-05`) | `05e266af` (desplegado) |
+| Dato | Contratos de `4069be4b`, sin cambios hasta `8b363eb4` (desplegado) | `05e266af` (despliegue anterior) |
 |---|---|---|
 | Operaciones en los contratos | 181 | 170 |
 | De negocio | 154 (Market 82, Identity 57, Messaging 15) | 148 (Market 80, Identity 53, Messaging 15) |
@@ -97,7 +101,7 @@ Sin verificación: 004 CA-02; 005 CA-01 y CA-02; 008 CA-03; 014 CA-03; 020 CA-E0
 
 ## Pruebas
 
-Cifras ejecutadas en el CI sobre `develop` en `41385374` (corrida `ci-pr` 46915819312, en verde, mutación incluida). `sprint-05` añade después #525 y #526; el CI de la versión final queda por registrar.
+Cifras ejecutadas en el CI sobre `develop` en `41385374` (corrida `ci-pr` 46915819312, en verde, mutación incluida). Después entraron #525, #526 y #530; el CI de `main` en `8b363eb4` terminó en verde al segundo intento y no repetimos aquí su conteo.
 
 | Tipo | Pruebas ejecutadas | Proyecto |
 |---|---|---|
@@ -112,7 +116,7 @@ Cifras ejecutadas en el CI sobre `develop` en `41385374` (corrida `ci-pr` 469158
 
 Métodos declarados en el código de `4069be4b` (un `Theory` ejecuta varios casos, por eso no coinciden): unitarias 1827, integración 1131, seguridad 312, base de datos 202, arquitectura 52 y contrato 32.
 
-Cobertura combinada del CI: **76.6 % de líneas y 66.9 % de ramas** (mínimos: 60 % y 50 %). SonarCloud mide aparte (90.3 % en `main`) y no se comparan.
+Cobertura combinada del CI: **76.6 % de líneas y 66.9 % de ramas** (mínimos: 60 % y 50 %). SonarCloud mide aparte (89.9 % en `main`) y no se comparan.
 
 **Mutación (Stryker):** informativa, no bloquea; no hay una puntuación del proyecto completo (sin medir). Además existen pruebas de humo en `tests/smoke/` y guiones k6 en `tests/perf/`, que el CI no ejecuta; no hay resultados de carga contra la nube (sin medir).
 
@@ -141,19 +145,19 @@ Cobertura combinada del CI: **76.6 % de líneas y 66.9 % de ramas** (mínimos: 6
 
 ### Pendientes de validación y cierre (temporales)
 
-- Publicación final en la rama principal, despliegue y comprobación de los cuatro servicios.
-- Cambio de infraestructura para eliminar cuentas en Firebase.
-- Recorrido completo en teléfono físico.
+- Repetir en teléfono el recorrido de 28 pasos con el backend desplegado, y la suite de integración.
 - Activar y validar App Check y los demás controles del teléfono.
+- Publicar los textos legales y de la app actualizados, el rediseño del panel y el paquete definitivo de la aplicación.
 - Reglas de protección obligatoria de las ramas.
+- Copias de seguridad automáticas y restauración probada sobre un respaldo del entorno.
 - Dos instancias por servicio, el paso de eliminación del despliegue como ejecución registrada y la tabla de versionamiento por escrito.
-- Cifras finales de SonarCloud.
+- Publicación en producción en Google Play (solicitud enviada).
 
 ## Avance del proyecto
 
 | Dato | Cifra | Cómo se comprobó |
 |---|---|---|
-| PR fusionados desde el 10-nov | 455 (328 hacia `sprint-05`, 75 a `sprint-04`, 28 a `develop`, 12 a `release`, 9 a `main`, 3 a otras ramas) | `gh pr list --state merged`, 2-dic |
-| PR fusionados desde el inicio (4-nov) | 497 | Misma consulta |
+| PR fusionados desde el 10-nov | 462 (331 hacia `sprint-05`, 75 a `sprint-04`, 30 a `develop`, 13 a `release`, 10 a `main`, 3 a otras ramas) | `gh pr list --state merged`, 2-dic (noche) |
+| PR fusionados desde el inicio (4-nov) | 504 | Misma consulta |
 | Specs | 98 archivos `spec.md` (67 numeradas, 5 `BUG-*`, 26 históricas) | `specs/` |
 | Jira, Sprint 5 | 70 tarjetas, todas terminadas al 1-dic | Registro de planeación del equipo |
