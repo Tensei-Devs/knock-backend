@@ -18,7 +18,7 @@ namespace Knock.Market.Api.Modules.Media.Controllers.V1;
 [Route("api/v{version:apiVersion}/imagenes/subidas")]
 [Authorize]
 [PrivateNoStore]
-internal sealed class ImagenesController(SubidaImagenService service) : ControllerBase
+internal sealed class ImagenesController(SubidaImagenService service, LimitesImagen limites) : ControllerBase
 {
     private const string _problemJson = "application/problem+json";
     private const int _longitudId = 32;
@@ -37,7 +37,7 @@ internal sealed class ImagenesController(SubidaImagenService service) : Controll
     public async Task<IActionResult> PedirEnlace([FromBody] PedirSubidaImagenRequest body, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(body);
-        if (body.Proposito == PropositoImagenExtensions.Solicitud)
+        if (PropositoImagenExtensions.EsPrivado(body.Proposito))
         {
             return await PedirEnlacePrivadoAsync(body, cancellationToken);
         }
@@ -69,7 +69,7 @@ internal sealed class ImagenesController(SubidaImagenService service) : Controll
             return Regla(StatusCodes.Status400BadRequest, "invalid_id", null);
         }
 
-        // Una foto de solicitud es del flujo privado (spec 062): si es de esta persona se confirma ahí; si no existe o es ajena (404 uniforme) se prueba con las públicas.
+        // Las fotos de solicitud y de trabajo son del flujo privado (spec 062 y enmienda 2026-12-03 de la 032): si es de esta persona se confirma ahí; si no existe o es ajena (404 uniforme) se prueba con las públicas.
         if (Guid.TryParseExact(id, "N", out var archivoId) && PrivateMedia() is { } media)
         {
             var privada = await media.ConfirmAsync(Sub(), archivoId, cancellationToken);
@@ -87,7 +87,7 @@ internal sealed class ImagenesController(SubidaImagenService service) : Controll
             : Problema(respuesta);
     }
 
-    /// <summary>Foto de una solicitud (spec 062, R-01): crea el archivo pendiente en el módulo de archivos y emite el enlace de subida a la cuarentena privada.</summary>
+    /// <summary>Foto de una solicitud o de un trabajo (spec 062, R-01): crea el archivo pendiente en el módulo de archivos y emite el enlace de subida a la cuarentena privada.</summary>
     private async Task<IActionResult> PedirEnlacePrivadoAsync(PedirSubidaImagenRequest body, CancellationToken cancellationToken)
     {
         if (PrivateMedia() is not { } media)
@@ -95,7 +95,14 @@ internal sealed class ImagenesController(SubidaImagenService service) : Controll
             return ProblemaPrivado(MediaOutcomeStatus.Unavailable, null, null);
         }
 
-        var emitido = await media.RequestUploadAsync(Sub(), PropositoImagenExtensions.Solicitud, body.TipoContenido!, body.TamanoBytes!.Value, cancellationToken);
+        // Las fotos de trabajo conservan el límite de enlaces por hora que tenían en el flujo público (spec 032, R-14).
+        if (body.Proposito == PropositoImagenExtensions.Trabajo
+            && await limites.ConsumirAsync(LimiteImagen.Subidas, Sub(), cancellationToken) is { Permitido: false } limite)
+        {
+            return Regla(StatusCodes.Status429TooManyRequests, "limit_exceeded", limite.ReintentarEn);
+        }
+
+        var emitido = await media.RequestUploadAsync(Sub(), body.Proposito!, body.TipoContenido!, body.TamanoBytes!.Value, cancellationToken);
         if (emitido.Value is not { } subida)
         {
             return ProblemaPrivado(emitido.Status, emitido.Detail, emitido.RetryAfterSeconds);

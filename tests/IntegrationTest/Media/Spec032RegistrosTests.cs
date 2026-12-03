@@ -66,7 +66,7 @@ public sealed class Spec032RegistrosTests
         return [new Uri(body.GetProperty("urlSubida").GetString()!).Segments[^1]];
     }
 
-    private static StringContent Cuerpo() => new("""{"proposito":"trabajo","tipoContenido":"image/jpeg","tamanoBytes":1000}""", Encoding.UTF8, "application/json");
+    private static StringContent Cuerpo() => new("""{"proposito":"perfil","tipoContenido":"image/jpeg","tamanoBytes":1000}""", Encoding.UTF8, "application/json");
 
     private static MarketApiFactory Crear(byte[] subido) => MarketApiFactory.CreateOffline(
         services =>

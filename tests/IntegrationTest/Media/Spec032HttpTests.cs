@@ -43,7 +43,7 @@ public sealed class Spec032HttpTests
     {
         using var factory = Crear();
         using var client = Autenticado(factory, "persona-1");
-        using var contenidoPeticion = new StringContent("""{"proposito":"trabajo","tipoContenido":"image/jpeg","tamanoBytes":1000}""", Encoding.UTF8, "application/json");
+        using var contenidoPeticion = new StringContent("""{"proposito":"perfil","tipoContenido":"image/jpeg","tamanoBytes":1000}""", Encoding.UTF8, "application/json");
         using var peticion = new HttpRequestMessage(HttpMethod.Post, _ruta) { Content = contenidoPeticion };
         peticion.Headers.AcceptEncoding.ParseAdd("gzip, br");
 
@@ -65,7 +65,7 @@ public sealed class Spec032HttpTests
         using var factory = Crear(subido: Spec032Dobles.Jpeg());
         using var client = Autenticado(factory, "persona-1");
         client.DefaultRequestHeaders.AcceptEncoding.ParseAdd("gzip, br");
-        using var emitida = await Publicar(client, """{"proposito":"trabajo","tipoContenido":"image/jpeg","tamanoBytes":1000}""");
+        using var emitida = await Publicar(client, """{"proposito":"perfil","tipoContenido":"image/jpeg","tamanoBytes":1000}""");
         var id = (await emitida.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString();
 
         using var confirmada = await client.PostAsync(new Uri($"{_ruta}/{id}/confirmar", UriKind.Relative), null);
