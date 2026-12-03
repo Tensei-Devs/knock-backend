@@ -39,6 +39,17 @@ internal static class ConversationRules
         };
     }
 
+    /// <summary>
+    /// Un envío sin cotización (spec 028) se evalúa como una cotización que no fue elegida: en juego mientras esté <c>activo</c> o <c>cotizado</c>, y descartado si está
+    /// <c>descartado</c> o <c>cerrado</c> (R-03). Sin envío devuelve <see langword="null"/>.
+    /// </summary>
+    public static QuoteState? FromDelivery(string? delivery) => delivery switch
+    {
+        null => null,
+        "descartado" or "cerrado" => QuoteState.Retirada,
+        _ => QuoteState.Enviada,
+    };
+
     private static ConversationOpening OpenWhileInPlay(QuoteState quote) =>
         quote is QuoteState.Retirada or QuoteState.Rechazada ? ConversationOpening.Closed(ConversationClosures.Dismissed) : ConversationOpening.Opened;
 }
