@@ -29,6 +29,19 @@ resource "azurerm_log_analytics_workspace" "this" {
   tags                = local.tags
 }
 
+# Las tablas de Application Insights guardan 90 días por omisión aunque el workspace esté en 30; el aviso de privacidad
+# declara 30 días para los registros técnicos (KNOCK-288, autorizado por el Tech Lead el 2026-12-02).
+resource "azurerm_log_analytics_workspace_table" "application_insights" {
+  for_each = toset([
+    "AppAvailabilityResults", "AppBrowserTimings", "AppDependencies", "AppEvents", "AppExceptions", "AppGenAIContent",
+    "AppMetrics", "AppPageViews", "AppPerformanceCounters", "AppRequests", "AppSystemEvents", "AppTraces",
+  ])
+  workspace_id            = azurerm_log_analytics_workspace.this.id
+  name                    = each.value
+  retention_in_days       = 30
+  total_retention_in_days = 30
+}
+
 resource "azurerm_application_insights" "this" {
   name                = "appi-${local.prefix}"
   location            = var.location

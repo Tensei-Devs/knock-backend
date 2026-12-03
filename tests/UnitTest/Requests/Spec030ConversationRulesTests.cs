@@ -39,6 +39,24 @@ public sealed class Spec030ConversationRulesTests
         opening.Reason.Should().Be(reason);
     }
 
+    [Theory]
+    [InlineData("activo", "Cotizando", true, null)]
+    [InlineData("cotizado", "Enviada", true, null)]
+    [InlineData("descartado", "Cotizando", false, "dismissed")]
+    [InlineData("cerrado", "Cotizando", false, "dismissed")]
+    [InlineData("activo", "CitaConfirmada", false, "other_quote_chosen")]
+    [InlineData("activo", "Cancelada", false, "request_cancelled")]
+    public void Delivery_WithoutQuote_IsInPlayUntilDiscardedOrClosed_R_02_R_03(string delivery, string request, bool open, string? reason)
+    {
+        var opening = ConversationRules.Evaluate(Enum.Parse<RequestState>(request), ConversationRules.FromDelivery(delivery)!.Value);
+
+        opening.Open.Should().Be(open);
+        opening.Reason.Should().Be(reason);
+    }
+
+    [Fact]
+    public void Delivery_Missing_GivesNoParticipation_R_02() => ConversationRules.FromDelivery(null).Should().BeNull();
+
     [Fact]
     public void Evaluate_CoversEveryCombinationWithoutThrowing_R_03()
     {
