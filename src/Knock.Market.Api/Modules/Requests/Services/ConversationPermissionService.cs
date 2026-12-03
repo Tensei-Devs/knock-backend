@@ -17,7 +17,7 @@ internal sealed class ConversationPermissionService(RequestsStore requests, Conv
 
     /// <summary>
     /// El permiso o <see langword="null"/> (404). Un <paramref name="requestId"/> o, para el cliente, un <paramref name="technicianId"/> que no son <c>ObjectId</c> lanzan 400.
-    /// Sin envíos (spec 028 todavía sin colección <c>envios</c>), el técnico participa solo si cotizó la solicitud.
+    /// El técnico participa si la solicitud le llegó por un envío (spec 028) o si la cotizó; con las oleadas apagadas no hay envíos y solo cuenta la cotización.
     /// </summary>
     public async Task<PermisoConversacion?> GetAsync(string sub, string requestId, string? technicianId, CancellationToken cancellationToken)
     {
@@ -36,7 +36,7 @@ internal sealed class ConversationPermissionService(RequestsStore requests, Conv
         var technician = isClient
             ? await store.FindTechnicianAsync(ParseTechnician(technicianId), cancellationToken)
             : await store.FindTechnicianBySubAsync(sub, cancellationToken);
-        if (technician is null || await store.FindQuoteStateAsync(requestObjectId, technician.Id, cancellationToken) is not { } quote)
+        if (technician is null || await FindQuoteOrDeliveryAsync(requestObjectId, technician.Id, cancellationToken) is not { } quote)
         {
             return null;
         }
@@ -57,6 +57,11 @@ internal sealed class ConversationPermissionService(RequestsStore requests, Conv
             request.ColoniaNombre,
             new TecnicoPublicoConversacion(technician.Name, technician.PhotoUrl));
     }
+
+    /// <summary>La cotización del técnico o, si todavía no cotizó, su envío (R-02): un técnico al que le llegó la solicitud puede preguntar antes de cotizar.</summary>
+    private async Task<QuoteState?> FindQuoteOrDeliveryAsync(ObjectId requestId, ObjectId technicianId, CancellationToken cancellationToken) =>
+        await store.FindQuoteStateAsync(requestId, technicianId, cancellationToken)
+        ?? ConversationRules.FromDelivery(await store.FindDeliveryStateAsync(requestId, technicianId, cancellationToken));
 
     private static ObjectId ParseTechnician(string? technicianId) =>
         ObjectId.TryParse(technicianId, out var parsed) ? parsed : throw new DomainException(DomainErrorKind.BadRequest, "The technician id is required and must be valid.");
