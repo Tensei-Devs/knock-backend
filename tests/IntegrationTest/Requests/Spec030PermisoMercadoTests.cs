@@ -75,6 +75,36 @@ public sealed class Spec030PermisoMercadoTests
         }
     }
 
+    [Theory]
+    [InlineData("activo", true, null)]
+    [InlineData("descartado", false, "dismissed")]
+    public async Task Tecnico_Con_Envio_Y_Sin_Cotizacion_Obtiene_El_Permiso_R_02(string delivery, bool open, string? reason)
+    {
+        await using var host = await Spec020Host.StartAsync();
+        var (requestId, _, _) = await host.QuotedRequestAsync(quotes: 1);
+        var received = await host.SeedPublicTechnicianAsync();
+        await host.Database.GetCollection<BsonDocument>("envios").InsertOneAsync(new BsonDocument
+        {
+            ["solicitudId"] = requestId,
+            ["tecnicoId"] = received.Id,
+            ["tecnicoUsuarioId"] = received.Sub,
+            ["estado"] = delivery,
+        });
+
+        using var technician = await host.PermissionAsync(requestId, received.Sub, technicianId: null);
+        using var client = await host.PermissionAsync(requestId, host.ClientSub, received.Id.ToString());
+
+        foreach (var response in new[] { technician, client })
+        {
+            response.StatusCode.Should().Be(HttpStatusCode.OK, "un técnico al que le llegó la solicitud puede preguntar antes de cotizar");
+            var json = await Spec020Host.ReadAsync(response);
+            json.GetProperty("tecnicoId").GetString().Should().Be(received.Id.ToString());
+            json.GetProperty("abierta").GetBoolean().Should().Be(open);
+            json.GetProperty("elegido").GetBoolean().Should().BeFalse();
+            (json.TryGetProperty("motivoCierre", out var closure) ? closure.GetString() : null).Should().Be(reason);
+        }
+    }
+
     [Fact]
     public async Task Cliente_Sin_Tecnico_O_Con_Identificadores_Mal_Formados_Recibe_400()
     {
