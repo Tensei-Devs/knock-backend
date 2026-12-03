@@ -64,8 +64,9 @@ internal sealed class CandidatosStore(
     {
         var eligible = documents.Where(x => x["_id"].IsObjectId).ToArray();
         var finished = await CountFinishedVisitsAsync(eligible.Select(x => x["usuarioId"].AsString), cancellationToken);
+        // El alta del técnico no escribe «calificacion» (llega con su primera opinión): sin ella cuenta como 0 y sigue siendo elegible.
         return eligible.Select(x => new WaveCandidate(x["_id"].AsObjectId.ToString(),
-            x.GetValue("calificacion", 0).IsNumeric ? x["calificacion"].ToDecimal() : 0,
+            x.TryGetValue("calificacion", out var rating) && rating.IsNumeric ? rating.ToDecimal() : 0,
             finished.GetValueOrDefault(x["usuarioId"].AsString),
             x.TryGetValue("distanceMeters", out var distance) && distance.IsNumeric ? distance.ToDouble() / 1000 : null,
             x["usuarioId"].AsString)).ToArray();

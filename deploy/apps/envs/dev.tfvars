@@ -33,6 +33,9 @@ enable_export_storage       = true
 enable_curp_keyvault        = true
 curp_kek_version            = "949eccb8002b446a8d096aca9fe8af76"
 
+# Borrado del usuario de Firebase al eliminar una cuenta (spec 039, FIR-04): ya aplicado en dev; sin esta línea un plan quitaría el secreto.
+enable_firebase_user_deletion = true
+
 # App Check en observación (solo cuenta, nunca rechaza). Identificadores públicos de Firebase, no secretos.
 enable_app_check_observe  = true
 app_check_project_number  = "242022366694"
