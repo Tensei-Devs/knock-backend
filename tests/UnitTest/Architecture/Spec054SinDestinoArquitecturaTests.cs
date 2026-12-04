@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Knock.Market.Api.Common.Bandeja;
 using Knock.Market.Api.Hosting;
+using Knock.Market.Api.Modules.Requests.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -21,7 +22,7 @@ public sealed partial class Spec054SinDestinoArquitecturaTests
     private static readonly string[] _specList =
     [
         "SolicitudCreada", "CotizacionRechazada", "CotizacionRetirada", "VisitaConfirmada", "VisitaEnCurso", "VisitaBloqueada",
-        "VisitaCerrada", "AvisoConfianzaPreparado", "PermisoFotosCambiado", "OpinionRespondida", "PeriodoDeOpinionCerrado",
+        "VisitaCerrada", "AvisoConfianzaPreparado", "OpinionRespondida", "PeriodoDeOpinionCerrado",
     ];
 
     /// <summary>Parámetros que solo reenvían un tipo resuelto en otro punto de escritura que esta prueba también lee.</summary>
@@ -87,6 +88,7 @@ public sealed partial class Spec054SinDestinoArquitecturaTests
             .AddSingleton(TimeProvider.System)
             .AddSingleton<IHttpClientFactory>(new NoHttp())
             .AddSingleton<IDestinatariosDeAviso>(new NoRecipients())
+            .AddSingleton<IVisitPhotoPublication>(new NoPublication())
             .BuildServiceProvider();
 
         return [.. registrations.Select(descriptor => ((IEntregaDeBandeja)(descriptor.ImplementationFactory is { } factory
@@ -228,6 +230,11 @@ public sealed partial class Spec054SinDestinoArquitecturaTests
     private sealed class NoHttp : IHttpClientFactory
     {
         public HttpClient CreateClient(string name) => throw new InvalidOperationException("La prueba no envía nada.");
+    }
+
+    private sealed class NoPublication : IVisitPhotoPublication
+    {
+        public Task<bool> SyncAsync(ObjectId visitId, CancellationToken cancellationToken) => Task.FromResult(true);
     }
 
     private sealed class NoRecipients : IDestinatariosDeAviso

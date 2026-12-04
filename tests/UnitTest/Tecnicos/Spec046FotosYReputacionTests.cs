@@ -13,10 +13,15 @@ namespace Knock.UnitTest.Tecnicos;
 public sealed class Spec046FotosYReputacionTests : IDisposable
 {
     private readonly MemoryCache _cache = new(new MemoryCacheOptions());
+    private readonly TechnicianReadCache _readCache = new();
 
     private static readonly DateTimeOffset _now = new(2026, 11, 21, 18, 0, 0, TimeSpan.Zero);
 
-    public void Dispose() => _cache.Dispose();
+    public void Dispose()
+    {
+        _cache.Dispose();
+        _readCache.Dispose();
+    }
 
     private static TechnicianProfileRecord Technician(ObjectId id, bool oculto = false) =>
         new(id, "Ana Pruebas", null, null, "ninguno", null, null, null, ["plo"], "domicilio", 5, "6adfe980511e3d878359ca07", "activo", oculto, null, null);
@@ -25,7 +30,7 @@ public sealed class Spec046FotosYReputacionTests : IDisposable
     {
         var photos = new FakePhotos(total);
         var profiles = new TechnicianProfileService(new FakeProfiles(Technician(id, hidden)), _cache, new FixedClock(_now));
-        return (new TechnicianWorkPhotoService(profiles, photos, _cache), photos);
+        return (new TechnicianWorkPhotoService(profiles, photos, _cache, _readCache), photos);
     }
 
     [Theory]

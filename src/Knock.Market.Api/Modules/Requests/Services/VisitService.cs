@@ -12,7 +12,7 @@ namespace Knock.Market.Api.Modules.Requests.Services;
 /// colonia del cliente y nunca el código, el nombre ni el teléfono. Son dos proyecciones distintas: el código solo se descifra en la del cliente. No toca MongoDB y nunca
 /// registra el código ni la dirección (R-14).
 /// </summary>
-internal sealed class VisitService(VisitStore visits, RequestsStore requests, ChoiceStore choices, FieldCipher cipher, TimeProvider clock)
+internal sealed class VisitService(VisitStore visits, RequestsStore requests, ChoiceStore choices, FieldCipher cipher, TimeProvider clock, VisitCloseStore closing, IVisitPhotos photos)
 {
     /// <summary>
     /// La vista del rol que corresponde a <paramref name="sub"/>, o <see langword="null"/> (404 uniforme) si la visita no existe o no es suya ni como cliente ni como técnico.
@@ -92,7 +92,30 @@ internal sealed class VisitService(VisitStore visits, RequestsStore requests, Ch
             visit.FinalQuoteState,
             visit.PhotoPermission,
             Utc(visit.FinishedAtUtc),
-            proposal);
+            proposal,
+            await WorkForClientAsync(visit, cancellationToken));
+    }
+
+    /// <summary>Las fotos y el texto del trabajo, solo para el cliente dueño (quien llama ya lo comprobó).</summary>
+    private async Task<VisitWork?> WorkForClientAsync(VisitRecord visit, CancellationToken cancellationToken)
+    {
+        if (visit.Estado != VisitCloseRules.Finished || await closing.FindWorkAsync(visit.Id, cancellationToken) is not { } work)
+        {
+            return null;
+        }
+
+        IReadOnlyList<(string Url, DateTimeOffset ExpiresAt)> links;
+        try
+        {
+            links = await photos.CreateLinksAsync(work.PhotoIds, visit.ClientId, cancellationToken);
+        }
+        catch (IOException)
+        {
+            // Sin almacén la visita se sigue viendo; sin fotos, la app no ofrece autorizar.
+            links = [];
+        }
+
+        return new VisitWork(work.Description, [.. links.Select(link => new VisitWorkPhoto(link.Url, link.ExpiresAt))]);
     }
 
     private async Task<VisitResponse> BuildTechnicianViewAsync(VisitRecord visit, CancellationToken cancellationToken)
