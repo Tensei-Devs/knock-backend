@@ -133,6 +133,33 @@ public sealed class Spec053ReporteNoTerminadoTests
     }
 
     [Fact]
+    public async Task Visita_Bloqueada_Abre_Un_Solo_Reporte_De_Gravedad_Alta_Con_Su_Permiso_CA_022_B01()
+    {
+        await using var context = await StartAsync();
+        var ids = Ids();
+        var body = new { eventoId = $"VisitaBloqueada:{ids.Visit}", tipo = "VisitaBloqueada", visitaId = ids.Visit, clienteId = ids.Client, tecnicoUsuarioId = ids.Technician };
+        async Task<HttpStatusCode> SendAsync(string permission)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, new Uri("/api/v1/interno/reportes-visita-bloqueada", UriKind.Relative)) { Content = JsonContent.Create(body) };
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Token(permission));
+            using var response = await context.Client.SendAsync(request);
+            return response.StatusCode;
+        }
+
+        (await SendAsync(_permission)).Should().Be(HttpStatusCode.Forbidden);
+        (await SendAsync("visita-bloqueada")).Should().Be(HttpStatusCode.Accepted);
+        (await SendAsync("visita-bloqueada")).Should().Be(HttpStatusCode.Accepted);
+
+        var report = await context.Reports.Find(Builders<BsonDocument>.Filter.Eq("visitaBloqueadaId", ids.Visit)).SingleAsync();
+        report["reportaId"].AsString.Should().Be(ids.Client);
+        report["reportadoId"].AsString.Should().Be(ids.Technician);
+        report["gravedad"].AsString.Should().Be("alta");
+        report["estado"].AsString.Should().Be("abierto");
+        report["motivo"].AsString.Should().Be("otro");
+        report["referencia"]["id"].AsString.Should().Be(ids.Visit);
+    }
+
+    [Fact]
     public async Task Post_TheSameEventTwiceOrAtTheSameTime_OpensASingleReport_CA_053_REPORTE_NO_TERMINADO()
     {
         await using var context = await StartAsync();

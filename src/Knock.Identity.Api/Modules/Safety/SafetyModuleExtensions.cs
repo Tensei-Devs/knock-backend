@@ -55,6 +55,7 @@ public static class SafetyModuleExtensions
             client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
         });
         services.AddScoped<NotFinishedReportConsumer>();
+        services.AddScoped<BlockedVisitConsumer>();
         services.AddOptions<SuspensionOptions>().BindConfiguration(SuspensionOptions.SectionName).ValidateOnStart();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<SuspensionOptions>, SuspensionOptionsValidator>());
         services.AddSingleton<ISuspensionStore, SuspensionStore>();

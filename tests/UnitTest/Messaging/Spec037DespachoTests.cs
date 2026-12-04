@@ -217,7 +217,7 @@ public sealed class Spec037DespachoTests
     [Fact]
     public void Catalog_EveryDispatchableEventHasFixedTextWithinTheLengthLimits_R_14()
     {
-        string[] expected = ["solicitud_nueva", "solicitud_sin_tecnicos", "cotizacion_nueva", "cotizacion_aceptada", "visita_afectada", "reporte_decidido", "opinion_oculta", "opinion_nueva", "tecnico_no_se_presento", "solicitud_cancelada", "solicitud_vencida", "cotizacion_vencida", "mensaje_nuevo", "exportacion_lista", "recuperacion_solicitada",
+        string[] expected = ["solicitud_nueva", "solicitud_sin_tecnicos", "cotizacion_nueva", "cotizacion_aceptada", "visita_afectada", "reporte_decidido", "opinion_oculta", "opinion_nueva", "tecnico_no_se_presento", "visita_bloqueada", "solicitud_cancelada", "solicitud_vencida", "cotizacion_vencida", "mensaje_nuevo", "exportacion_lista", "recuperacion_solicitada",
             "reprogramacion_propuesta", "visita_reprogramada", "reprogramacion_sin_cambio", "visita_cancelada", "cliente_ausente", "visita_terminada",
             "cotizacion_final_nueva", "cotizacion_final_respondida", "ajuste_precio_nuevo", "ajuste_precio_respondido",
             "cuenta_no_disponible", "tecnico_no_disponible", "visita_recordatorio"];

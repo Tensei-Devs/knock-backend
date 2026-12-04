@@ -23,7 +23,7 @@ public sealed class Spec054SinDestinoScriptTests
 
     private static readonly string[] _marketTypes =
     [
-        "SolicitudCreada", "CotizacionRechazada", "CotizacionRetirada", "VisitaConfirmada", "VisitaEnCurso", "VisitaBloqueada", "VisitaCerrada",
+        "SolicitudCreada", "CotizacionRechazada", "CotizacionRetirada", "VisitaConfirmada", "VisitaEnCurso", "VisitaCerrada",
         "AvisoConfianzaPreparado", "OpinionRespondida", "PeriodoDeOpinionCerrado",
     ];
 

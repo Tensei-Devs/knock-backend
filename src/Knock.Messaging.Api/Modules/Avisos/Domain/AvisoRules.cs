@@ -27,6 +27,7 @@ internal static partial class AvisoRules
         [ReviewHiddenEvent] = "sistema",
         [ReviewCreatedEvent] = "visitas",
         [TechnicianAbsentEvent] = "visitas",
+        [BlockedVisitEvent] = "seguridad",
         ["solicitud_cancelada"] = "cotizaciones",
         ["solicitud_vencida"] = "cotizaciones",
         ["cotizacion_vencida"] = "cotizaciones",
@@ -61,6 +62,9 @@ internal static partial class AvisoRules
 
     /// <summary>Aviso de texto fijo al técnico cuando el cliente reporta que no llegó a su visita (spec 064, R-07, R-08 y D-01): sin nombre ni datos del cliente ni de la visita, sin acusar y sin penalización.</summary>
     public const string TechnicianAbsentEvent = "tecnico_no_se_presento";
+
+    /// <summary>Aviso de seguridad al cliente cuando su visita se bloquea por tres códigos de llegada incorrectos (HU-038 CA3; spec 022, enmienda 2026-12-03): no apagable.</summary>
+    public const string BlockedVisitEvent = "visita_bloqueada";
 
     /// <summary>Texto fijo que la app muestra para <see cref="TechnicianAbsentEvent"/> (spec 064, D-01). La carga v1 no lo transporta: la app lo elige por el campo <c>evento</c> (spec 037, R-05).</summary>
     public const string TechnicianAbsentText = "El cliente reportó que no llegaste a tu visita. Si crees que es un error, contacta a soporte.";
@@ -105,6 +109,7 @@ internal static partial class AvisoRules
         [ReviewHiddenEvent] = TechnicianRole,
         [ReviewCreatedEvent] = TechnicianRole,
         [TechnicianAbsentEvent] = TechnicianRole,
+        [BlockedVisitEvent] = ClientRole,
         ["solicitud_cancelada"] = TechnicianRole,
         ["solicitud_vencida"] = ClientRole,
         ["cotizacion_vencida"] = TechnicianRole,

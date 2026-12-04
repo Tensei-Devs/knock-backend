@@ -236,7 +236,20 @@ Que la persona vea su visita a domicilio con el código de cuatro dígitos que r
 - **La app del técnico no existe:** la confirmación de llegada queda probada por contrato, semillas e integración, pero no en un teléfono real.
 - **El aviso por WhatsApp o SMS depende del sistema operativo:** la app puede no tener WhatsApp instalado; el texto debe seguir siendo legible si se copia y pega.
 
+## Nota de enmienda (2026-12-03, aviso y reporte de la visita bloqueada)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-03 (visita bloqueada)» de la sección Aprobación. La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de Julián del 2026-12-03. HU-038 CA3 y R-08 piden aviso y reporte de gravedad alta, pero `VisitaBloqueada` no tenía consumidor; la prueba de CA-06 solo comprobaba el evento.
+- **BLQ-01 · Reporte:** la entrega de `VisitaBloqueada` abre en Identidad (`POST /api/v1/interno/reportes-visita-bloqueada`, solo servicio, permiso `visita-bloqueada`) un reporte `abierto`, uno por visita: reporta el cliente, reportado el técnico, referencia la visita, motivo `otro`, texto fijo y `gravedad` `alta` como punto de partida para la cola. No aplica ninguna sanción: la decisión sigue en la persona moderadora (spec 053).
+- **BLQ-02 · Aviso:** después, Mensajería avisa al cliente con el tipo `visita_bloqueada` (categoría `seguridad`, no apagable; texto fijo «Se capturó mal el código de llegada tres veces y la visita quedó bloqueada. Revísala en la app.»; amplía el catálogo de la spec 037).
+- **BLQ-03 · Reintentos:** `VisitaBloqueada` sale de la lista sin destino (spec 054). Sigue la política normal de reintentos; repetir no duplica el reporte ni el aviso. Sin reporte no hay aviso.
+- **CA-B01:** Dada una visita que se bloquea, cuando se entrega el evento (una o varias veces), entonces hay un solo reporte de gravedad alta y el aviso sale hacia el cliente.
+- **CA-B02:** Dado el aviso, entonces es de categoría `seguridad`, solo para el cliente y sin datos personales en la carga.
+- **CA-B03:** Dado que Identidad no responde, entonces no se avisa todavía y el evento queda para reintento.
+- **Sin reprocesar:** las visitas bloqueadas antes de esta enmienda quedan como están.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-12
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-12-03 (visita bloqueada) — nombre: ______ fecha: ______
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
