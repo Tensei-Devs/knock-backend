@@ -1,41 +1,43 @@
 {
-  "fecha": "2026-11-21",
-  "sha": "7326cb02",
-  "rama": "docs/KNOCK-298-evaluacion-fase-0",
+  "fecha": "2026-12-04",
+  "sha": "a099366e",
+  "rama": "fix/KNOCK-288-moderate-identity-text",
   "endpoints": {
     "metodo": "estático: operaciones de los openapi*.json (ruta × método)",
     "por_contrato": {
-      "openapi.identity.v1.json": 39,
-      "openapi.v1.json": 32
+      "openapi.identity.v1.json": 64,
+      "openapi.messaging.v1.json": 25,
+      "openapi.publico.v1.json": 153,
+      "openapi.v1.json": 92
     },
-    "total": 71
+    "total": 334
   },
   "pruebas": {
     "metodo": "estático: atributos [Fact] y [Theory] en tests/<Tipo> (NO es una corrida; una Theory cuenta una vez)",
     "por_tipo": {
       "UnitTest": {
-        "facts": 598,
-        "theories": 260
+        "facts": 1369,
+        "theories": 465
       },
       "IntegrationTest": {
-        "facts": 433,
-        "theories": 61
+        "facts": 1022,
+        "theories": 113
       },
       "SecurityTest": {
-        "facts": 141,
-        "theories": 49
+        "facts": 230,
+        "theories": 82
       },
       "DatabaseTest": {
-        "facts": 123,
-        "theories": 27
+        "facts": 172,
+        "theories": 30
       },
       "ArchitectureTest": {
-        "facts": 11,
-        "theories": 5
+        "facts": 40,
+        "theories": 12
       },
       "ContractTest": {
-        "facts": 2,
-        "theories": 6
+        "facts": 19,
+        "theories": 13
       },
       "PerformanceTest": {
         "facts": 0,
@@ -59,18 +61,18 @@
   },
   "memoria": {
     "metodo": "estático: Memoria.md (historial hasta 2026-11-20) y docs/memoria/ (un archivo por PR desde 2026-11-21)",
-    "memoria_md_lineas": 1304,
-    "memoria_md_secciones": 227,
-    "entradas_por_tarea": 3
+    "memoria_md_lineas": 1430,
+    "memoria_md_secciones": 257,
+    "entradas_por_tarea": 232
   },
   "specs": {
     "metodo": "estático: filas de tabla de specs/*/task.md por la palabra con que empieza el estado (task.md puede estar desactualizado)",
-    "specs": 65,
+    "specs": 73,
     "tareas_por_estado": {
-      "hecha": 165,
-      "pendiente": 306,
-      "parcial": 24,
-      "otro": 19
+      "hecha": 453,
+      "parcial": 90,
+      "otro": 42,
+      "pendiente": 43
     }
   },
   "replicas": {
@@ -114,12 +116,3795 @@
       }
     }
   },
-  "sonarcloud": {
-    "metodo": "consulta: https://sonarcloud.io/api/qualitygates/project_status (rama principal)",
-    "proyecto": "Tensei-Devs_knock-backend",
-    "quality_gate_manual": "",
-    "quality_gate": "NONE",
-    "condiciones": [],
-    "nota": "NONE = todavía no hay análisis"
-  }
+  "inventario_endpoints": [
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/admin/apelaciones",
+      "tipo": "panel",
+      "controlador": "AdminApelacionesController",
+      "specs": [
+        "060"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec060ColaApelacionesTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/admin/apelaciones/{id}/resolucion",
+      "tipo": "panel",
+      "controlador": "AdminApelacionesController",
+      "specs": [
+        "053",
+        "060"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec060ResolucionTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/admin/reportes",
+      "tipo": "panel",
+      "controlador": "AdminReportesController",
+      "specs": [
+        "053"
+      ],
+      "unitarias": [
+        "Spec053Tests"
+      ],
+      "IntegrationTest": [
+        "Spec033GatewayTests",
+        "Spec053ColaCompletaTests",
+        "Spec053LimitesPanelTests",
+        "Spec059SuspensionTests.Panel"
+      ],
+      "SecurityTest": [
+        "Spec053SeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/admin/reportes/{id}",
+      "tipo": "panel",
+      "controlador": "AdminReportesController",
+      "specs": [
+        "053",
+        "059"
+      ],
+      "unitarias": [
+        "Spec053Tests"
+      ],
+      "IntegrationTest": [
+        "PanelReportKit",
+        "Spec053ColaCompletaTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/admin/reportes/{id}/decision",
+      "tipo": "panel",
+      "controlador": "AdminReportesController",
+      "specs": [
+        "053",
+        "059"
+      ],
+      "unitarias": [
+        "Spec053Tests"
+      ],
+      "IntegrationTest": [
+        "PanelReportKit"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/admin/verificaciones",
+      "tipo": "panel",
+      "controlador": "AdminVerificacionesController",
+      "specs": [
+        "053",
+        "057"
+      ],
+      "unitarias": [
+        "Spec053Tests"
+      ],
+      "IntegrationTest": [
+        "Spec033GatewayTests",
+        "Spec039RecuperacionGarantiasTests",
+        "Spec053LimitesPanelTests",
+        "Spec053RecuperacionesPanelTests",
+        "Spec053VerificacionesPanelTests",
+        "Spec057Mundo"
+      ],
+      "SecurityTest": [
+        "Spec053SeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/admin/verificaciones/{id}",
+      "tipo": "panel",
+      "controlador": "AdminVerificacionesController",
+      "specs": [
+        "053"
+      ],
+      "unitarias": [
+        "Spec053Tests"
+      ],
+      "IntegrationTest": [
+        "Spec039RecuperacionGarantiasTests",
+        "Spec053LimitesPanelTests",
+        "Spec053VerificacionesPanelTests",
+        "Spec057Mundo"
+      ],
+      "SecurityTest": [
+        "AccesoPanelYExportacionSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/admin/verificaciones/{id}/decision",
+      "tipo": "panel",
+      "controlador": "AdminVerificacionesController",
+      "specs": [
+        "053"
+      ],
+      "unitarias": [
+        "Spec053Tests"
+      ],
+      "IntegrationTest": [
+        "Spec039RecuperacionGarantiasTests",
+        "Spec057Mundo"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/admin/verificaciones/{id}/fotos/{tipo}",
+      "tipo": "panel",
+      "controlador": "AdminVerificacionesController",
+      "specs": [
+        "053"
+      ],
+      "unitarias": [
+        "Spec053Tests"
+      ],
+      "IntegrationTest": [
+        "Spec053VerificacionesPanelTests"
+      ],
+      "SecurityTest": [
+        "AccesoPanelYExportacionSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/auth/firebase",
+      "tipo": "app o pública",
+      "controlador": "AuthController",
+      "specs": [
+        "015",
+        "039",
+        "059",
+        "060"
+      ],
+      "unitarias": [
+        "AuthenticationSecurityTests",
+        "LoginServiceTests",
+        "Spec002ErrorCodesTests",
+        "Spec002ServiceStructureTests"
+      ],
+      "IntegrationTest": [
+        "AuthHttp",
+        "GatewayRoutingTests",
+        "GatewaySecurityTests",
+        "Spec033GatewayTests"
+      ],
+      "SecurityTest": [
+        "FirebaseExchangeSecurityTests",
+        "IdentityCompressionTests",
+        "SecurityIdentityFactory",
+        "Spec039PhoneChangeApiTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/auth/logout",
+      "tipo": "app o pública",
+      "controlador": "LogoutController",
+      "specs": [
+        "016"
+      ],
+      "unitarias": [
+        "AuthenticationSecurityTests",
+        "SessionRefreshServiceTests"
+      ],
+      "IntegrationTest": [
+        "GatewaySecurityTests",
+        "RefreshAndLogoutTests",
+        "Spec037SesionRevocadaTests"
+      ],
+      "SecurityTest": [
+        "BearerValidationTests",
+        "ProtectedRoutes",
+        "SessionSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/auth/refresh",
+      "tipo": "app o pública",
+      "controlador": "RefreshController",
+      "specs": [
+        "016",
+        "026",
+        "059"
+      ],
+      "unitarias": [
+        "AuthenticationSecurityTests",
+        "SessionRefreshServiceTests"
+      ],
+      "IntegrationTest": [
+        "GatewaySecurityTests",
+        "RefreshAndLogoutTests",
+        "SessionManagementApiTests",
+        "Spec037SesionRevocadaTests",
+        "Spec059SuspensionTests.Panel"
+      ],
+      "SecurityTest": [
+        "SessionSecurityTests",
+        "Spec035RegistrosTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/interno/cambios-de-oficio",
+      "tipo": "interna",
+      "controlador": "InternalTradeChangedController",
+      "specs": [
+        "045"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec033TrazabilidadAuditoriaTests",
+        "Spec045AuditoriaOficioTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/interno/opiniones-moderadas",
+      "tipo": "interna",
+      "controlador": "InternalOpinionModeratedController",
+      "specs": [],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec033TrazabilidadAuditoriaTests",
+        "Spec061AuditoriaOpinionTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/interno/permisos-del-panel",
+      "tipo": "interna",
+      "controlador": "InternalPanelPermissionController",
+      "specs": [
+        "061"
+      ],
+      "unitarias": [
+        "Spec033PermisosTests",
+        "Spec061PermisoPanelServicioTests"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/interno/reportes-no-terminados",
+      "tipo": "interna",
+      "controlador": "InternalNotFinishedReportsController",
+      "specs": [],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec053DespachadorBandejaTests",
+        "Spec053ReporteNoTerminadoTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/interno/tecnicos-eliminados",
+      "tipo": "interna",
+      "controlador": "InternalTechnicianDeletedController",
+      "specs": [],
+      "unitarias": [],
+      "IntegrationTest": [],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/interno/tecnicos-registrados",
+      "tipo": "interna",
+      "controlador": "InternalTechnicianRegisteredController",
+      "specs": [
+        "046"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec046MarcaDeTecnicoTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/me",
+      "tipo": "app o pública",
+      "controlador": "MeController",
+      "specs": [
+        "002",
+        "015",
+        "017",
+        "023",
+        "025",
+        "026",
+        "031",
+        "032",
+        "039",
+        "040",
+        "041",
+        "042",
+        "043",
+        "044",
+        "045",
+        "046",
+        "047",
+        "048",
+        "049",
+        "050",
+        "051",
+        "052",
+        "053",
+        "BUG"
+      ],
+      "unitarias": [
+        "MarketColoniaCatalogTests",
+        "ProfileServiceTests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "MeEndpointTests",
+        "Spec006ScalingTests",
+        "Spec023MarketPipelineTests",
+        "Spec035GatewayRegistrosTests"
+      ],
+      "SecurityTest": [
+        "BearerValidationTests",
+        "ProfileSecurityTests",
+        "ProtectedRoutes",
+        "SessionSecurityTests",
+        "Spec035RegistrosTests",
+        "Spec039PhoneChangeApiTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "PUT",
+      "ruta": "/api/v1/me",
+      "tipo": "app o pública",
+      "controlador": "MeController",
+      "specs": [
+        "002",
+        "015",
+        "017",
+        "023",
+        "025",
+        "026",
+        "031",
+        "032",
+        "039",
+        "040",
+        "041",
+        "042",
+        "043",
+        "044",
+        "045",
+        "046",
+        "047",
+        "048",
+        "049",
+        "050",
+        "051",
+        "052",
+        "053",
+        "BUG"
+      ],
+      "unitarias": [
+        "MarketColoniaCatalogTests",
+        "ProfileServiceTests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "MeEndpointTests",
+        "Spec006ScalingTests",
+        "Spec023MarketPipelineTests",
+        "Spec035GatewayRegistrosTests"
+      ],
+      "SecurityTest": [
+        "BearerValidationTests",
+        "ProfileSecurityTests",
+        "ProtectedRoutes",
+        "SessionSecurityTests",
+        "Spec035RegistrosTests",
+        "Spec039PhoneChangeApiTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/me/bloqueos",
+      "tipo": "app o pública",
+      "controlador": "BloqueosController",
+      "specs": [
+        "043",
+        "066"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec043BloqueosTests",
+        "Spec066BloqueosConversacionTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/me/bloqueos/conversaciones",
+      "tipo": "app o pública",
+      "controlador": "BloqueosController",
+      "specs": [
+        "043",
+        "066"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec066BloqueosConversacionTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/me/bloqueos/conversaciones/{conversacionId}",
+      "tipo": "app o pública",
+      "controlador": "BloqueosController",
+      "specs": [
+        "043",
+        "066"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec066BloqueosConversacionTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "DELETE",
+      "ruta": "/api/v1/me/bloqueos/{bloqueoId}",
+      "tipo": "app o pública",
+      "controlador": "BloqueosController",
+      "specs": [
+        "043",
+        "066"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec066BloqueosConversacionTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/me/cambio-numero",
+      "tipo": "app o pública",
+      "controlador": "MeCambioNumeroController",
+      "specs": [
+        "039"
+      ],
+      "unitarias": [
+        "Spec039FirebaseUidTests",
+        "Spec039LoggingTests",
+        "Spec039PhoneAvailabilityTests",
+        "Spec039PhoneChangeConfirmTests"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "Spec039DeletionApiTests",
+        "Spec039PhoneChangeApiTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/me/cambio-numero/confirmar",
+      "tipo": "app o pública",
+      "controlador": "MeCambioNumeroController",
+      "specs": [
+        "039"
+      ],
+      "unitarias": [
+        "Spec039FirebaseUidTests",
+        "Spec039LoggingTests",
+        "Spec039PhoneAvailabilityTests",
+        "Spec039PhoneChangeConfirmTests"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "Spec039DeletionApiTests",
+        "Spec039PhoneChangeApiTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/me/casa-y-auto",
+      "tipo": "app o pública",
+      "controlador": "CasaYAutoController",
+      "specs": [
+        "041"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec041HistorialTests"
+      ],
+      "SecurityTest": [
+        "HomeAndCarHttp"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/me/casa-y-auto",
+      "tipo": "app o pública",
+      "controlador": "CasaYAutoController",
+      "specs": [
+        "041"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec041HistorialTests"
+      ],
+      "SecurityTest": [
+        "HomeAndCarHttp"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "PUT",
+      "ruta": "/api/v1/me/casa-y-auto/{id}",
+      "tipo": "app o pública",
+      "controlador": "CasaYAutoController",
+      "specs": [
+        "041"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec041HistorialTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "DELETE",
+      "ruta": "/api/v1/me/casa-y-auto/{id}",
+      "tipo": "app o pública",
+      "controlador": "CasaYAutoController",
+      "specs": [
+        "041"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec041HistorialTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/me/casa-y-auto/{id}/historial",
+      "tipo": "app o pública",
+      "controlador": "CasaYAutoController",
+      "specs": [
+        "041"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec041HistorialTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/me/consentimientos",
+      "tipo": "app o pública",
+      "controlador": "MeConsentimientosController",
+      "specs": [
+        "039"
+      ],
+      "unitarias": [
+        "Spec039ConsentTests"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "Spec039ConsentApiTests",
+        "Spec039DeletionApiTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "PUT",
+      "ruta": "/api/v1/me/consentimientos",
+      "tipo": "app o pública",
+      "controlador": "MeConsentimientosController",
+      "specs": [
+        "039"
+      ],
+      "unitarias": [
+        "Spec039ConsentTests"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "Spec039ConsentApiTests",
+        "Spec039DeletionApiTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/me/direcciones",
+      "tipo": "app o pública",
+      "controlador": "MeDireccionesController",
+      "specs": [
+        "040"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "AddressesHost"
+      ],
+      "SecurityTest": [
+        "Spec040DireccionesSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/me/direcciones",
+      "tipo": "app o pública",
+      "controlador": "MeDireccionesController",
+      "specs": [
+        "040"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "AddressesHost"
+      ],
+      "SecurityTest": [
+        "Spec040DireccionesSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "PUT",
+      "ruta": "/api/v1/me/direcciones/{id}",
+      "tipo": "app o pública",
+      "controlador": "MeDireccionesController",
+      "specs": [
+        "040"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "Spec040DireccionesSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "DELETE",
+      "ruta": "/api/v1/me/direcciones/{id}",
+      "tipo": "app o pública",
+      "controlador": "MeDireccionesController",
+      "specs": [
+        "040"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "Spec040DireccionesSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/me/eliminacion",
+      "tipo": "app o pública",
+      "controlador": "MeEliminacionController",
+      "specs": [
+        "039"
+      ],
+      "unitarias": [
+        "Spec039DeletionTests"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "Spec039DeletionApiTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/me/eliminacion/cancelar",
+      "tipo": "app o pública",
+      "controlador": "MeEliminacionController",
+      "specs": [
+        "039"
+      ],
+      "unitarias": [
+        "Spec039DeletionTests"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "Spec039DeletionApiTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/me/eliminacion/inmediata",
+      "tipo": "app o pública",
+      "controlador": "MeEliminacionController",
+      "specs": [
+        "039"
+      ],
+      "unitarias": [
+        "Spec039DeletionTests"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "Spec039DeletionApiTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/me/exportaciones",
+      "tipo": "app o pública",
+      "controlador": "MeExportacionesController",
+      "specs": [
+        "039"
+      ],
+      "unitarias": [
+        "Spec039DataExportTests",
+        "Spec039UltimaExportacionTests"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "AccesoPanelYExportacionSecurityTests",
+        "Spec039DeletionApiTests",
+        "Spec039ExportApiTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/me/exportaciones/ultima",
+      "tipo": "app o pública",
+      "controlador": "MeExportacionesController",
+      "specs": [
+        "039"
+      ],
+      "unitarias": [
+        "Spec039DataExportTests",
+        "Spec039UltimaExportacionTests"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/me/pendientes",
+      "tipo": "app o pública",
+      "controlador": "MePendientesController",
+      "specs": [
+        "039"
+      ],
+      "unitarias": [
+        "Spec039PendingTests"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "Spec039PendingApiTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/me/recuperaciones/{id}/rechazo",
+      "tipo": "app o pública",
+      "controlador": "MeRecuperacionesController",
+      "specs": [
+        "039"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec039RecuperacionGarantiasTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/me/sesiones",
+      "tipo": "app o pública",
+      "controlador": "MeSesionesController",
+      "specs": [
+        "010",
+        "018"
+      ],
+      "unitarias": [
+        "SessionManagementServiceTests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "SessionManagementApiTests"
+      ],
+      "SecurityTest": [
+        "Spec018SesionesSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "DELETE",
+      "ruta": "/api/v1/me/sesiones/{id}",
+      "tipo": "app o pública",
+      "controlador": "MeSesionesController",
+      "specs": [
+        "018"
+      ],
+      "unitarias": [
+        "SessionManagementServiceTests"
+      ],
+      "IntegrationTest": [
+        "SessionManagementApiTests",
+        "Spec037SesionRevocadaTests"
+      ],
+      "SecurityTest": [
+        "Spec018SesionesSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/me/verificacion",
+      "tipo": "app o pública",
+      "controlador": "MeVerificacionController",
+      "specs": [
+        "015",
+        "025",
+        "057"
+      ],
+      "unitarias": [
+        "Spec025ServicioTests",
+        "Spec057AccesoTests"
+      ],
+      "IntegrationTest": [
+        "Spec025VerificacionTests"
+      ],
+      "SecurityTest": [
+        "Spec025VerificacionSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/me/verificacion",
+      "tipo": "app o pública",
+      "controlador": "MeVerificacionController",
+      "specs": [
+        "015",
+        "025",
+        "057"
+      ],
+      "unitarias": [
+        "Spec025ServicioTests",
+        "Spec057AccesoTests"
+      ],
+      "IntegrationTest": [
+        "Spec025VerificacionTests"
+      ],
+      "SecurityTest": [
+        "Spec025VerificacionSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/me/verificacion/{id}/enviar",
+      "tipo": "app o pública",
+      "controlador": "EnvioVerificacionController",
+      "specs": [
+        "025"
+      ],
+      "unitarias": [
+        "Spec025ServicioTests",
+        "Spec057AccesoTests"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "AccesoVerificacionSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/me/verificacion/{id}/fotos/{tipo}/confirmar",
+      "tipo": "app o pública",
+      "controlador": "FotosVerificacionController",
+      "specs": [
+        "025"
+      ],
+      "unitarias": [
+        "Spec025ServicioTests",
+        "Spec057AccesoTests"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "AccesoVerificacionSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/panel/activacion",
+      "tipo": "panel",
+      "controlador": "PanelActivacionController",
+      "specs": [
+        "033"
+      ],
+      "unitarias": [
+        "PanelWorld"
+      ],
+      "IntegrationTest": [
+        "Spec033GatewayTests",
+        "Spec065ObservacionTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/panel/sesion/celular",
+      "tipo": "panel",
+      "controlador": "PanelSesionController",
+      "specs": [
+        "033"
+      ],
+      "unitarias": [
+        "PanelWorld",
+        "Spec033AccesoServicioTests"
+      ],
+      "IntegrationTest": [
+        "Spec033GatewayTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/panel/sesion/cerrar",
+      "tipo": "panel",
+      "controlador": "PanelCicloController",
+      "specs": [
+        "033"
+      ],
+      "unitarias": [
+        "InputGuardServiceContractTests",
+        "PanelWorld"
+      ],
+      "IntegrationTest": [
+        "Spec033GatewayTests"
+      ],
+      "SecurityTest": [
+        "SesionRequeridaIdentidadSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/panel/sesion/renovar",
+      "tipo": "panel",
+      "controlador": "PanelCicloController",
+      "specs": [
+        "033"
+      ],
+      "unitarias": [
+        "InputGuardServiceContractTests",
+        "PanelWorld"
+      ],
+      "IntegrationTest": [
+        "Spec033GatewayTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/panel/sesion/totp",
+      "tipo": "panel",
+      "controlador": "PanelSesionController",
+      "specs": [
+        "033"
+      ],
+      "unitarias": [
+        "PanelWorld",
+        "Spec033AccesoServicioTests"
+      ],
+      "IntegrationTest": [
+        "Spec033GatewayTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/recuperacion-acceso",
+      "tipo": "app o pública",
+      "controlador": "AccessRecoveryController",
+      "specs": [
+        "039"
+      ],
+      "unitarias": [
+        "Spec039AccessRecoveryTests",
+        "Spec039LoggingTests",
+        "Spec039RecuperacionAvisoTests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests"
+      ],
+      "SecurityTest": [
+        "Spec039AccessRecoveryApiTests",
+        "Spec039DeletionApiTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/reportes",
+      "tipo": "app o pública",
+      "controlador": "ReportesController",
+      "specs": [
+        "043"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec043ReportesTests",
+        "Spec043RespuestaAsistenteTests"
+      ],
+      "SecurityTest": [
+        "Spec043LimitesTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/reportes/me",
+      "tipo": "app o pública",
+      "controlador": "ReportesController",
+      "specs": [
+        "043"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec043ReportesTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/reportes/{id}/apelacion",
+      "tipo": "app o pública",
+      "controlador": "ReportesController",
+      "specs": [
+        "043"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec043ReportesTests"
+      ],
+      "SecurityTest": [
+        "Spec043LimitesTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/suspension/apelacion",
+      "tipo": "app o pública",
+      "controlador": "SuspensionAppealController",
+      "specs": [
+        "060"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec060ApelacionSuspensionTests"
+      ],
+      "SecurityTest": [
+        "SesionRequeridaIdentidadSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "GET",
+      "ruta": "/api/v1/suspension/apelacion",
+      "tipo": "app o pública",
+      "controlador": "SuspensionAppealController",
+      "specs": [
+        "060"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec060ApelacionSuspensionTests"
+      ],
+      "SecurityTest": [
+        "SesionRequeridaIdentidadSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/usuarios/{id}/bloqueo",
+      "tipo": "app o pública",
+      "controlador": "BloqueosController",
+      "specs": [
+        "043",
+        "066"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec043BloqueosTests",
+        "Spec066BloqueosConversacionTests"
+      ],
+      "SecurityTest": [
+        "AccesoBloqueosSecurityTests",
+        "Spec043LimitesTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "DELETE",
+      "ruta": "/api/v1/usuarios/{id}/bloqueo",
+      "tipo": "app o pública",
+      "controlador": "BloqueosController",
+      "specs": [
+        "043",
+        "066"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec043BloqueosTests",
+        "Spec066BloqueosConversacionTests"
+      ],
+      "SecurityTest": [
+        "AccesoBloqueosSecurityTests",
+        "Spec043LimitesTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "GET",
+      "ruta": "/api/v1/avisos",
+      "tipo": "app o pública",
+      "controlador": "AvisosController",
+      "specs": [
+        "037",
+        "044"
+      ],
+      "unitarias": [
+        "Spec044AvisosTests.Contador",
+        "Spec044AvisosTests.Marcar",
+        "Spec044AvisosTests.Reglas",
+        "Spec044AvisosTests.Support",
+        "Spec044AvisosTests.Transversales"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "AccesoEntrePersonasSecurityTests",
+        "Spec037AvisoDeMercadoAPersonaTests",
+        "Spec044AvisoCreadoPorElDespachadorTests",
+        "Spec044AvisosSeguridadTests",
+        "Spec051AvisoOpinionNuevaTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "POST",
+      "ruta": "/api/v1/avisos/leidos",
+      "tipo": "app o pública",
+      "controlador": "AvisosController",
+      "specs": [
+        "044"
+      ],
+      "unitarias": [
+        "Spec044AvisosTests.Contador",
+        "Spec044AvisosTests.Marcar",
+        "Spec044AvisosTests.Reglas",
+        "Spec044AvisosTests.Support",
+        "Spec044AvisosTests.Transversales"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "GET",
+      "ruta": "/api/v1/avisos/no-leidos/contador",
+      "tipo": "app o pública",
+      "controlador": "AvisosController",
+      "specs": [
+        "044"
+      ],
+      "unitarias": [
+        "Spec044AvisosTests.Contador",
+        "Spec044AvisosTests.Marcar",
+        "Spec044AvisosTests.Reglas",
+        "Spec044AvisosTests.Support",
+        "Spec044AvisosTests.Transversales"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "Spec044AvisoCreadoPorElDespachadorTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "POST",
+      "ruta": "/api/v1/avisos/{id}/leido",
+      "tipo": "app o pública",
+      "controlador": "AvisosController",
+      "specs": [
+        "044"
+      ],
+      "unitarias": [
+        "Spec044AvisosTests.Contador",
+        "Spec044AvisosTests.Marcar",
+        "Spec044AvisosTests.Reglas",
+        "Spec044AvisosTests.Support",
+        "Spec044AvisosTests.Transversales"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "AccesoEntrePersonasSecurityTests",
+        "Spec044AvisoCreadoPorElDespachadorTests",
+        "Spec044AvisosSeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "POST",
+      "ruta": "/api/v1/conversaciones",
+      "tipo": "app o pública",
+      "controlador": "ConversacionesController",
+      "specs": [
+        "020",
+        "030"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "ConversacionesHost",
+        "GatewayRoutingTests",
+        "Spec030ListaTests",
+        "Spec030MensajesTests",
+        "Spec030NoLeidosTests",
+        "Spec030PersonaEliminadaTests",
+        "Spec030PrivacidadTests"
+      ],
+      "SecurityTest": [
+        "AccesoEntrePersonasSecurityTests",
+        "Spec030ConversacionesSeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "GET",
+      "ruta": "/api/v1/conversaciones",
+      "tipo": "app o pública",
+      "controlador": "ConversacionesController",
+      "specs": [
+        "020",
+        "030"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "ConversacionesHost",
+        "GatewayRoutingTests",
+        "Spec030ListaTests",
+        "Spec030MensajesTests",
+        "Spec030NoLeidosTests",
+        "Spec030PersonaEliminadaTests",
+        "Spec030PrivacidadTests"
+      ],
+      "SecurityTest": [
+        "AccesoEntrePersonasSecurityTests",
+        "Spec030ConversacionesSeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "GET",
+      "ruta": "/api/v1/conversaciones/no-leidas",
+      "tipo": "app o pública",
+      "controlador": "ConversacionesController",
+      "specs": [
+        "030"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec030MensajesTests",
+        "Spec030NoLeidosTests"
+      ],
+      "SecurityTest": [
+        "Spec030ConversacionesSeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "GET",
+      "ruta": "/api/v1/conversaciones/{id}",
+      "tipo": "app o pública",
+      "controlador": "ConversacionesController",
+      "specs": [
+        "030"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "ConversacionesScenario",
+        "GatewayRoutingTests",
+        "Spec030AutorizacionTests",
+        "Spec030CreacionTests",
+        "Spec030MensajesTests",
+        "Spec030NoLeidosTests",
+        "Spec030PersonaEliminadaTests",
+        "Spec030PrivacidadTests",
+        "Spec030RegistrosTests"
+      ],
+      "SecurityTest": [
+        "Spec030ConversacionesSeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "POST",
+      "ruta": "/api/v1/conversaciones/{id}/leido",
+      "tipo": "app o pública",
+      "controlador": "LecturaController",
+      "specs": [
+        "030"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec030AutorizacionTests",
+        "Spec030NoLeidosTests",
+        "Spec030RegistrosTests"
+      ],
+      "SecurityTest": [
+        "Spec030ConversacionesSeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "GET",
+      "ruta": "/api/v1/conversaciones/{id}/mensajes",
+      "tipo": "app o pública",
+      "controlador": "LecturaController",
+      "specs": [
+        "030"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "ConversacionesScenario",
+        "GatewayRoutingTests",
+        "Spec030AutorizacionTests",
+        "Spec030MensajesTests",
+        "Spec030PrivacidadTests"
+      ],
+      "SecurityTest": [
+        "Spec030ConversacionesSeguridadTests",
+        "Spec030EnvioSeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "POST",
+      "ruta": "/api/v1/conversaciones/{id}/mensajes",
+      "tipo": "app o pública",
+      "controlador": "MensajesController",
+      "specs": [
+        "030"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "ConversacionesScenario",
+        "GatewayRoutingTests",
+        "Spec030AutorizacionTests",
+        "Spec030MensajesTests",
+        "Spec030PrivacidadTests"
+      ],
+      "SecurityTest": [
+        "Spec030ConversacionesSeguridadTests",
+        "Spec030EnvioSeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "POST",
+      "ruta": "/api/v1/dispositivos",
+      "tipo": "app o pública",
+      "controlador": "DispositivosController",
+      "specs": [
+        "037"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests"
+      ],
+      "SecurityTest": [
+        "Spec037DeviceAvailabilityTests",
+        "Spec037InternoAvisosSeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "DELETE",
+      "ruta": "/api/v1/dispositivos/{id}",
+      "tipo": "app o pública",
+      "controlador": "DispositivosController",
+      "specs": [
+        "037"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "Spec037DeviceAvailabilityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "POST",
+      "ruta": "/api/v1/interno/avisos",
+      "tipo": "interna",
+      "controlador": "InternoAvisosController",
+      "specs": [
+        "037",
+        "039",
+        "051",
+        "054",
+        "056",
+        "061",
+        "064"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec037AvisosDeMercadoFlujoTests",
+        "Spec054AvisosDeVisitaFlujoTests"
+      ],
+      "SecurityTest": [
+        "AvisoTecnicoRechazos",
+        "Spec037InternoAvisosSeguridadTests",
+        "Spec044AvisoCreadoPorElDespachadorTests",
+        "Spec051AvisoOpinionNuevaTests",
+        "Spec061AvisoTecnicoTests",
+        "Spec064AvisoTecnicoTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "POST",
+      "ruta": "/api/v1/interno/bloqueos",
+      "tipo": "interna",
+      "controlador": "InternoBloqueosController",
+      "specs": [
+        "066"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec053ReporteNoTerminadoMarketTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "GET",
+      "ruta": "/api/v1/interno/conversaciones/{conversacionId}/contraparte",
+      "tipo": "interna",
+      "controlador": "InternoContraparteController",
+      "specs": [
+        "066"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec066BloqueosConversacionTests"
+      ],
+      "SecurityTest": [
+        "Spec066ContraparteSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "GET",
+      "ruta": "/api/v1/interno/conversaciones/{conversacionId}/texto",
+      "tipo": "interna",
+      "controlador": "InternoTextoController",
+      "specs": [
+        "052"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "Spec052TextoConversacionSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "GET",
+      "ruta": "/api/v1/interno/cuentas/{usuarioId}/eliminacion/verificacion",
+      "tipo": "interna",
+      "controlador": "InternoCuentaController",
+      "specs": [
+        "037",
+        "039"
+      ],
+      "unitarias": [
+        "Spec039CuentaEliminadaTests"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "Spec039CuentaEliminadaMensajeriaTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "POST",
+      "ruta": "/api/v1/interno/cuentas/{usuarioId}/eliminada",
+      "tipo": "interna",
+      "controlador": "InternoCuentaController",
+      "specs": [
+        "039",
+        "054"
+      ],
+      "unitarias": [
+        "Spec039CuentaEliminadaTests"
+      ],
+      "IntegrationTest": [
+        "Spec020CuentaEliminadaTests",
+        "Spec039OpinionesAnonimizadasTests",
+        "Spec054IdDeEventosDeVisitaTests"
+      ],
+      "SecurityTest": [
+        "Spec039CuentaEliminadaMensajeriaTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "GET",
+      "ruta": "/api/v1/interno/cuentas/{usuarioId}/exportacion",
+      "tipo": "interna",
+      "controlador": "InternoExportacionController",
+      "specs": [
+        "039",
+        "054"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "Spec039ExportacionMensajeriaTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "POST",
+      "ruta": "/api/v1/interno/eventos",
+      "tipo": "interna",
+      "controlador": "InternoEventosController",
+      "specs": [
+        "048",
+        "054",
+        "059",
+        "061"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec048CotizacionElegidaTests",
+        "Spec059MarketTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "POST",
+      "ruta": "/api/v1/interno/tecnicos/{usuarioId}/eliminado",
+      "tipo": "interna",
+      "controlador": "InternoTecnicoController",
+      "specs": [],
+      "unitarias": [
+        "Spec039CuentaEliminadaTests"
+      ],
+      "IntegrationTest": [],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "GET",
+      "ruta": "/api/v1/me/preferencias-avisos",
+      "tipo": "app o pública",
+      "controlador": "MePreferenciasAvisosController",
+      "specs": [
+        "037",
+        "044"
+      ],
+      "unitarias": [
+        "Spec044AvisosTests.Preferencias",
+        "Spec044AvisosTests.Reglas",
+        "Spec044AvisosTests.Support",
+        "Spec044AvisosTests.Transversales"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests"
+      ],
+      "SecurityTest": [
+        "Spec044AvisosSeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "messaging",
+      "metodo": "PUT",
+      "ruta": "/api/v1/me/preferencias-avisos",
+      "tipo": "app o pública",
+      "controlador": "MePreferenciasAvisosController",
+      "specs": [
+        "037",
+        "044"
+      ],
+      "unitarias": [
+        "Spec044AvisosTests.Preferencias",
+        "Spec044AvisosTests.Reglas",
+        "Spec044AvisosTests.Support",
+        "Spec044AvisosTests.Transversales"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests"
+      ],
+      "SecurityTest": [
+        "Spec044AvisosSeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/admin/lista-espera",
+      "tipo": "panel",
+      "controlador": "AdminCatalogController",
+      "specs": [
+        "045"
+      ],
+      "unitarias": [
+        "Spec045OficiosTests.Transversales"
+      ],
+      "IntegrationTest": [
+        "Spec045AdminHttpTests",
+        "Spec065ObservacionTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/admin/oficios",
+      "tipo": "panel",
+      "controlador": "AdminTradesController",
+      "specs": [
+        "045"
+      ],
+      "unitarias": [
+        "Spec045OficiosTests.AdminAlta",
+        "Spec045OficiosTests.AdminEdicion",
+        "Spec045OficiosTests.AdminLista",
+        "Spec045OficiosTests.Support",
+        "Spec045OficiosTests.Transversales"
+      ],
+      "IntegrationTest": [
+        "Spec045OficiosHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/admin/oficios",
+      "tipo": "panel",
+      "controlador": "AdminTradesController",
+      "specs": [
+        "045"
+      ],
+      "unitarias": [
+        "Spec045OficiosTests.AdminAlta",
+        "Spec045OficiosTests.AdminEdicion",
+        "Spec045OficiosTests.AdminLista",
+        "Spec045OficiosTests.Support",
+        "Spec045OficiosTests.Transversales"
+      ],
+      "IntegrationTest": [
+        "Spec045OficiosHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/admin/oficios-pedidos",
+      "tipo": "panel",
+      "controlador": "AdminCatalogController",
+      "specs": [
+        "045"
+      ],
+      "unitarias": [
+        "Spec045OficiosTests.Transversales"
+      ],
+      "IntegrationTest": [
+        "Spec045AdminHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "PUT",
+      "ruta": "/api/v1/admin/oficios/{clave}",
+      "tipo": "panel",
+      "controlador": "AdminTradesController",
+      "specs": [
+        "045"
+      ],
+      "unitarias": [
+        "Spec045OficiosTests.AdminAlta",
+        "Spec045OficiosTests.AdminEdicion",
+        "Spec045OficiosTests.AdminLista",
+        "Spec045OficiosTests.Support",
+        "Spec045OficiosTests.Transversales"
+      ],
+      "IntegrationTest": [
+        "Spec045OficiosHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/admin/opiniones/{id}",
+      "tipo": "panel",
+      "controlador": "AdminReviewsController",
+      "specs": [
+        "061"
+      ],
+      "unitarias": [
+        "Spec061OcultarOpinionTests"
+      ],
+      "IntegrationTest": [
+        "Spec061DetalleOpinionTests",
+        "Spec061OcultarOpinionTests",
+        "Spec061PuertaRealHttpTests"
+      ],
+      "SecurityTest": [
+        "AccesoModeracionDeOpinionesSecurityTests",
+        "Spec061DetalleOpinionSeguridadTests",
+        "Spec061OcultarOpinionSeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/admin/opiniones/{id}/mostrar",
+      "tipo": "panel",
+      "controlador": "AdminReviewsController",
+      "specs": [
+        "061"
+      ],
+      "unitarias": [
+        "Spec061OcultarOpinionTests"
+      ],
+      "IntegrationTest": [
+        "Spec033GatewayTests"
+      ],
+      "SecurityTest": [
+        "AccesoModeracionDeOpinionesSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/admin/opiniones/{id}/ocultar",
+      "tipo": "panel",
+      "controlador": "AdminReviewsController",
+      "specs": [
+        "061"
+      ],
+      "unitarias": [
+        "Spec061OcultarOpinionTests"
+      ],
+      "IntegrationTest": [
+        "Spec033GatewayTests",
+        "Spec061DetalleOpinionTests",
+        "Spec061OcultarOpinionTests",
+        "Spec061PuertaRealHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/agenda",
+      "tipo": "app o pública",
+      "controlador": "VisitScheduleController",
+      "specs": [
+        "050"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec050AgendaTests",
+        "Spec050TransversalesTests"
+      ],
+      "SecurityTest": [
+        "AccesoAgendaSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/ajustes/{id}/decision",
+      "tipo": "app o pública",
+      "controlador": "FinalQuoteController",
+      "specs": [
+        "049"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec049Host",
+        "Spec049TransversalesTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "PUT",
+      "ruta": "/api/v1/asistente/bitacora/{solicitudId}",
+      "tipo": "app o pública",
+      "controlador": "AsistenteController",
+      "specs": [
+        "052"
+      ],
+      "unitarias": [
+        "Spec052ConversacionRealTests",
+        "Spec052ReferenciaRealTests",
+        "Spec052Tests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec052HttpTests"
+      ],
+      "SecurityTest": [
+        "AccesoBitacoraSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/asistente/bitacora/{solicitudId}",
+      "tipo": "app o pública",
+      "controlador": "AsistenteController",
+      "specs": [
+        "052"
+      ],
+      "unitarias": [
+        "Spec052ConversacionRealTests",
+        "Spec052ReferenciaRealTests",
+        "Spec052Tests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec052HttpTests"
+      ],
+      "SecurityTest": [
+        "AccesoBitacoraSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/asistente/borrador-cotizacion",
+      "tipo": "app o pública",
+      "controlador": "AsistenteController",
+      "specs": [
+        "052"
+      ],
+      "unitarias": [
+        "Spec052ConversacionRealTests",
+        "Spec052ReferenciaRealTests",
+        "Spec052Tests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec052HttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/asistente/conversaciones",
+      "tipo": "app o pública",
+      "controlador": "AsistenteController",
+      "specs": [
+        "052"
+      ],
+      "unitarias": [
+        "Spec052ConversacionRealTests",
+        "Spec052ReferenciaRealTests",
+        "Spec052Tests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec052HttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/asistente/rango-precio",
+      "tipo": "app o pública",
+      "controlador": "AsistenteController",
+      "specs": [
+        "052"
+      ],
+      "unitarias": [
+        "Spec052ConversacionRealTests",
+        "Spec052ReferenciaRealTests",
+        "Spec052Tests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec052HttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/asistente/resumen-chat",
+      "tipo": "app o pública",
+      "controlador": "AsistenteController",
+      "specs": [
+        "052"
+      ],
+      "unitarias": [
+        "Spec052ConversacionRealTests",
+        "Spec052ReferenciaRealTests",
+        "Spec052Tests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec052HttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/asistente/sugerencia-oficio",
+      "tipo": "app o pública",
+      "controlador": "SugerenciaOficioController",
+      "specs": [
+        "067"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec067SugerenciaTests"
+      ],
+      "SecurityTest": [
+        "Spec067SeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/busqueda",
+      "tipo": "app o pública",
+      "controlador": "BusquedaController",
+      "specs": [
+        "027",
+        "043",
+        "046"
+      ],
+      "unitarias": [
+        "Spec027BusquedaServiceTests",
+        "Spec027SearchSafetyTests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "GatewaySecurityTests",
+        "Spec027BusquedaCierreTests",
+        "Spec027BusquedaHttpTests",
+        "Spec043BloqueoSuperficiesTests"
+      ],
+      "SecurityTest": [
+        "Spec027BusquedaSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/colonias/en-punto",
+      "tipo": "app o pública",
+      "controlador": "ColoniasController",
+      "specs": [
+        "023",
+        "035"
+      ],
+      "unitarias": [
+        "ColoniasControllerTests",
+        "NeighborhoodAtPointBindingTests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "GatewaySecurityTests",
+        "SessionManagementApiTests",
+        "Spec023MarketPipelineTests",
+        "Spec035GatewayRegistrosTests",
+        "Spec035GatewayTests",
+        "Spec065ObservacionTests"
+      ],
+      "SecurityTest": [
+        "BearerValidationTests",
+        "HstsTests",
+        "MarketEndpointsSecurityTests",
+        "ProtectedRoutes",
+        "ServerHeaderTests",
+        "Spec035RegistrosTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/colonias/existe",
+      "tipo": "app o pública",
+      "controlador": "ColoniaExistsController",
+      "specs": [
+        "023",
+        "030"
+      ],
+      "unitarias": [
+        "ColoniaExistsControllerTests"
+      ],
+      "IntegrationTest": [
+        "Spec023MarketPipelineTests"
+      ],
+      "SecurityTest": [
+        "ColoniaExistsSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/cotizaciones/referencia-mercado",
+      "tipo": "app o pública",
+      "controlador": "MarketReferenceController",
+      "specs": [
+        "048"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec048ReferenciaMercadoTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/cotizaciones/{id}/ajuste-precio",
+      "tipo": "app o pública",
+      "controlador": "FinalQuoteController",
+      "specs": [
+        "049"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec049Host",
+        "Spec049TransversalesTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/explorar",
+      "tipo": "app o pública",
+      "controlador": "ExplorarController",
+      "specs": [
+        "046"
+      ],
+      "unitarias": [
+        "Spec046MapaYExplorarTests"
+      ],
+      "IntegrationTest": [
+        "Spec043BloqueoBusquedasTests",
+        "Spec046MapaExplorarLimitesHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/imagenes/subidas",
+      "tipo": "app o pública",
+      "controlador": "ImagenesController",
+      "specs": [
+        "010",
+        "020",
+        "032",
+        "058",
+        "062"
+      ],
+      "unitarias": [
+        "Spec032SubidaServiceTests"
+      ],
+      "IntegrationTest": [
+        "Spec032HttpTests",
+        "Spec032RegistrosTests",
+        "Spec062FotosPrivadasHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/imagenes/subidas/{id}/confirmar",
+      "tipo": "app o pública",
+      "controlador": "ImagenesController",
+      "specs": [
+        "020",
+        "032",
+        "058"
+      ],
+      "unitarias": [
+        "Spec032SubidaServiceTests"
+      ],
+      "IntegrationTest": [
+        "Spec032HttpTests",
+        "Spec032RegistrosTests",
+        "Spec062FotosPrivadasFlujoTests",
+        "Spec062FotosPrivadasHttpTests"
+      ],
+      "SecurityTest": [
+        "SesionRequeridaMercadoSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/interno/bloqueos",
+      "tipo": "interna",
+      "controlador": "InternalBlocksController",
+      "specs": [
+        "066"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec053ReporteNoTerminadoMarketTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/interno/cuentas/{usuarioId}/cancelaciones",
+      "tipo": "interna",
+      "controlador": "InternalAccountController",
+      "specs": [
+        "039"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/interno/cuentas/{usuarioId}/eliminacion/verificacion",
+      "tipo": "interna",
+      "controlador": "InternalAccountController",
+      "specs": [
+        "037",
+        "039"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "Spec039CuentaEliminadaMensajeriaTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/interno/cuentas/{usuarioId}/eliminada",
+      "tipo": "interna",
+      "controlador": "InternalAccountController",
+      "specs": [
+        "039",
+        "054"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec020CuentaEliminadaTests",
+        "Spec039OpinionesAnonimizadasTests",
+        "Spec054IdDeEventosDeVisitaTests"
+      ],
+      "SecurityTest": [
+        "Spec039CuentaEliminadaMensajeriaTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/interno/cuentas/{usuarioId}/exportacion",
+      "tipo": "interna",
+      "controlador": "InternalAccountController",
+      "specs": [
+        "039",
+        "054"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [],
+      "SecurityTest": [
+        "Spec039ExportacionMensajeriaTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/interno/cuentas/{usuarioId}/pendientes",
+      "tipo": "interna",
+      "controlador": "InternalAccountController",
+      "specs": [
+        "039"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/interno/eventos",
+      "tipo": "interna",
+      "controlador": "InternalEventsController",
+      "specs": [
+        "048",
+        "054",
+        "059",
+        "061"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec048CotizacionElegidaTests",
+        "Spec059MarketTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/interno/historial",
+      "tipo": "interna",
+      "controlador": "InternalHistoryController",
+      "specs": [
+        "041",
+        "054",
+        "056"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec041HistorialInternoTests",
+        "Spec056CredencialEnRutaDeUsuarioTests",
+        "Spec059MarketTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/interno/tecnicos-ocultados",
+      "tipo": "interna",
+      "controlador": "InternalTechnicianHiddenController",
+      "specs": [
+        "053"
+      ],
+      "unitarias": [
+        "Spec053TecnicoOcultadoTests"
+      ],
+      "IntegrationTest": [
+        "Spec053TecnicoOcultadoTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/interno/visitas/{visitaId}/reporte-no-terminado",
+      "tipo": "interna",
+      "controlador": "InternalNotFinishedReportController",
+      "specs": [],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec053ReporteNoTerminadoMarketTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/mapa/tecnicos",
+      "tipo": "app o pública",
+      "controlador": "MapaController",
+      "specs": [
+        "043",
+        "046"
+      ],
+      "unitarias": [
+        "Spec046MapaYExplorarTests"
+      ],
+      "IntegrationTest": [
+        "Spec043BloqueoSuperficiesTests",
+        "Spec046MapaExplorarLimitesHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/me/tecnicos-confianza",
+      "tipo": "app o pública",
+      "controlador": "TrustedTechniciansController",
+      "specs": [
+        "042"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec042ConfianzaTests"
+      ],
+      "SecurityTest": [
+        "Spec042ConfianzaSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "PUT",
+      "ruta": "/api/v1/me/tecnicos-confianza/{tecnicoId}",
+      "tipo": "app o pública",
+      "controlador": "TrustedTechniciansController",
+      "specs": [
+        "042"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec042ConfianzaTests"
+      ],
+      "SecurityTest": [
+        "Spec042ConfianzaSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "DELETE",
+      "ruta": "/api/v1/me/tecnicos-confianza/{tecnicoId}",
+      "tipo": "app o pública",
+      "controlador": "TrustedTechniciansController",
+      "specs": [
+        "042"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec042ConfianzaTests"
+      ],
+      "SecurityTest": [
+        "Spec042ConfianzaSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/oficios",
+      "tipo": "app o pública",
+      "controlador": "OficiosController",
+      "specs": [
+        "010",
+        "027"
+      ],
+      "unitarias": [
+        "CatalogETagTests",
+        "Spec045OficiosTests.Detalle",
+        "Spec045OficiosTests.Transversales"
+      ],
+      "IntegrationTest": [
+        "CorrelationAcrossServicesTests",
+        "GatewayRoutingTests",
+        "GatewaySecurityTests",
+        "Spec023MarketPipelineTests",
+        "Spec035LimitesTests",
+        "Spec045OficiosHttpTests"
+      ],
+      "SecurityTest": [
+        "HstsTests",
+        "MarketCompressionTests",
+        "MarketETagTests",
+        "MarketEndpointsSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/oficios-pedidos",
+      "tipo": "app o pública",
+      "controlador": "TradeRequestsController",
+      "specs": [
+        "045"
+      ],
+      "unitarias": [
+        "Spec045OficiosTests.Pedidos",
+        "Spec045OficiosTests.Transversales"
+      ],
+      "IntegrationTest": [
+        "Spec045OficiosHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/oficios/{clave}",
+      "tipo": "app o pública",
+      "controlador": "OficiosController",
+      "specs": [
+        "045"
+      ],
+      "unitarias": [
+        "CatalogETagTests",
+        "Spec045OficiosTests.Detalle",
+        "Spec045OficiosTests.Transversales"
+      ],
+      "IntegrationTest": [
+        "Spec045OficiosHttpTests",
+        "Spec065ObservacionTests"
+      ],
+      "SecurityTest": [
+        "MarketEndpointsSecurityTests",
+        "Spec065SeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/opiniones/{id}/respuesta",
+      "tipo": "app o pública",
+      "controlador": "OpinionesController",
+      "specs": [
+        "051"
+      ],
+      "unitarias": [
+        "Spec051ReviewsTests",
+        "Spec061OcultarOpinionTests"
+      ],
+      "IntegrationTest": [
+        "Spec051OpinionesHttpTests",
+        "Spec051TransversalesTests",
+        "Spec054SinDestinoMercadoTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/solicitudes",
+      "tipo": "app o pública",
+      "controlador": "SolicitudesController",
+      "specs": [
+        "020",
+        "021",
+        "029",
+        "041",
+        "058",
+        "062"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Hu005ExploracionPublicaTests",
+        "Spec010PaginacionTests",
+        "Spec020Host",
+        "Spec020ListadoTests",
+        "Spec020SolicitudesSeguridadTests",
+        "Spec021ListadoTests",
+        "Spec029CancelarTests",
+        "Spec033GatewayTests"
+      ],
+      "SecurityTest": [
+        "AccesoSolicitudesSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/solicitudes",
+      "tipo": "app o pública",
+      "controlador": "SolicitudesController",
+      "specs": [
+        "020",
+        "021",
+        "029",
+        "041",
+        "058",
+        "062"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Hu005ExploracionPublicaTests",
+        "Spec010PaginacionTests",
+        "Spec020Host",
+        "Spec020ListadoTests",
+        "Spec020SolicitudesSeguridadTests",
+        "Spec021ListadoTests",
+        "Spec029CancelarTests",
+        "Spec033GatewayTests"
+      ],
+      "SecurityTest": [
+        "AccesoSolicitudesSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/solicitudes/{id}",
+      "tipo": "app o pública",
+      "controlador": "SolicitudesController",
+      "specs": [
+        "020",
+        "021",
+        "028",
+        "029",
+        "030",
+        "048"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "ChatTestHost",
+        "GatewayRoutingTests",
+        "Spec020CotizacionesTests",
+        "Spec020ElegibilidadTests",
+        "Spec020EstadosPorVisitaTests",
+        "Spec020SeguridadTests",
+        "Spec020SolicitudesTests",
+        "Spec021EleccionTests",
+        "Spec021Host",
+        "Spec021SeguridadTests",
+        "Spec028BandejaTests",
+        "Spec028CotizarTests",
+        "Spec029CancelarTests",
+        "Spec029ConcurrenciaTests",
+        "Spec030PermisoCacheTests",
+        "Spec030PermisoMercadoTests",
+        "Spec037AvisosDeMercadoFlujoTests",
+        "Spec048AmpliarTests"
+      ],
+      "SecurityTest": [
+        "AccesoSolicitudesSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/solicitudes/{id}/ampliar",
+      "tipo": "app o pública",
+      "controlador": "AmpliarController",
+      "specs": [
+        "048"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec048AmpliarTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/solicitudes/{id}/cancelar",
+      "tipo": "app o pública",
+      "controlador": "CancelacionController",
+      "specs": [
+        "029"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec020EstadosPorVisitaTests",
+        "Spec029CancelarTests",
+        "Spec029ConcurrenciaTests",
+        "Spec037AvisosDeMercadoFlujoTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/solicitudes/{id}/conversacion",
+      "tipo": "app o pública",
+      "controlador": "ConversationPermissionController",
+      "specs": [
+        "030"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "ChatTestHost",
+        "GatewayRoutingTests",
+        "Spec030PermisoCacheTests",
+        "Spec030PermisoMercadoTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/solicitudes/{id}/cotizaciones",
+      "tipo": "app o pública",
+      "controlador": "CotizacionesController",
+      "specs": [
+        "020",
+        "021",
+        "028"
+      ],
+      "unitarias": [
+        "QuoteServiceTests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec020CotizacionesTests",
+        "Spec020ElegibilidadTests",
+        "Spec020SeguridadTests",
+        "Spec021Host",
+        "Spec021OrdenTests",
+        "Spec021SeguridadTests",
+        "Spec028BandejaTests",
+        "Spec028CotizarTests",
+        "Spec037AvisosDeMercadoFlujoTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/solicitudes/{id}/cotizaciones",
+      "tipo": "app o pública",
+      "controlador": "QuoteComparisonController",
+      "specs": [
+        "020",
+        "021",
+        "028"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec020CotizacionesTests",
+        "Spec020ElegibilidadTests",
+        "Spec020SeguridadTests",
+        "Spec021Host",
+        "Spec021OrdenTests",
+        "Spec021SeguridadTests",
+        "Spec028BandejaTests",
+        "Spec028CotizarTests",
+        "Spec037AvisosDeMercadoFlujoTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/solicitudes/{id}/descartar",
+      "tipo": "app o pública",
+      "controlador": "DescarteController",
+      "specs": [
+        "028"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewaySecurityTests",
+        "Spec028BandejaTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/solicitudes/{id}/elegir",
+      "tipo": "app o pública",
+      "controlador": "ChooseQuoteController",
+      "specs": [
+        "021"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec021EleccionTests",
+        "Spec021Host",
+        "Spec021SeguridadTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/tecnicos",
+      "tipo": "app o pública",
+      "controlador": "TecnicosController",
+      "specs": [
+        "043",
+        "046"
+      ],
+      "unitarias": [
+        "Spec046BusquedaTests",
+        "Spec046FotosYReputacionTests",
+        "Spec046ListaTecnicosValidatorTests",
+        "Spec046MapaYExplorarTests",
+        "Spec046PerfilTests",
+        "Spec046PropioTests",
+        "Spec046RegistroTests"
+      ],
+      "IntegrationTest": [
+        "Spec027BusquedaCierreTests",
+        "Spec043BloqueoBusquedasTests",
+        "Spec046DejarDeSerTecnicoTests",
+        "Spec046ListaTecnicosHttpTests",
+        "Spec046PaginacionOrdenadaTests",
+        "Spec046PerfilPropioHttpTests",
+        "Spec046PropioHttpTests",
+        "Spec046RegistroHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/tecnicos",
+      "tipo": "app o pública",
+      "controlador": "TecnicosController",
+      "specs": [
+        "043",
+        "046"
+      ],
+      "unitarias": [
+        "Spec046BusquedaTests",
+        "Spec046FotosYReputacionTests",
+        "Spec046ListaTecnicosValidatorTests",
+        "Spec046MapaYExplorarTests",
+        "Spec046PerfilTests",
+        "Spec046PropioTests",
+        "Spec046RegistroTests"
+      ],
+      "IntegrationTest": [
+        "Spec027BusquedaCierreTests",
+        "Spec043BloqueoBusquedasTests",
+        "Spec046DejarDeSerTecnicoTests",
+        "Spec046ListaTecnicosHttpTests",
+        "Spec046PaginacionOrdenadaTests",
+        "Spec046PerfilPropioHttpTests",
+        "Spec046PropioHttpTests",
+        "Spec046RegistroHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/tecnicos/autocompletar",
+      "tipo": "app o pública",
+      "controlador": "TecnicosController",
+      "specs": [
+        "043",
+        "046"
+      ],
+      "unitarias": [
+        "Spec046BusquedaTests",
+        "Spec046FotosYReputacionTests",
+        "Spec046ListaTecnicosValidatorTests",
+        "Spec046MapaYExplorarTests",
+        "Spec046PerfilTests",
+        "Spec046PropioTests",
+        "Spec046RegistroTests"
+      ],
+      "IntegrationTest": [
+        "GatewaySecurityTests",
+        "Hu005ExploracionPublicaTests",
+        "Spec043BloqueoSuperficiesTests",
+        "Spec046BusquedaHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/tecnicos/me",
+      "tipo": "app o pública",
+      "controlador": "TecnicosMeController",
+      "specs": [
+        "046"
+      ],
+      "unitarias": [
+        "Spec046FotosYReputacionTests",
+        "Spec046PropioTests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec027BusquedaCierreTests",
+        "Spec046DejarDeSerTecnicoTests",
+        "Spec046PerfilPropioHttpTests",
+        "Spec046PropioHttpTests"
+      ],
+      "SecurityTest": [
+        "Spec046PerfilPropioSeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "PUT",
+      "ruta": "/api/v1/tecnicos/me",
+      "tipo": "app o pública",
+      "controlador": "TecnicosMeController",
+      "specs": [
+        "046"
+      ],
+      "unitarias": [
+        "Spec046FotosYReputacionTests",
+        "Spec046PropioTests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec027BusquedaCierreTests",
+        "Spec046DejarDeSerTecnicoTests",
+        "Spec046PerfilPropioHttpTests",
+        "Spec046PropioHttpTests"
+      ],
+      "SecurityTest": [
+        "Spec046PerfilPropioSeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "DELETE",
+      "ruta": "/api/v1/tecnicos/me",
+      "tipo": "app o pública",
+      "controlador": "TecnicoPerfilEliminacionController",
+      "specs": [
+        "046"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec027BusquedaCierreTests",
+        "Spec046DejarDeSerTecnicoTests",
+        "Spec046PerfilPropioHttpTests",
+        "Spec046PropioHttpTests"
+      ],
+      "SecurityTest": [
+        "Spec046PerfilPropioSeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/tecnicos/me/cotizaciones",
+      "tipo": "app o pública",
+      "controlador": "MyQuotesController",
+      "specs": [
+        "048"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec048MyQuotesTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "PUT",
+      "ruta": "/api/v1/tecnicos/me/disponibilidad",
+      "tipo": "app o pública",
+      "controlador": "TecnicosMeController",
+      "specs": [
+        "046"
+      ],
+      "unitarias": [
+        "Spec046FotosYReputacionTests",
+        "Spec046PropioTests"
+      ],
+      "IntegrationTest": [
+        "Spec046PropioHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/tecnicos/me/horarios",
+      "tipo": "app o pública",
+      "controlador": "TecnicosMeController",
+      "specs": [
+        "046"
+      ],
+      "unitarias": [
+        "Spec046FotosYReputacionTests",
+        "Spec046PropioTests"
+      ],
+      "IntegrationTest": [
+        "Spec046PropioHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "PUT",
+      "ruta": "/api/v1/tecnicos/me/horarios",
+      "tipo": "app o pública",
+      "controlador": "TecnicosMeController",
+      "specs": [
+        "046"
+      ],
+      "unitarias": [
+        "Spec046FotosYReputacionTests",
+        "Spec046PropioTests"
+      ],
+      "IntegrationTest": [
+        "Spec046PropioHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/tecnicos/me/reputacion",
+      "tipo": "app o pública",
+      "controlador": "TecnicosMeController",
+      "specs": [
+        "046"
+      ],
+      "unitarias": [
+        "Spec046FotosYReputacionTests",
+        "Spec046PropioTests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec046FotosReputacionHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/tecnicos/me/servicios",
+      "tipo": "app o pública",
+      "controlador": "ServiciosController",
+      "specs": [
+        "002",
+        "047"
+      ],
+      "unitarias": [
+        "Spec047CacheYReglasTests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec046BusquedaHttpTests",
+        "Spec047ServiciosHttpTests",
+        "Spec047TransversalesTests",
+        "Spec047ValidacionTests"
+      ],
+      "SecurityTest": [
+        "SesionRequeridaMercadoSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "PUT",
+      "ruta": "/api/v1/tecnicos/me/servicios/{id}",
+      "tipo": "app o pública",
+      "controlador": "ServiciosController",
+      "specs": [
+        "047"
+      ],
+      "unitarias": [
+        "Spec047CacheYReglasTests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec047ServiciosHttpTests",
+        "Spec047ValidacionTests"
+      ],
+      "SecurityTest": [
+        "SesionRequeridaMercadoSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "DELETE",
+      "ruta": "/api/v1/tecnicos/me/servicios/{id}",
+      "tipo": "app o pública",
+      "controlador": "ServiciosController",
+      "specs": [
+        "047"
+      ],
+      "unitarias": [
+        "Spec047CacheYReglasTests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec047ServiciosHttpTests",
+        "Spec047ValidacionTests"
+      ],
+      "SecurityTest": [
+        "SesionRequeridaMercadoSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/tecnicos/me/solicitudes",
+      "tipo": "app o pública",
+      "controlador": "BandejaController",
+      "specs": [
+        "028"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "Spec028BandejaTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/tecnicos/me/trabajo",
+      "tipo": "app o pública",
+      "controlador": "TrabajoController",
+      "specs": [
+        "028",
+        "036",
+        "046"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewaySecurityTests",
+        "Spec036ResumenTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/tecnicos/{id}",
+      "tipo": "app o pública",
+      "controlador": "TecnicosController",
+      "specs": [
+        "043",
+        "046",
+        "047",
+        "051",
+        "061"
+      ],
+      "unitarias": [
+        "Spec046BusquedaTests",
+        "Spec046FotosYReputacionTests",
+        "Spec046ListaTecnicosValidatorTests",
+        "Spec046MapaYExplorarTests",
+        "Spec046PerfilTests",
+        "Spec046PropioTests",
+        "Spec046RegistroTests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "GatewaySecurityTests",
+        "Hu005ExploracionPublicaTests",
+        "Spec027BusquedaCierreTests",
+        "Spec043BloqueoSuperficiesTests",
+        "Spec046BusquedaHttpTests",
+        "Spec046DejarDeSerTecnicoTests",
+        "Spec046FotosReputacionHttpTests",
+        "Spec046PerfilHttpTests",
+        "Spec046PerfilPropioHttpTests",
+        "Spec046PropioHttpTests",
+        "Spec046RegistroHttpTests",
+        "Spec047ServiciosHttpTests",
+        "Spec047TransversalesTests",
+        "Spec051OpinionesHttpTests",
+        "Spec051TransversalesTests",
+        "Spec061OcultarOpinionTests"
+      ],
+      "SecurityTest": [
+        "Spec046PerfilPropioSeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/tecnicos/{id}/fotos-trabajos",
+      "tipo": "app o pública",
+      "controlador": "TecnicosController",
+      "specs": [
+        "046"
+      ],
+      "unitarias": [
+        "Spec046BusquedaTests",
+        "Spec046FotosYReputacionTests",
+        "Spec046ListaTecnicosValidatorTests",
+        "Spec046MapaYExplorarTests",
+        "Spec046PerfilTests",
+        "Spec046PropioTests",
+        "Spec046RegistroTests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec046FotosReputacionHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/tecnicos/{id}/llega-a-mi-colonia",
+      "tipo": "app o pública",
+      "controlador": "TecnicosController",
+      "specs": [
+        "046"
+      ],
+      "unitarias": [
+        "Spec046BusquedaTests",
+        "Spec046FotosYReputacionTests",
+        "Spec046ListaTecnicosValidatorTests",
+        "Spec046MapaYExplorarTests",
+        "Spec046PerfilTests",
+        "Spec046PropioTests",
+        "Spec046RegistroTests"
+      ],
+      "IntegrationTest": [
+        "Hu005ExploracionPublicaTests",
+        "Spec046BusquedaHttpTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/tecnicos/{id}/opiniones",
+      "tipo": "app o pública",
+      "controlador": "OpinionesController",
+      "specs": [
+        "051",
+        "061"
+      ],
+      "unitarias": [
+        "Spec051ReviewsTests",
+        "Spec061OcultarOpinionTests"
+      ],
+      "IntegrationTest": [
+        "Spec051OpinionesHttpTests",
+        "Spec051TransversalesTests",
+        "Spec061OcultarOpinionTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/tecnicos/{id}/servicios",
+      "tipo": "app o pública",
+      "controlador": "ServiciosController",
+      "specs": [
+        "002",
+        "047"
+      ],
+      "unitarias": [
+        "Spec047CacheYReglasTests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec046BusquedaHttpTests",
+        "Spec047ServiciosHttpTests",
+        "Spec047TransversalesTests",
+        "Spec047ValidacionTests"
+      ],
+      "SecurityTest": [
+        "SesionRequeridaMercadoSecurityTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/visitas/{id}",
+      "tipo": "app o pública",
+      "controlador": "VisitasController",
+      "specs": [
+        "021",
+        "022",
+        "026",
+        "049",
+        "050",
+        "051",
+        "056",
+        "063",
+        "064"
+      ],
+      "unitarias": [
+        "Spec050VisitFieldsTests"
+      ],
+      "IntegrationTest": [
+        "ChatTestHost",
+        "Spec020EstadosPorVisitaTests",
+        "Spec022Host",
+        "Spec022SeguridadTests",
+        "Spec049Host",
+        "Spec049TransversalesTests",
+        "Spec050Host",
+        "Spec050TransversalesTests",
+        "Spec051OpinionesHttpTests",
+        "Spec051TransversalesTests",
+        "Spec054SinDestinoMercadoTests",
+        "Spec056CredencialEnRutaDeUsuarioTests",
+        "Spec061DetalleOpinionTests",
+        "Spec061OcultarOpinionTests",
+        "Spec063LecturaTests",
+        "Spec064TecnicoAusenteSeguridadTests",
+        "Spec064TecnicoAusenteTests"
+      ],
+      "SecurityTest": [
+        "AccesoVisitasSecurityTests",
+        "Spec050PropuestaVisibleSeguridadTests",
+        "Spec063LecturaSeguridadTests"
+      ],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/visitas/{id}/ajustes-pendientes",
+      "tipo": "app o pública",
+      "controlador": "FinalQuoteController",
+      "specs": [
+        "063"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec063LecturaTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/visitas/{id}/aviso",
+      "tipo": "app o pública",
+      "controlador": "TrustNoticeController",
+      "specs": [
+        "022"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec022Host",
+        "Spec022SeguridadTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/visitas/{id}/cancelar",
+      "tipo": "app o pública",
+      "controlador": "VisitScheduleController",
+      "specs": [
+        "050"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec050TransversalesTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/visitas/{id}/cliente-ausente",
+      "tipo": "app o pública",
+      "controlador": "VisitScheduleController",
+      "specs": [
+        "050"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec050CambiosTests",
+        "Spec050TransversalesTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/visitas/{id}/cotizacion-final",
+      "tipo": "app o pública",
+      "controlador": "FinalQuoteController",
+      "specs": [
+        "049",
+        "063"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec049Host",
+        "Spec049TransversalesTests",
+        "Spec063LecturaTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/visitas/{id}/cotizacion-final",
+      "tipo": "app o pública",
+      "controlador": "FinalQuoteController",
+      "specs": [
+        "049",
+        "063"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec049Host",
+        "Spec049TransversalesTests",
+        "Spec063LecturaTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/visitas/{id}/cotizacion-final/decision",
+      "tipo": "app o pública",
+      "controlador": "FinalQuoteController",
+      "specs": [
+        "049"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec049Host",
+        "Spec049TransversalesTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/visitas/{id}/llegada",
+      "tipo": "app o pública",
+      "controlador": "ArrivalController",
+      "specs": [
+        "022",
+        "064"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec022Host",
+        "Spec022SeguridadTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/visitas/{id}/no-terminado",
+      "tipo": "app o pública",
+      "controlador": "VisitScheduleController",
+      "specs": [
+        "050"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec050TransversalesTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/visitas/{id}/opinion",
+      "tipo": "app o pública",
+      "controlador": "OpinionesController",
+      "specs": [
+        "051"
+      ],
+      "unitarias": [
+        "Spec051ReviewsTests",
+        "Spec061OcultarOpinionTests"
+      ],
+      "IntegrationTest": [
+        "Spec020EstadosPorVisitaTests",
+        "Spec051OpinionesHttpTests",
+        "Spec051TransversalesTests",
+        "Spec054SinDestinoMercadoTests",
+        "Spec061DetalleOpinionTests",
+        "Spec061OcultarOpinionTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "PUT",
+      "ruta": "/api/v1/visitas/{id}/permiso-fotos",
+      "tipo": "app o pública",
+      "controlador": "VisitScheduleController",
+      "specs": [
+        "050"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec050Host",
+        "Spec050TransversalesTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/visitas/{id}/reprogramar",
+      "tipo": "app o pública",
+      "controlador": "VisitScheduleController",
+      "specs": [
+        "050"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec050TransversalesTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/visitas/{id}/reprogramar/respuesta",
+      "tipo": "app o pública",
+      "controlador": "VisitScheduleController",
+      "specs": [
+        "050"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/visitas/{id}/tecnico-ausente",
+      "tipo": "app o pública",
+      "controlador": "VisitScheduleController",
+      "specs": [
+        "064"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec064TecnicoAusenteSeguridadTests",
+        "Spec064TecnicoAusenteTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/visitas/{id}/terminar",
+      "tipo": "app o pública",
+      "controlador": "VisitScheduleController",
+      "specs": [
+        "050"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "GET",
+      "ruta": "/api/v1/zonas/cp/{cp}",
+      "tipo": "app o pública",
+      "controlador": "ZonasController",
+      "specs": [
+        "023"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec023ZonaTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "market",
+      "metodo": "POST",
+      "ruta": "/api/v1/zonas/lista-espera",
+      "tipo": "app o pública",
+      "controlador": "ListaEsperaController",
+      "specs": [
+        "023"
+      ],
+      "unitarias": [
+        "Spec002ServiceStructureTests",
+        "Spec023WaitlistTests"
+      ],
+      "IntegrationTest": [
+        "GatewayRoutingTests",
+        "Spec023MarketPipelineTests",
+        "Spec023WaitlistHttpTests",
+        "Spec023WaitlistProblemTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    }
+  ]
 }
