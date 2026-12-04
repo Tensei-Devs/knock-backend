@@ -185,6 +185,8 @@ public sealed class Spec050PublicacionDeFotosTests
                 },
                 services =>
                 {
+                    // El host no trae Redis: los límites por persona de la confirmación van con el contador en memoria.
+                    services.AddSingleton(new LimitesImagen(new ContadorVentanaMemoria(TimeProvider.System), new ContadorVentanaMemoria(TimeProvider.System)));
                     services.AddSingleton<IContentModeration>(Moderation);
                     services.AddSingleton<IAlmacenLectura>(new UnsignedReadLinks(azurite));
                 });
