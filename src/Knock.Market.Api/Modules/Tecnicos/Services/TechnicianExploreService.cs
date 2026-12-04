@@ -41,7 +41,8 @@ internal sealed class TechnicianExploreService(ITechnicianExploreReader reader, 
             return outcome;
         }
 
-        var listed = response.MejorCalificados.Concat(response.CercaDeTi ?? []).Select(t => t.Id);
+        var listed = response.MejorCalificados.Concat(response.CercaDeTi ?? []).Select(t => t.Id)
+            .Concat((response.TrabajosReales ?? []).Select(p => p.TecnicoId).OfType<string>()).Distinct();
         var hidden = await blockFilter.HiddenAsync(viewer, listed, cancellationToken);
         if (hidden.Count == 0)
         {
@@ -54,6 +55,7 @@ internal sealed class TechnicianExploreService(ITechnicianExploreReader reader, 
             {
                 MejorCalificados = [.. response.MejorCalificados.Where(t => !hidden.Contains(t.Id))],
                 CercaDeTi = response.CercaDeTi is null ? null : [.. response.CercaDeTi.Where(t => !hidden.Contains(t.Id))],
+                TrabajosReales = response.TrabajosReales is null ? null : [.. response.TrabajosReales.Where(p => p.TecnicoId is null || !hidden.Contains(p.TecnicoId))],
             },
         };
     }

@@ -367,6 +367,20 @@ Las pruebas citan el caso como `CA_050_NN` en el nombre (para `python scripts/sd
 - **CA-E01 a CA-E03:** los de la spec 054, TAR-03, aplicados a una visita a domicilio y a una cita en taller.
 - **No cambia:** la agenda, el código de la visita ni la reprogramación.
 
+## Nota de enmienda (2026-12-03, publicación de las fotos del trabajo)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-03 (publicación de fotos)» de la sección Aprobación (la agrega quien firma). La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-03. R-30 y CA-51 pedían publicar y retirar las fotos, pero ningún componente consumía `PermisoFotosCambiado`: nada escribía `fotos_trabajos`. La tarea T-10 se marcó hecha con una prueba que solo comprobaba el evento. Además, el cliente no podía ver las fotos que autorizaba.
+- **Quién decide:** el **cliente dueño** de la visita. Donde una historia de usuario diga que lo decide el técnico, manda esta spec.
+- **FOT-01 · Consentimiento informado:** `GET /api/v1/visitas/{id}` de una visita `terminada` trae al cliente dueño `trabajoRealizado = { descripcion, fotos: [{ url, venceEn }] }`, con enlaces de lectura de 5 minutos y el acceso registrado (spec 032, R-16). El técnico y los demás no lo reciben. Al terminar la visita se borra cualquier permiso dado antes de que existieran las fotos.
+- **FOT-02 · Publicación:** la entrega de `PermisoFotosCambiado` usa el permiso **vigente**, no el del evento. Con permiso: modera la descripción y cada foto (spec 031), publica las aprobadas en `imagenes-publicas/trabajo/` con una huella ligada a la visita y las escribe en `fotos_trabajos`. Una foto rechazada no sale; una descripción rechazada deja las fotos sin título. Si la moderación no responde, no se publica nada y se reintenta con la política de la spec 054 (5 intentos). Repetir la entrega no duplica.
+- **FOT-03 · Revocación:** `PUT …/permiso-fotos` con `permiso = false` retira las fotos del perfil y de Explorar y borra sus copias públicas **antes de responder**; la entrega del evento lo repite. Un evento anterior que llegue tarde no vuelve a publicar. Un dispositivo que ya descargó una imagen puede conservarla en su memoria.
+- **FOT-04 · Bajas:** eliminar la cuenta del técnico, su perfil profesional, o la cuenta del cliente que autorizó, retira y borra esas copias públicas.
+- **CA-F01:** Dado el cliente dueño de una visita terminada, cuando la consulta, entonces recibe la descripción y las fotos antes de decidir; el técnico no recibe ese campo y una persona ajena recibe 404.
+- **CA-F02:** Dado el permiso concedido y la moderación aprobada, cuando se entrega el evento (una o varias veces), entonces cada foto queda una sola vez en el contenedor público, en el perfil y en Explorar.
+- **CA-F03:** Dadas fotos publicadas, cuando el cliente revoca, entonces al responder no quedan en el contenedor público, en el perfil ni en Explorar.
+- **Pendiente conocido:** los eventos escritos como `sin_destino` antes de esta enmienda no se reprocesan; el cliente puede apagar y volver a encender el permiso. Un evento que agote sus 5 intentos queda `fallido` y se recupera igual.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Enmienda 2026-11-23 — nombre: José Julián Hernández Hernández fecha: 2026-11-24

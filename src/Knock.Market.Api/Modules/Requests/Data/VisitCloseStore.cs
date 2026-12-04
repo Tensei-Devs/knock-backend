@@ -9,6 +9,10 @@ namespace Knock.Market.Api.Modules.Requests.Data;
 /// <summary>El reporte de «no terminado» tal como lo entrega la ruta interna a Identidad (spec 053): identificadores, texto y fecha.</summary>
 internal sealed record NotFinishedReportRecord(string VisitId, string ClientId, string TechnicianUserId, string Text, DateTime CreatedAtUtc);
 
+/// <summary>Lo que hizo el técnico en una visita terminada, con el permiso vigente del cliente: de aquí se publica, se retira y se muestra al cliente.</summary>
+internal sealed record FinishedWorkRecord(
+    ObjectId VisitId, string TechnicianUserId, ObjectId TechnicianId, string State, bool Permission, string Description, IReadOnlyList<string> PhotoIds, DateTime FinishedAtUtc);
+
 /// <summary>
 /// Cierre de la visita (spec 050, VIS-09 a VIS-11): terminar con fotos, reporte de «no terminado» y permiso de fotos. Cada cambio es una actualización condicionada por el estado
 /// y se escribe junto con su evento del buzón (y las tareas de cierre, si corresponde) en la misma transacción; los eventos solo llevan identificadores (R-32). Dos peticiones
@@ -42,7 +46,8 @@ internal sealed class VisitCloseStore(
             var changed = await Visits.UpdateOneAsync(
                 transaction,
                 Builders<BsonDocument>.Filter.Eq("_id", visit.Id) & Builders<BsonDocument>.Filter.Eq(_stateField, VisitRules.InProgress),
-                Builders<BsonDocument>.Update.Set(_stateField, VisitCloseRules.Finished).Set("terminadaEn", nowUtc).Set("trabajo", work).Set(_updatedField, nowUtc),
+                // El permiso solo vale para fotos que el cliente pudo ver: uno dado antes de que existieran no se conserva.
+                Builders<BsonDocument>.Update.Set(_stateField, VisitCloseRules.Finished).Set("terminadaEn", nowUtc).Set("trabajo", work).Unset(_permissionField).Set(_updatedField, nowUtc),
                 cancellationToken: token);
             if (changed.MatchedCount != 1)
             {
@@ -104,6 +109,48 @@ internal sealed class VisitCloseStore(
         var report = found[0]["reporteNoTerminado"].AsBsonDocument;
         return new NotFinishedReportRecord(visitId.ToString(), found[0]["clienteId"].AsString, found[0]["tecnicoUsuarioId"].AsString, report["texto"].AsString, report["en"].ToUniversalTime());
     }
+
+    /// <summary>El trabajo de una visita que ya se terminó; <see langword="null"/> si no existe o nunca se terminó.</summary>
+    public async Task<FinishedWorkRecord?> FindWorkAsync(ObjectId visitId, CancellationToken cancellationToken)
+    {
+        var found = await Visits
+            .Find(Builders<BsonDocument>.Filter.Eq("_id", visitId) & Builders<BsonDocument>.Filter.Exists("trabajo"))
+            .Limit(1)
+            .ToListAsync(cancellationToken);
+        if (found.Count == 0)
+        {
+            return null;
+        }
+
+        var visit = found[0];
+        var work = visit["trabajo"].AsBsonDocument;
+        return new FinishedWorkRecord(
+            visitId,
+            visit["tecnicoUsuarioId"].AsString,
+            visit["tecnicoId"].AsObjectId,
+            visit[_stateField].AsString,
+            visit.GetValue(_permissionField, false).ToBoolean(),
+            work.GetValue("descripcion", string.Empty).AsString,
+            work.TryGetValue("fotos", out var photos) ? [.. photos.AsBsonArray.Select(photo => photo.AsString)] : [],
+            visit.GetValue("terminadaEn", BsonNull.Value) is { IsValidDateTime: true } finished ? finished.ToUniversalTime() : visitId.CreationTime);
+    }
+
+    /// <summary>Las visitas del cliente con las fotos autorizadas, para retirarlas al eliminar su cuenta.</summary>
+    public async Task<IReadOnlyList<ObjectId>> PermittedByClientAsync(string clientId, CancellationToken cancellationToken)
+    {
+        var found = await Visits
+            .Find(Builders<BsonDocument>.Filter.Eq("clienteId", clientId) & Builders<BsonDocument>.Filter.Eq(_permissionField, true))
+            .Project(Builders<BsonDocument>.Projection.Include("_id"))
+            .ToListAsync(cancellationToken);
+        return [.. found.Select(visit => visit["_id"].AsObjectId)];
+    }
+
+    /// <summary>Retira el permiso de una visita sin escribir evento: quien llama retira las fotos en el mismo paso.</summary>
+    public Task WithdrawPermissionAsync(ObjectId visitId, DateTime nowUtc, CancellationToken cancellationToken) =>
+        Visits.UpdateOneAsync(
+            Builders<BsonDocument>.Filter.Eq("_id", visitId),
+            Builders<BsonDocument>.Update.Set(_permissionField, false).Set(_updatedField, nowUtc),
+            cancellationToken: cancellationToken);
 
     /// <summary>
     /// Guarda el permiso del cliente de publicar las fotos del trabajo. Si cambia, escribe <c>PermisoFotosCambiado</c> (quien publica o retira las fotos lo consume); repetir el

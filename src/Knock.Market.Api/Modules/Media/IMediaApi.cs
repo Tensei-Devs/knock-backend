@@ -24,4 +24,13 @@ public interface IMediaApi
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="use"/> is not <c>solicitud</c> or <c>trabajo</c>.</exception>
     Task<IReadOnlyList<(Guid FileId, Uri Url, DateTimeOffset ExpiresAt)>> CreateReadLinksAsync(IReadOnlyList<Guid> fileIds, string use, string requesterSub, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Publishes the reduced, metadata-free JPEG of a finished job in the public container as <c>trabajo/{hash}.jpg</c> and returns its public address (spec 050, VIS-11). The hash covers
+    /// <paramref name="scope"/> (the visit) and the bytes, so repeating it gives the same address and two visits never share a blob. The caller must already have the client's permission and a moderation approval.
+    /// </summary>
+    Task<Uri> PublishJobPhotoAsync(ReadOnlyMemory<byte> reducedJpeg, string scope, CancellationToken cancellationToken) => throw new NotSupportedException("Publishing job photos is not available.");
+
+    /// <summary>Deletes a published job photo. An address that is not a public job photo is ignored; deleting it again does nothing.</summary>
+    Task UnpublishJobPhotoAsync(Uri url, CancellationToken cancellationToken) => throw new NotSupportedException("Publishing job photos is not available.");
 }

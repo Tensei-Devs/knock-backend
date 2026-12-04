@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Knock.Hosting.Data;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Tecnicos.Dtos;
@@ -29,7 +31,7 @@ internal sealed class WorkPhotoStore(
         }
 
         var documents = await database.GetCollection<BsonDocument>(CollectionName).Find(filter, new FindOptions { MaxTime = options.Value.QueryMaxTime })
-            .Project(Builders<BsonDocument>.Projection.Include("url").Include("creadoEn")).Sort(Builders<BsonDocument>.Sort.Descending("_id"))
+            .Project(Builders<BsonDocument>.Projection.Include("url").Include("creadoEn").Include("titulo")).Sort(Builders<BsonDocument>.Sort.Descending("_id"))
             .Limit(limit + 1).ToListAsync(cancellationToken);
         return [.. documents.Where(d => d.GetValue("url", BsonNull.Value).IsString).Select(ToPhoto)];
     }
@@ -37,5 +39,60 @@ internal sealed class WorkPhotoStore(
     internal static WorkPhotoResponse ToPhoto(BsonDocument d) => new(
         d["_id"].AsObjectId.ToString(),
         d["url"].AsString,
-        d.GetValue("creadoEn", BsonNull.Value) is { IsValidDateTime: true } created ? created.ToUniversalTime() : d["_id"].AsObjectId.CreationTime);
+        d.GetValue("creadoEn", BsonNull.Value) is { IsValidDateTime: true } created ? created.ToUniversalTime() : d["_id"].AsObjectId.CreationTime,
+        d.GetValue("titulo", BsonNull.Value) is { IsString: true } title ? title.AsString : null);
+
+    /// <summary>
+    /// Guarda una foto publicada. El <c>_id</c> sale de la fecha del trabajo y de una huella de la visita y la dirección: dos entregas simultáneas escriben el mismo documento y no la
+    /// duplican, y el orden por <c>_id</c> sigue siendo del trabajo más reciente al más antiguo.
+    /// </summary>
+    public async Task SaveAsync(ObjectId technicianId, ObjectId visitId, string url, string? title, DateTime finishedAtUtc, CancellationToken cancellationToken)
+    {
+        var id = IdFor(visitId, url, finishedAtUtc);
+        var document = new BsonDocument
+        {
+            { "_id", id },
+            { "tecnicoId", technicianId },
+            { "visitaId", visitId },
+            { "url", url },
+            { "permiso", true },
+            { "moderada", true },
+            { "creadoEn", finishedAtUtc },
+        };
+        if (title is not null)
+        {
+            document.Add("titulo", title);
+        }
+
+        try
+        {
+            await Photos.ReplaceOneAsync(Builders<BsonDocument>.Filter.Eq("_id", id), document, new ReplaceOptions { IsUpsert = true }, cancellationToken);
+        }
+        catch (MongoWriteException error) when (error.WriteError.Category == ServerErrorCategory.DuplicateKey)
+        {
+            // Otra entrega la insertó al mismo tiempo con el mismo contenido.
+        }
+    }
+
+    /// <summary>Deja de mostrar las fotos que cumplen el filtro y devuelve sus direcciones.</summary>
+    public async Task<IReadOnlyList<string>> HideAsync(string field, ObjectId value, CancellationToken cancellationToken)
+    {
+        var filter = Builders<BsonDocument>.Filter.Eq(field, value);
+        await Photos.UpdateManyAsync(filter, Builders<BsonDocument>.Update.Set("permiso", false), cancellationToken: cancellationToken);
+        var documents = await Photos.Find(filter).Project(Builders<BsonDocument>.Projection.Include("url")).ToListAsync(cancellationToken);
+        return [.. documents.Where(d => d.GetValue("url", BsonNull.Value).IsString).Select(d => d["url"].AsString)];
+    }
+
+    public Task DeleteAsync(string field, ObjectId value, CancellationToken cancellationToken) =>
+        Photos.DeleteManyAsync(Builders<BsonDocument>.Filter.Eq(field, value), cancellationToken);
+
+    private IMongoCollection<BsonDocument> Photos => database.GetCollection<BsonDocument>(CollectionName);
+
+    private static ObjectId IdFor(ObjectId visitId, string url, DateTime finishedAtUtc)
+    {
+        var bytes = new byte[12];
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(bytes, (uint)new DateTimeOffset(DateTime.SpecifyKind(finishedAtUtc, DateTimeKind.Utc)).ToUnixTimeSeconds());
+        SHA256.HashData(Encoding.UTF8.GetBytes($"{visitId}|{url}")).AsSpan(0, 8).CopyTo(bytes.AsSpan(4));
+        return new ObjectId(bytes);
+    }
 }

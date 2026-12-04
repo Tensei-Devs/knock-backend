@@ -1,6 +1,7 @@
 using Knock.Market.Api.Modules.Requests.Data;
 using Knock.Market.Api.Modules.Requests.Domain;
 using Knock.Market.Api.Modules.Requests.Dtos;
+using Knock.Market.Api.Modules.Tecnicos;
 using MongoDB.Bson;
 
 namespace Knock.Market.Api.Modules.Requests.Services;
@@ -10,7 +11,7 @@ namespace Knock.Market.Api.Modules.Requests.Services;
 /// servidor y delega las escrituras atómicas en <see cref="VisitCloseStore"/>. No toca MongoDB y no registra textos ni fotos de las personas (R-32). Una visita ajena responde
 /// como una inexistente.
 /// </summary>
-internal sealed class VisitCloseService(VisitCloseStore store, VisitStore visits, ITechnicianDirectory technicians, IVisitPhotos photos, TimeProvider clock)
+internal sealed class VisitCloseService(VisitCloseStore store, VisitStore visits, ITechnicianDirectory technicians, IVisitPhotos photos, ITecnicosApi profiles, TimeProvider clock)
 {
     /// <summary>VIS-09: el técnico de la visita <c>en_curso</c> la termina con descripción y de 1 a 5 fotos suyas listas. No requiere confirmación del cliente.</summary>
     public async Task<VisitScheduleOutcome<FinishVisitResponse>> FinishAsync(string sub, string id, FinishVisitBody body, CancellationToken cancellationToken)
@@ -76,6 +77,12 @@ internal sealed class VisitCloseService(VisitCloseStore store, VisitStore visits
 
         var value = allowed ?? false;
         await store.SetPhotoPermissionAsync(visit, value, clock.GetUtcNow().UtcDateTime, cancellationToken);
+        if (!value)
+        {
+            // Revocar se cumple antes de responder; publicar espera a la moderación y lo hace el despachador de la bandeja, que además repite el retiro.
+            await profiles.RetractVisitPhotosAsync(visit.Id, cancellationToken);
+        }
+
         return new(VisitScheduleStatus.Done, new PhotoPermissionResponse(visit.Id.ToString(), value));
     }
 

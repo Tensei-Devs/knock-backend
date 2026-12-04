@@ -282,6 +282,11 @@ Las pruebas citan el caso como `CA_054_NN` en el nombre (para `python scripts/sd
 - **CA-E03:** Dada una visita cancelada, cuando llegan las horas de los recordatorios, entonces no se emite ninguno.
 - **No cambia:** la bandeja, sus reintentos para los demás eventos ni el resto de las tareas.
 
+## Nota de enmienda (2026-12-03, entrega de PermisoFotosCambiado)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-03 (permiso de fotos)» de la sección Aprobación (la agrega quien firma). La aprobación original y las enmiendas ya firmadas se conservan.
+- `PermisoFotosCambiado` **sale de la lista sin destino** de Mercado y tiene entrega registrada (spec 050, enmienda del 2026-12-03), como pide la enmienda del 2026-11-29 para un tipo que gana consumidor. La entrega no llama a otro servicio.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Enmienda 2026-11-24 — nombre: José Julián Hernández Hernández fecha: 2026-11-26

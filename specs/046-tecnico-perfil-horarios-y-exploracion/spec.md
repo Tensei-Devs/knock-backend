@@ -449,6 +449,15 @@ Las pruebas citan el caso como `CA_046_NN` en el nombre (para `python scripts/sd
 - **CA-E04:** Dada la llamada repetida, cuando se envía dos veces, entonces la segunda responde 204 o 404 sin duplicar avisos.
 - **No cambia:** la eliminación completa de la cuenta (spec 039).
 
+## Nota de enmienda (2026-12-03, título y autor de las fotos de trabajos)
+
+- **Estado de esta enmienda:** PROPUESTA SIN FIRMA; vale desde que se firma la línea «Enmienda 2026-12-03 (fotos de trabajos)» de la sección Aprobación (la agrega quien firma). La aprobación original y las enmiendas ya firmadas se conservan.
+- **Motivo:** decisión de José del 2026-12-03 (spec 050, enmienda del mismo día).
+- **R-44 (TEC-07):** cada foto puede traer `titulo`: lo que el técnico escribió al terminar, en una línea de hasta 120 caracteres, solo si pasó la moderación.
+- **R-49 (TEC-14):** cada elemento de `trabajosReales` trae además `tecnicoId`, `tecnicoNombre` y `calificacion` (si la tiene). Solo salen fotos de técnicos visibles y, con sesión, sin bloqueo en ningún sentido (spec 043, R-16).
+- **Caché:** publicar o retirar fotos invalida las lecturas de la réplica que escribe; otra réplica puede listar hasta 1 minuto una foto retirada, cuya dirección ya no responde.
+- **Fuera de alcance:** portafolio independiente y fotos por servicio.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-14
 - [x] Sin conflicto con la constitución

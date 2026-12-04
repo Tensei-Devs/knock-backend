@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Knock.Market.Api.Modules.Tecnicos.Dtos;
@@ -14,8 +15,18 @@ internal sealed class WorkPhotoQuery
     [FromQuery(Name = "limite")] public string? Limite { get; set; }
 }
 
-/// <summary>Una foto de un trabajo terminado, con permiso del cliente y moderada: solo su dirección pública y la fecha (R-44).</summary>
-internal sealed record WorkPhotoResponse(string Id, string Url, DateTime CreadoEn);
+/// <summary>
+/// Una foto de un trabajo terminado, con permiso del cliente y moderada (R-44): dirección pública, fecha y, si pasó la moderación, el título (lo que escribió el técnico). El técnico,
+/// su nombre y su calificación solo llegan en Explorar (R-49), para abrir su perfil.
+/// </summary>
+internal sealed record WorkPhotoResponse(
+    string Id,
+    string Url,
+    DateTime CreadoEn,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Titulo = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? TecnicoId = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? TecnicoNombre = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Calificacion = null);
 
 /// <summary>Respuesta de TEC-07: fotos de la página, más recientes primero, y el cursor de la siguiente (nula si no hay más).</summary>
 internal sealed record WorkPhotoListResponse(IReadOnlyList<WorkPhotoResponse> Fotos, string? NextCursor);

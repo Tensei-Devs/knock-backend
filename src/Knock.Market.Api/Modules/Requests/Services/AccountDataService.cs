@@ -38,6 +38,7 @@ internal sealed class AccountDataService(
     AccountDataStore store,
     CierreDeSolicitudStore requests,
     VisitScheduleStore visits,
+    VisitCloseStore closing,
     ITecnicosApi technicians,
     IOpinionAnonymizer opinions,
     ITrustedTechniciansEraser trusted,
@@ -130,6 +131,13 @@ internal sealed class AccountDataService(
         }
 
         await CancelOpenAsync(sub, cancellationToken);
+        // Antes de disociar: las fotos de trabajos que autorizó como cliente dejan de ser públicas.
+        foreach (var visitId in await closing.PermittedByClientAsync(sub, cancellationToken))
+        {
+            await closing.WithdrawPermissionAsync(visitId, now, cancellationToken);
+            await technicians.RetractVisitPhotosAsync(visitId, cancellationToken);
+        }
+
         await store.AnonymizeAsync(sub, now, cancellationToken);
         await technicians.AnonymizeProfileAsync(sub, cancellationToken);
         await opinions.AnonymizeAsync(sub, cancellationToken);

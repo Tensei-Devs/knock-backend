@@ -27,7 +27,6 @@ internal static class DocumentoDeBandeja
         "VisitaBloqueada",
         "VisitaCerrada",
         "AvisoConfianzaPreparado",
-        "PermisoFotosCambiado",
         "OpinionRespondida",
         "PeriodoDeOpinionCerrado");
 

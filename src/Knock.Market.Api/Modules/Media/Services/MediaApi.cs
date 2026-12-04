@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Knock.Market.Api.Modules.Media.Data;
 using Knock.Market.Api.Modules.Media.Domain;
 using Microsoft.Extensions.Options;
@@ -5,8 +7,34 @@ using Microsoft.Extensions.Options;
 namespace Knock.Market.Api.Modules.Media.Services;
 
 /// <summary>Public module facade over the internal media service and the private read links.</summary>
-internal sealed class MediaApi(MediaService media, IEnlacesPrivados links, IOptions<MediaOptions> options) : IMediaApi
+internal sealed class MediaApi(MediaService media, IEnlacesPrivados links, IOptions<MediaOptions> options, IServiceProvider? services = null) : IMediaApi
 {
+    // El almacén público y la dirección base se resuelven al usarlos: quien solo lee archivos privados no los necesita configurados.
+    public async Task<Uri> PublishJobPhotoAsync(ReadOnlyMemory<byte> reducedJpeg, string scope, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(scope);
+        var provider = services ?? throw new InvalidOperationException("The public image store is not available.");
+        var bytes = reducedJpeg.ToArray();
+        var hash = Convert.ToHexStringLower(SHA256.HashData([.. Encoding.UTF8.GetBytes(scope + "|"), .. bytes]));
+        var address = provider.GetRequiredService<ImagenPublicaUrl>().Build(PropositoImagen.Trabajo, hash);
+
+        // Falso significa que ya estaba publicada con ese nombre: repetir no la duplica.
+        await provider.GetRequiredService<IAlmacenBlob>().PublicarAsync(PublicPath(hash), bytes, cancellationToken);
+        return address.Url;
+    }
+
+    public async Task UnpublishJobPhotoAsync(Uri url, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(url);
+        var provider = services ?? throw new InvalidOperationException("The public image store is not available.");
+        if (provider.GetRequiredService<ImagenPublicaUrl>().TryParse(url.AbsoluteUri, out var image) && image is { Proposito: PropositoImagen.Trabajo })
+        {
+            await provider.GetRequiredService<IAlmacenBlob>().BorrarPublicadaAsync(PublicPath(image.Huella), cancellationToken);
+        }
+    }
+
+    private static string PublicPath(string hash) => $"{PropositoImagen.Trabajo.ToContractValue()}/{hash}.jpg";
+
     public Task<bool> IsReadyAndOwnedByAsync(Guid fileId, string ownerId, CancellationToken cancellationToken) =>
         media.IsReadyAndOwnedByAsync(fileId, ownerId, cancellationToken);
 

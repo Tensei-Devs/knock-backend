@@ -39,6 +39,7 @@ internal static class ModulesExtensions
         services.AddScoped<IEntregaDeBandeja, EntregaAvisoNoDisponible>();
         services.AddHttpClient(EntregaCambioDeOficio.ClientName).RemoveAllLoggers();
         services.AddScoped<IEntregaDeBandeja, EntregaCambioDeOficio>();
+        services.AddScoped<IEntregaDeBandeja, EntregaPermisoFotos>();
         foreach (var notice in AvisosDeSolicitud.All.Concat(AvisosDeVisita.All).Concat(AvisosDePrecio.All))
         {
             services.AddScoped<IEntregaDeBandeja>(provider => ActivatorUtilities.CreateInstance<EntregaAvisoDeSolicitud>(provider, notice));
