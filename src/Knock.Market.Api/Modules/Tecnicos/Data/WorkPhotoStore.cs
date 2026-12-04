@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using Knock.Hosting.Data;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Tecnicos.Dtos;
@@ -92,7 +90,7 @@ internal sealed class WorkPhotoStore(
     {
         var bytes = new byte[12];
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(bytes, (uint)new DateTimeOffset(DateTime.SpecifyKind(finishedAtUtc, DateTimeKind.Utc)).ToUnixTimeSeconds());
-        SHA256.HashData(Encoding.UTF8.GetBytes($"{visitId}|{url}")).AsSpan(0, 8).CopyTo(bytes.AsSpan(4));
+        System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{visitId}|{url}")).AsSpan(0, 8).CopyTo(bytes.AsSpan(4));
         return new ObjectId(bytes);
     }
 }
