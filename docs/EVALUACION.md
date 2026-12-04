@@ -2,7 +2,7 @@
 
 Fecha: 2026-12-04. `main` está en `d5a34680` (#545) y desplegada en el ambiente dev de Azure. Las cifras de pruebas y endpoints se midieron sobre ese commit y su CI (`ci-pr` 47306418895); la trazabilidad de specs sigue siendo la de `4069be4b` (2-dic). Cada respuesta indica dónde se comprueba y dice también lo que **no** hay. Lo que no se pudo medir dice «sin medir».
 
-La matriz con las 34 preguntas de backend, su estado anterior y el actual está en `docs/evaluacion/matriz-backend.md`.
+La matriz con las 34 preguntas de backend, su estado anterior y el actual está en `docs/evaluacion/matriz-backend.md`, y las tareas del cierre con su evidencia en `docs/evaluacion/cierre-tareas.md`.
 
 ## Índice de auditoría (punto de entrada)
 
@@ -87,8 +87,8 @@ Una fila por pregunta del cuestionario del profesor, en su orden (`B01` a `B34`;
 | ¿Está desplegado? | Sí, en el ambiente dev: Identity, Mercado y Mensajería con `d5a34680`; gateway con `33a3e4c1`. | `.github/workflows/ci-deploy.yml`, `docs/VERSIONES_DESPLEGADAS.md` |
 | Servicios externos fuera de Azure | Firebase Authentication (acceso por celular), Firebase Cloud Messaging (avisos push) y Firebase App Check (modo de observación) de Google; Google Play para la distribución; GitHub para el repositorio y el CI, Jira para la gestión y SonarCloud para el análisis. | `src/`, `deploy/apps/main.tf` |
 | Arquitectura | Microservicios: tres servicios (Identity, Messaging y Market) detrás de un API Gateway con YARP; cada servicio tiene su propia base de datos. | `src/`, `specs/001` |
-| Instancias | Consultado en vivo el 3-dic: gateway, Identity y Market con 2 réplicas; Messaging con 1; Redis fija en 1. Puede cambiar: comprobar con `az containerapp replica list`. | `deploy/apps/envs/`, `deploy/apps/main.tf` |
-| Load balancer | El ingreso integrado de Container Apps reparte entre réplicas; no hay un balanceador aparte y con una sola réplica no hay reparto. Que el chat entregue entre dos instancias de Messaging no se ha comprobado en vivo. | `deploy/modules/service/` |
+| Instancias | Consultado en vivo el 4-dic: gateway, Identity, Messaging y Market con 2 réplicas; Redis fija en 1. Messaging se subió a 2 a mano para la evaluación: `envs/dev.tfvars` sigue en 1 y un `terraform apply` sin `-var replicas` lo devolvería a 1. | `deploy/apps/envs/`, `deploy/apps/main.tf` |
+| Load balancer | El ingreso integrado de Container Apps reparte entre réplicas; no hay un balanceador aparte ni sesiones fijas. Chat con 2 réplicas de Messaging (4-dic): 12 de 12 conexiones recibieron el mensaje, repartidas 7 y 6, con reconexión e historial. Una app anterior a `app-v1.3.0-n4`, que negocia antes de abrir el WebSocket, falla 10 de 12 veces con 2 réplicas. | `deploy/modules/service/`, `src/Knock.Messaging.Api/Modules/Chat/` |
 | IaC | Terraform (`deploy/infra`, `deploy/database`, `deploy/apps`, `deploy/edge` y `deploy/modules`). Crear la infraestructura y desplegar son pasos separados; eliminar lo desplegado y la infraestructura se hace con `terraform destroy` según los pasos documentados, sin un flujo automático ni una ejecución registrada. El pipeline no ejecuta `terraform apply`. | `deploy/README.md`, `.github/workflows/ci-deploy.yml` |
 | SSL/TLS | HTTPS termina en el ingreso de Container Apps y HTTP responde 301 a HTTPS. El gateway envía `Strict-Transport-Security` (comprobado el 2-dic). Dev corre como `Development`; Redis va sin TLS en la red interna. | `src/Knock.Hosting/Security/`, `deploy/apps/variables.tf` |
 | CDN de imágenes | **Requisito escrito no cumplido: no hay CDN desplegado.** El módulo de Front Door existe, pero la suscripción lo rechazó. | `docs/memoria/2026-11-21-KNOCK-296-cdn-no-desplegado.md` |
@@ -104,7 +104,7 @@ Una fila por pregunta del cuestionario del profesor, en su orden (`B01` a `B34`;
 | Redis y JWT | No se guarda el JWT. Redis guarda las sesiones canceladas (`sid`) para que se rechacen. | `src/Knock.Gateway/Hosting/RevokedSessions.cs` |
 | Logout | `POST /api/v1/auth/logout` cancela la sesión. | `src/Knock.Identity.Api/Modules/Sesiones/` |
 | Caché | Memoria del servicio, Redis y encabezados de caché en las respuestas que lo permiten; las privadas usan `no-store`. | `src/`, `docs/endpoints.md` |
-| Rate limit | Límites de peticiones en el gateway y en los servicios, con contador en Redis. | `docs/rate-limit-matrix.md`, `src/Knock.Hosting/RateLimiting/` |
+| Rate limit | Límites de peticiones en el gateway y en los servicios, con contador en Redis. Medido el 4-dic: con límite de 10 por minuto en `/auth` pasaban 19 de 45 porque el proxy de entrada no era de confianza; al declarar su red en el gateway pasan exactamente 10, también con un `X-Forwarded-For` falso. El arreglo permanente, incluidos los servicios, está en el PR #546 (spec 035, enmienda pendiente de firma); mientras no se despliegue, los límites por IP de los servicios se comparten entre clientes. | `docs/rate-limit-matrix.md`, `src/Knock.Hosting/RateLimiting/`, `src/Knock.Hosting/ForwardedHeaders/` |
 | Paginación | Por cursor (`cursor` y `nextCursor`); algunas listas acotadas no se paginan y lo justifica su spec. | `docs/openapi.publico.v1.json`, `docs/endpoints.md` |
 | Índices y optimización | Simples, compuestos, únicos, parciales, TTL y geoespaciales (`2dsphere`). No se midieron planes de consulta de forma general. | `db/` |
 | Serializador JSON | `System.Text.Json`. | `src/` |
@@ -211,7 +211,7 @@ Cobertura combinada del CI: **65.3 % de líneas y 55.5 % de ramas** (mínimos: 6
 - Publicar los textos legales y de la app actualizados, el rediseño del panel y el paquete definitivo de la aplicación.
 - Activar los rulesets de protección de las ramas.
 - Copias de seguridad automáticas y restauración probada sobre un respaldo del entorno.
-- Dos instancias por servicio, el paso de eliminación del despliegue como ejecución registrada y la tabla de versionamiento por escrito.
+- El paso de eliminación del despliegue como ejecución registrada y la tabla de versionamiento por escrito.
 - Publicación en producción en Google Play (solicitud enviada).
 
 ## Avance del proyecto
