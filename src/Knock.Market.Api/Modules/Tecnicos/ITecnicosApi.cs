@@ -1,3 +1,5 @@
+using MongoDB.Bson;
+
 namespace Knock.Market.Api.Modules.Tecnicos;
 
 /// <summary>Contrato público del módulo Tecnicos hacia el resto del servicio (spec 052, §8: el asistente solo atiende cuentas con perfil de técnico; spec 039: exportación y anonimización del perfil).</summary>
@@ -27,4 +29,14 @@ public interface ITecnicosApi
     /// Quita el perfil profesional y conserva la cuenta (spec 046, PRO-D01): lo oculta y anonimiza, borra horarios, servicios y fotos de trabajo y permite un registro nuevo (PRO-D02). Repetirlo no cambia nada.
     /// </summary>
     Task RemoveProfileAsync(string accountSub, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Deja en el perfil las fotos de una visita que ya tienen permiso del cliente y moderación (spec 046, R-44; spec 050, VIS-11). <paramref name="urls"/> son sus direcciones públicas y
+    /// <paramref name="title"/> el texto moderado, o <see langword="null"/>. Repetirlo no duplica.
+    /// </summary>
+    Task SaveWorkPhotosAsync(ObjectId technicianId, ObjectId visitId, IReadOnlyList<string> urls, string? title, DateTime finishedAtUtc, CancellationToken cancellationToken) =>
+        throw new NotSupportedException("Publishing job photos is not available.");
+
+    /// <summary>Retira del perfil y de Explorar las fotos de la visita y borra sus copias públicas. Repetirlo no cambia nada.</summary>
+    Task RetractVisitPhotosAsync(ObjectId visitId, CancellationToken cancellationToken) => Task.CompletedTask;
 }

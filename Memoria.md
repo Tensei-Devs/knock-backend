@@ -1420,3 +1420,9 @@
 - **Qué cambió:** `ci-deploy` decide qué servicio reconstruir comparando `main` contra la imagen que corre en cada Container App (la etiqueta es el SHA). Si la imagen no se puede comparar, reconstruye los cuatro. `deploy/apps/envs/dev.tfvars` fija los interruptores vivos (Content Safety, Azure OpenAI, Vision, push, almacenes de verificación y exportación, CURP con Key Vault, App Check en observación), el origen del panel y una réplica fija. `deploy/infra/envs/dev.tfvars` (nuevo) fija los recursos de IA y el modelo `gpt-5.1` con capacidad 10.
 - **Por qué:** la fusión #490 a `main` nunca se desplegó y Mensajería quedó en `fb710d09` sin la ruta interna del asistente. Además, un `apply` solo con `dev.tfvars` apagaba la IA y la moderación y volvía a escalar a cero. `terraform plan` con los dos archivos da «No changes» contra Azure (1-dic).
 - **A evitar:** volver a detectar con `HEAD~1`; encender `enable_curp_kek` en otro entorno sin importar antes su llave: en dev se importó `curp-kek` (versión 949eccb8…) el 1-dic con autorización de José; el plan siguió en 0 cambios.
+
+## 2026-12-03 · KNOCK-288 · Publicación de fotos de trabajos (specs 046, 050 y 054)
+- **Qué cambió:** `PermisoFotosCambiado` ya tiene entrega: publica o retira según el permiso vigente, con moderación; revocar retira antes de responder; el cliente ve el texto y las fotos (`trabajoRealizado`) antes de autorizar; Explorar trae técnico, calificación y título; las bajas borran las copias públicas.
+- **Por qué:** nada escribía `fotos_trabajos`. CA-051 se dio por hecho con una prueba que solo miraba el evento.
+- **A evitar:** dar por cumplido un criterio comprobando solo que se emitió un evento: la prueba debe llegar al efecto que pide el criterio.
+- **CDN (RP-39):** se reintentó Front Door y Azure lo sigue prohibiendo en cuentas de estudiante (ADR-007).

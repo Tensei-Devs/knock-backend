@@ -28,6 +28,9 @@ internal interface IAlmacenBlob
 
     Task<bool> PublicarAsync(string ruta, byte[] bytes, CancellationToken cancellationToken);
 
+    /// <summary>Como <see cref="PublicarAsync"/> para una imagen que se puede retirar (foto de un trabajo, spec 050, FOT-05): quien la guarde debe revalidarla en cada uso.</summary>
+    Task<bool> PublicarRevocableAsync(string ruta, byte[] bytes, CancellationToken cancellationToken) => PublicarAsync(ruta, bytes, cancellationToken);
+
     Task BorrarCuarentenaAsync(string nombreBlob, CancellationToken cancellationToken);
 
     /// <summary>Borra una imagen de <c>imagenes-publicas/{ruta}</c> (eliminación de cuenta, enmienda 2026-11-29 de la spec 032); no falla si ya no existe.</summary>
@@ -71,6 +74,9 @@ internal sealed class AlmacenBlob(BlobServiceClient privado, BlobServiceClient p
     internal static readonly TimeSpan MargenLlave = TimeSpan.FromHours(1);
 
     internal const string CacheControlPublico = "public, max-age=31536000, immutable";
+
+    /// <summary>Fotos de trabajos (spec 050, FOT-05): el cliente puede revocarlas, así que ninguna caché las sirve sin preguntar antes al almacenamiento.</summary>
+    internal const string CacheControlRevocable = "no-cache";
     internal const string ContentDispositionPublico = "inline";
 
     private readonly BlobContainerClient _cuarentena = privado.GetBlobContainerClient(ImagenesOptions.ContenedorCuarentena);
@@ -187,9 +193,12 @@ internal sealed class AlmacenBlob(BlobServiceClient privado, BlobServiceClient p
     /// nombre no lo reescribe (mismo contenido): devuelve <see langword="false"/> en ese caso y <see langword="true"/> si lo creó.
     /// </summary>
     public Task<bool> PublicarAsync(string ruta, byte[] bytes, CancellationToken cancellationToken) =>
-        Proteger(() => PublicarCore(ruta, bytes, cancellationToken));
+        Proteger(() => PublicarCore(ruta, bytes, CacheControlPublico, cancellationToken));
 
-    private async Task<bool> PublicarCore(string ruta, byte[] bytes, CancellationToken cancellationToken)
+    public Task<bool> PublicarRevocableAsync(string ruta, byte[] bytes, CancellationToken cancellationToken) =>
+        Proteger(() => PublicarCore(ruta, bytes, CacheControlRevocable, cancellationToken));
+
+    private async Task<bool> PublicarCore(string ruta, byte[] bytes, string cacheControl, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(ruta);
         ArgumentNullException.ThrowIfNull(bytes);
@@ -198,7 +207,7 @@ internal sealed class AlmacenBlob(BlobServiceClient privado, BlobServiceClient p
             HttpHeaders = new BlobHttpHeaders
             {
                 ContentType = "image/jpeg",
-                CacheControl = CacheControlPublico,
+                CacheControl = cacheControl,
                 ContentDisposition = ContentDispositionPublico,
             },
             Conditions = new BlobRequestConditions { IfNoneMatch = ETag.All },

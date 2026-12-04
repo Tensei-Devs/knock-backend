@@ -14,6 +14,12 @@ internal sealed record VisitPlace(string Tipo, [property: JsonIgnore(Condition =
 /// <summary>Propuesta de reprogramación vigente, igual para las dos partes (spec 050, R-35): fecha propuesta, quién la propone (<c>cliente</c> o <c>tecnico</c>) y cuándo vence, en UTC.</summary>
 internal sealed record VisitRescheduleProposal(DateTimeOffset FechaHora, string PropuestaPor, DateTimeOffset VenceEn);
 
+/// <summary>Una foto privada del trabajo con su enlace de lectura de 5 minutos.</summary>
+internal sealed record VisitWorkPhoto(string Url, DateTimeOffset VenceEn);
+
+/// <summary>Lo que el cliente revisa antes de autorizar la publicación (spec 050, VIS-11): el texto que escribió el técnico, que sería el título, y las fotos.</summary>
+internal sealed record VisitWork(string Descripcion, IReadOnlyList<VisitWorkPhoto> Fotos);
+
 /// <summary>
 /// Vista de la visita (spec 022, R-02 y R-05). <c>Rol</c> es <c>cliente</c> o <c>tecnico</c> y decide qué campos vienen: <c>Tecnico</c>, <c>Codigo</c>,
 /// <c>CodigoVenceEn</c>, <c>MotivoCodigo</c>, <c>ReglaSeguridad</c> y <c>PuedeAvisar</c> solo en la del cliente; <c>Cliente</c> y <c>LlegadaEn</c> solo en la del técnico.
@@ -44,7 +50,8 @@ internal sealed record VisitResponse(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? EstadoCotizacionFinal = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? PermisoFotos = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateTimeOffset? TerminadaEn = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] VisitRescheduleProposal? PropuestaReprogramacion = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] VisitRescheduleProposal? PropuestaReprogramacion = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] VisitWork? TrabajoRealizado = null);
 
 /// <summary>Cuerpo de <c>POST /visitas/{id}/llegada</c>: <c>Codigo</c> son exactamente cuatro dígitos ASCII, con los ceros a la izquierda.</summary>
 internal sealed record ArrivalBody(string? Codigo)

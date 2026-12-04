@@ -32978,6 +32978,16 @@
                 "$ref": "#/components/schemas/VisitRescheduleProposal"
               }
             ]
+          },
+          "trabajoRealizado": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VisitWork"
+              }
+            ]
           }
         },
         "description": "Vista de la visita (spec 022, R-02 y R-05). `Rol` es `cliente` o `tecnico` y decide qué campos vienen: `Tecnico`, `Codigo`,\n`CodigoVenceEn`, `MotivoCodigo`, `ReglaSeguridad` y `PuedeAvisar` solo en la del cliente; `Cliente` y `LlegadaEn` solo en la del técnico.\nEl código nunca llega al técnico: `Codigo` (cuatro dígitos) solo sale en domicilio, en `confirmada` o `en_curso`, sin usar, sin vencer y sin\nbloqueo; cuando falta, `MotivoCodigo` dice por qué (`usado`, `vencido`, `bloqueada` o `no_aplica`)."
@@ -33022,6 +33032,42 @@
           }
         },
         "description": "Técnico de la visita para el cliente: contacto público del técnico elegido (spec 021, R-15)."
+      },
+      "VisitWork": {
+        "required": [
+          "descripcion",
+          "fotos"
+        ],
+        "type": "object",
+        "properties": {
+          "descripcion": {
+            "type": "string"
+          },
+          "fotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitWorkPhoto"
+            }
+          }
+        },
+        "description": "Lo que el cliente revisa antes de autorizar la publicación (spec 050, VIS-11): el texto que escribió el técnico, que sería el título, y las fotos."
+      },
+      "VisitWorkPhoto": {
+        "required": [
+          "url",
+          "venceEn"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "venceEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "Una foto privada del trabajo con su enlace de lectura de 5 minutos."
       },
       "WaitlistRequest": {
         "required": [
@@ -33157,9 +33203,36 @@
           "creadoEn": {
             "type": "string",
             "format": "date-time"
+          },
+          "titulo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tecnicoId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tecnicoNombre": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "calificacion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
           }
         },
-        "description": "Una foto de un trabajo terminado, con permiso del cliente y moderada: solo su dirección pública y la fecha (R-44)."
+        "description": "Una foto de un trabajo terminado, con permiso del cliente y moderada (R-44): dirección pública, fecha y, si pasó la moderación, el título (lo que escribió el técnico). El técnico,\nsu nombre y su calificación solo llegan en Explorar (R-49), para abrir su perfil."
       },
       "ZonaColoniaResponse": {
         "required": [
