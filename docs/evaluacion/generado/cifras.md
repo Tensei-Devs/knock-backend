@@ -1,6 +1,6 @@
 # Cifras de evidencia del backend
 
-Generado el 2026-12-04 sobre el commit `a099366e` (rama `fix/KNOCK-288-moderate-identity-text`). **No edites este archivo a mano:** corre `python docs/evaluacion/generar_evidencia.py`.
+Generado el 2026-12-04 sobre el commit `088d031c` (rama `fix/KNOCK-288-moderate-identity-text`). **No edites este archivo a mano:** corre `python docs/evaluacion/generar_evidencia.py`.
 
 ## Endpoints
 _estático: operaciones de los openapi*.json (ruta × método)_
@@ -20,7 +20,7 @@ _estático: atributos [Fact] y [Theory] en tests/<Tipo> (NO es una corrida; una 
 |---|---|---|
 | UnitTest | 1369 | 465 |
 | IntegrationTest | 1022 | 113 |
-| SecurityTest | 230 | 82 |
+| SecurityTest | 232 | 82 |
 | DatabaseTest | 172 | 30 |
 | ArchitectureTest | 40 | 12 |
 | ContractTest | 19 | 13 |
@@ -44,7 +44,7 @@ _estático: archivos por carpeta. La canónica es .agents/ (las demás son refle
 ## Memoria
 _estático: Memoria.md (historial hasta 2026-11-20) y docs/memoria/ (un archivo por PR desde 2026-11-21)_
 
-- `Memoria.md`: 1430 líneas y 257 secciones.
+- `Memoria.md`: 1434 líneas y 258 secciones.
 - `docs/memoria/`: 232 entradas por tarea.
 
 ## Specs

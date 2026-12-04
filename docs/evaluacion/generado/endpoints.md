@@ -1,6 +1,6 @@
 # Inventario de endpoints y sus pruebas
 
-Generado el 2026-12-04 sobre `a099366e`. **No lo edites:** `python docs/evaluacion/generar_evidencia.py`.
+Generado el 2026-12-04 sobre `088d031c`. **No lo edites:** `python docs/evaluacion/generar_evidencia.py`.
 
 Fuente: `docs/openapi.*.v1.json` (sin `/health`; el hub `/hubs/chat` y las rutas del gateway no están en los contratos).
 

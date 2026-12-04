@@ -37,6 +37,7 @@ internal sealed class TradeRequestsController(TradeRequestService service) : Con
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status413PayloadTooLarge, _problemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, _problemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, _problemJson)]
     public async Task<IActionResult> Create([FromBody] TradeRequestBody body, CancellationToken cancellationToken)
     {
         if (User.FindFirst("sub")?.Value is not { Length: > 0 } subject)

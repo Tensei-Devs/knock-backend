@@ -1,6 +1,6 @@
 {
   "fecha": "2026-12-04",
-  "sha": "a099366e",
+  "sha": "088d031c",
   "rama": "fix/KNOCK-288-moderate-identity-text",
   "endpoints": {
     "metodo": "estático: operaciones de los openapi*.json (ruta × método)",
@@ -24,7 +24,7 @@
         "theories": 113
       },
       "SecurityTest": {
-        "facts": 230,
+        "facts": 232,
         "theories": 82
       },
       "DatabaseTest": {
@@ -61,8 +61,8 @@
   },
   "memoria": {
     "metodo": "estático: Memoria.md (historial hasta 2026-11-20) y docs/memoria/ (un archivo por PR desde 2026-11-21)",
-    "memoria_md_lineas": 1430,
-    "memoria_md_secciones": 257,
+    "memoria_md_lineas": 1434,
+    "memoria_md_secciones": 258,
     "entradas_por_tarea": 232
   },
   "specs": {

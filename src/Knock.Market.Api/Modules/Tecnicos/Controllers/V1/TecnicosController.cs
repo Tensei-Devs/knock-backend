@@ -38,6 +38,7 @@ internal sealed class TecnicosController(TechnicianRegistrationService registrat
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status413PayloadTooLarge, _problemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, _problemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, _problemJson)]
     public async Task<IActionResult> Register([FromBody] RegisterTechnicianBody body, CancellationToken cancellationToken)
     {
         Response.Headers.CacheControl = "private, no-store";

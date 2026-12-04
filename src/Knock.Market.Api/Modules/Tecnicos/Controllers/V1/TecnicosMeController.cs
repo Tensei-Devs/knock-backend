@@ -39,6 +39,7 @@ internal sealed class TecnicosMeController(MyTechnicianService service, Technici
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status413PayloadTooLarge, _problemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, _problemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, _problemJson)]
     public async Task<IActionResult> Update([FromBody] UpdateTechnicianBody body, CancellationToken cancellationToken)
     {
         Response.Headers.CacheControl = "private, no-store";
