@@ -15,13 +15,12 @@ Hoja para cerrar en Jira (KNOCK-288 y las historias que cada PR indica). Las cif
 | Despliegue, Terraform e índices | — | 005, 031 | `ci-deploy` en verde | Terraform: 1 creado, 1 modificado, 0 destruidos; `db/031` y `db/043-reportes` aplicados |
 | Chat con dos réplicas de Messaging | — | 006, 034 | — | 12 de 12 conexiones reciben el mensaje; reconexión e historial; en tableta, el técnico escribe y el cliente lee y contesta (11:25 a 11:38 UTC) |
 | Cierre de sesión, caché, compresión y transporte | — | 016, 010, 009 | Pruebas de seguridad (702) | 204 y luego 401; 304; Brotli; HTTP 301; TLS 1.0 y 1.1 rechazados |
+| Límite por IP con el proxy de entrada | #546 (`dc973565`) | 035: R-10 a R-12, CA-14, CA-16 (enmienda firmada el 4-dic) | `Spec035ConfianzaTests`, `deploy/apps/tests/forwarded.tftest.hcl` | Pasan exactamente 10 de 25 con límite 10, también con cabecera falsa; Terraform: 4 modificados, 0 destruidos |
 
 ## Pendientes
 
 | Tarea | Qué falta | Quién |
 |---|---|---|
-| Límite por IP con el proxy de entrada (#546) | Firma de la enmienda de la spec 035, fusión, despliegue, `terraform apply` conservando Messaging en 2 y repetir el conteo antes del 429 | Firma: Tech Lead |
-| Rulesets de ramas | Reactivarlos en los dos repositorios al terminar las integraciones | Tech Lead o sesión de cierre |
 | Aviso de ausencia del técnico (HU-041, criterio 1) | No construido: la spec 064 solo registra y avisa | Requiere decisión de alcance |
 | CDN de imágenes | La suscripción rechaza Front Door (ADR-007) | Bloqueado |
 | Exigencia de App Check | Apagada: llegan peticiones legítimas sin token | Decisión posterior |
