@@ -13,7 +13,7 @@ Hoja para cerrar en Jira (KNOCK-288 y las historias que cada PR indica). Las cif
 | Conexión rechazada del chat respondía 500 | #544 (`33a3e4c1`) | 065 (CA-009-JWT) | `Un_Rechazo_Sin_Formato_Aceptado_Responde_401_No_500_CA_009_JWT` | 401 en dev |
 | Reportar y avisar cuando la visita se bloquea | #545 (`d5a34680`) | HU-038, spec 022: CA-B01 a CA-B03 | `Spec022EntregaVisitaBloqueadaTests`, `Spec022AvisoVisitaBloqueadaTests` | Recorrido en teléfono: ver `knock-frontend` |
 | Despliegue, Terraform e índices | — | 005, 031 | `ci-deploy` en verde | Terraform: 1 creado, 1 modificado, 0 destruidos; `db/031` y `db/043-reportes` aplicados |
-| Chat con dos réplicas de Messaging | — | 006, 034 | — | 12 de 12 conexiones reciben el mensaje; reconexión e historial |
+| Chat con dos réplicas de Messaging | — | 006, 034 | — | 12 de 12 conexiones reciben el mensaje; reconexión e historial; en tableta, el técnico escribe y el cliente lee y contesta (11:25 a 11:38 UTC) |
 | Cierre de sesión, caché, compresión y transporte | — | 016, 010, 009 | Pruebas de seguridad (702) | 204 y luego 401; 304; Brotli; HTTP 301; TLS 1.0 y 1.1 rechazados |
 
 ## Pendientes
