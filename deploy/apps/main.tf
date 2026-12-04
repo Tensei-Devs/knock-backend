@@ -86,7 +86,12 @@ locals {
   images_host     = split("/", local.infra.public_images_base_url)[2]
 
   # Red de confianza para X-Forwarded-For (gateway, Identity, Market y Messaging; spec 009 R-04 y spec 006 R-03).
-  forwarded = { ForwardedHeaders__KnownNetworks__0 = var.container_apps_subnet_cidr }
+  forwarded = {
+    ForwardedHeaders__KnownNetworks__0 = var.container_apps_subnet_cidr
+    ForwardedHeaders__KnownNetworks__1 = var.container_apps_ingress_cidr
+  }
+  # Detrás del ingreso interno un servicio recibe además el salto de la puerta de entrada (spec 035, R-12).
+  forwarded_behind_gateway = merge(local.forwarded, { ForwardedHeaders__ForwardLimit = "2" })
 
   # Panel interno (spec 033, R-13 y R-27): el origen exacto (https, sin ruta) que el gateway e Identity aceptan para el panel.
   # Vacío = ningún origen permitido (el panel no abre desde un navegador), así que no se declara la variable de entorno.
@@ -119,7 +124,7 @@ locals {
       external = false
       # Identity lee la sección Identity:PhoneProtection (PhoneProtectionOptions): llaves numeradas y su versión vigente.
       # Firebase:ProjectId ya trae su valor en appsettings.json (knock-0).
-      env = merge(local.runtime, local.forwarded, local.panel_origin, local.seed_demo, local.export_storage_env, {
+      env = merge(local.runtime, local.forwarded_behind_gateway, local.panel_origin, local.seed_demo, local.export_storage_env, {
         Identity__PhoneProtection__EncryptionKeyVersion = "1"
         # Cifrado del secreto TOTP del panel (spec 033, R-26): la versión vigente no es secreta y la llave sí.
         PanelTotp__KeyVersion                     = "1"
@@ -165,7 +170,7 @@ locals {
       external = false
       # Chat de visita (spec 026): `Chat:Habilitado` no tiene valor por omisión y sin él Mensajería no arranca (KNOCK-291).
       # `Services:Market:BaseUrl` es la dirección interna de Mercado (solo host) para consultar si una conversación está permitida.
-      env = merge(local.runtime, local.forwarded, local.content_safety_env, {
+      env = merge(local.runtime, local.forwarded_behind_gateway, local.content_safety_env, {
         Chat__Habilitado          = "true"
         Services__Market__BaseUrl = local.cluster_address.market
         # Cifrado y huella de los tokens de dispositivo (spec 037, R-03): sin versión activa y llaves, `POST /api/v1/dispositivos` responde 503.
@@ -192,7 +197,7 @@ locals {
     market = {
       external = false
       # Cifrado de campos (specs 020 y 022; FieldCipher, sección Security:FieldEncryption): la versión vigente no es secreta y la llave sí.
-      env = merge(local.runtime, local.forwarded, local.seed_demo, local.content_safety_env, local.azure_openai_env, local.azure_vision_env, {
+      env = merge(local.runtime, local.forwarded_behind_gateway, local.seed_demo, local.content_safety_env, local.azure_openai_env, local.azure_vision_env, {
         Security__FieldEncryption__ActiveVersion = "1"
         # Reparto por oleadas (spec 028): sin este interruptor no corre.
         Oleadas__Habilitado = tostring(var.enable_oleadas)
