@@ -215,6 +215,6 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
-- [ ] Enmienda 2026-12-04 (proxy de entrada) — nombre: ______ fecha: ______
+- [x] Enmienda 2026-12-04 (proxy de entrada) — nombre: José Julián Hernández Hernández fecha: 2026-12-04
 - [x] Sin conflicto con la constitución
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
