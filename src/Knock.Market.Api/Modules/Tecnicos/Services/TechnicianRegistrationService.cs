@@ -1,5 +1,7 @@
 using Knock.Contracts.Catalog;
+using Knock.Contracts.Moderation;
 using Knock.Market.Api.Common.Crypto;
+using Knock.Market.Api.Common.Moderation;
 using Knock.Market.Api.Modules.Catalog;
 using Knock.Market.Api.Modules.Tecnicos.Domain;
 using Knock.Market.Api.Modules.Tecnicos.Dtos;
@@ -56,7 +58,8 @@ internal sealed class TechnicianRegistrationService(
     ICatalogApi catalog,
     INeighborhoodCenterCatalog centers,
     FieldCipher cipher,
-    TimeProvider clock)
+    TimeProvider clock,
+    IContentModerator moderator)
 {
     public async Task<RegisterTechnicianOutcome> RegisterAsync(string sub, RegisterTechnicianBody body, CancellationToken cancellationToken)
     {
@@ -78,6 +81,7 @@ internal sealed class TechnicianRegistrationService(
             return new RegisterTechnicianOutcome(RegisterTechnicianStatus.ColoniaNotFound);
         }
 
+        await moderator.EnsureAllowedAsync(cancellationToken, body.Nombre, body.OtroOficio, body.Perfil?.NombreNegocio, body.Perfil?.Descripcion);
         var center = await centers.FindNeighborhoodCenterAsync(body.ColoniaId!, cancellationToken);
         var id = ObjectId.GenerateNewId();
         var now = clock.GetUtcNow().UtcDateTime;

@@ -247,6 +247,11 @@ Cambia cómo se comparte el código de moderación entre Mercado y Mensajería (
 - **Respuestas del envío (030, R-13):** el tope diario responde 429 `moderation_limit` y la falla 503 `moderation_unavailable`, ambas con `Retry-After`.
 - **Pendiente de infraestructura:** las expresiones `SHARED` de `ci-pr.yml` y `ci-deploy.yml` no incluyen hoy esas carpetas de Mercado, así que un cambio solo ahí no reconstruye Mensajería. Es un archivo protegido y su cambio va aparte.
 
+## Nota de enmienda (2026-12-03, texto del perfil del técnico, pendiente de firma)
+- La moderación de texto (R-03 a R-14) se aplica también antes de guardar: el nombre, el negocio, la descripción y «otro oficio» al registrarse como técnico y al editar el perfil (spec 046), el nombre y el detalle de un servicio (spec 047) y la solicitud de un oficio nuevo (spec 045). Un solo envío por operación, con el contexto que ya usa el adaptador de la spec 013.
+- Respuestas: 422 `content_rejected`, 429 `moderation_limit` y 503 `moderation_unavailable`. Si no se puede revisar, no se guarda.
+- Sigue sin moderarse el nombre de la cuenta (spec 017, Identidad no tiene moderador).
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución

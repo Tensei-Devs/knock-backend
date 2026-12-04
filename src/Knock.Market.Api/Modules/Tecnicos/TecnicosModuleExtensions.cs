@@ -1,6 +1,8 @@
+using Knock.Contracts.Moderation;
 using Knock.Hosting.Data;
 using Knock.Market.Api.Common.Accounts;
 using Knock.Market.Api.Common.Crypto;
+using Knock.Market.Api.Common.Moderation;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Tecnicos.Data;
 using Knock.Market.Api.Modules.Tecnicos.Services;
@@ -23,6 +25,7 @@ public static class TecnicosModuleExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<ITechnicianProfileStore, TechnicianProfileStore>();
         services.AddScoped<ITecnicosApi, TecnicosApi>();
+        services.TryAddSingleton<IContentModerator, UnavailableTextModerator>();
         services.AddScoped<TechnicianRegistrationService>();
         services.AddMemoryCache();
         services.AddScoped<ITechnicianProfileReader, TechnicianProfileStore>();

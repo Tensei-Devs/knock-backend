@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using Knock.Contracts.Moderation;
 using Knock.Market.Api.Modules.Catalog;
 using Knock.Market.Api.Modules.Tecnicos.Data;
 using Knock.Market.Api.Modules.Tecnicos.Dtos;
@@ -18,7 +19,7 @@ public sealed class Spec047CacheYReglasTests : IDisposable
 
     public void Dispose() => _cache.Dispose();
 
-    private ServiceService Service() => new(_store, new FakeTradeCatalog(), _cache);
+    private ServiceService Service(ModerationOutcome outcome = ModerationOutcome.Allowed) => new(_store, new FakeTradeCatalog(), _cache, new FixedModerator(outcome));
 
     [Fact]
     public async Task Consulta_Repetida_Sale_De_La_Cache_Y_La_Base_Recibe_Una_Sola_CA_047_05()
@@ -69,6 +70,18 @@ public sealed class Spec047CacheYReglasTests : IDisposable
         var id = ObjectId.GenerateNewId();
 
         ServiceService.CacheKey(id).Should().Be($"tecnicos:servicios:{id}");
+    }
+
+    [Theory]
+    [InlineData(ModerationOutcome.Rejected)]
+    [InlineData(ModerationOutcome.Unavailable)]
+    [InlineData(ModerationOutcome.LimitReached)]
+    public async Task Un_Texto_Rechazado_O_Sin_Revision_No_Se_Guarda_R_031_13(ModerationOutcome outcome)
+    {
+        var create = () => Service(outcome).CreateAsync(_sub, new CreateServiceBody("Texto de prueba", null, 100, "plo"), CancellationToken.None);
+
+        (await create.Should().ThrowAsync<TextBlockedException>()).Which.Outcome.Should().Be(outcome);
+        (await _store.ListAsync(_store.TechnicianId, CancellationToken.None)).Should().BeEmpty();
     }
 
     [Fact]

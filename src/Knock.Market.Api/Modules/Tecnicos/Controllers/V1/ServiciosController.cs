@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Knock.Market.Api.Common.Errors;
+using Knock.Market.Api.Common.Moderation;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Tecnicos.Domain;
 using Knock.Market.Api.Modules.Tecnicos.Dtos;
@@ -15,6 +16,7 @@ namespace Knock.Market.Api.Modules.Tecnicos.Controllers.V1;
 /// Nunca se cachea en el cliente (<c>Cache-Control: private, no-store</c>).
 /// </summary>
 [ApiController]
+[TextModerationProblems]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/tecnicos")]
 [Authorize]

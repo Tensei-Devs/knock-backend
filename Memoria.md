@@ -1,5 +1,9 @@
 # Memoria — knock-backend
 
+## 2026-12-03 — KNOCK-288 · Moderación del texto del perfil del técnico (spec 031)
+- Registro y edición del perfil, servicios y solicitud de oficio nuevo pasan por el moderador antes de guardar; antes se aceptaban groserías en el título de un servicio. Nota de enmienda de la spec 031 pendiente de firma. Falta el nombre de la cuenta (Identidad).
+- A evitar: agregar un campo de texto público sin llamar a `EnsureAllowedAsync`.
+
 ## 2026-11-30 — KNOCK-266 · Cuota del reintento de Back 067
 - Antes del segundo envío a Vision se reserva otro cupo atómico con el mismo presupuesto de tiempo. Con un cupo disponible, el primer 503 consume ese cupo y activa el respaldo con motivo `limit`. Con dos, se permite el segundo envío. La prueba usa un proveedor simulado.
 

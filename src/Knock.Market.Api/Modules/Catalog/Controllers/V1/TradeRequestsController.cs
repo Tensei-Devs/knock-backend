@@ -1,4 +1,5 @@
 using Asp.Versioning;
+using Knock.Market.Api.Common.Moderation;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Catalog.Dtos;
 using Knock.Market.Api.Modules.Catalog.Services;
@@ -13,6 +14,7 @@ namespace Knock.Market.Api.Modules.Catalog.Controllers.V1;
 /// <see cref="MarketRateLimits.RegisterTechnicianPolicy"/> (5 por hora por persona) porque es parte del flujo de registro como técnico.
 /// </summary>
 [ApiController]
+[TextModerationProblems]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/oficios-pedidos")]
 [Authorize]
