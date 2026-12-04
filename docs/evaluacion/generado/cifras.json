@@ -1,31 +1,31 @@
 {
   "fecha": "2026-12-04",
-  "sha": "088d031c",
-  "rama": "fix/KNOCK-288-moderate-identity-text",
+  "sha": "db5d17d4",
+  "rama": "docs/KNOCK-288-closing-evidence",
   "endpoints": {
     "metodo": "estático: operaciones de los openapi*.json (ruta × método)",
     "por_contrato": {
-      "openapi.identity.v1.json": 64,
+      "openapi.identity.v1.json": 65,
       "openapi.messaging.v1.json": 25,
       "openapi.publico.v1.json": 153,
       "openapi.v1.json": 92
     },
-    "total": 334
+    "total": 335
   },
   "pruebas": {
     "metodo": "estático: atributos [Fact] y [Theory] en tests/<Tipo> (NO es una corrida; una Theory cuenta una vez)",
     "por_tipo": {
       "UnitTest": {
-        "facts": 1369,
-        "theories": 465
+        "facts": 1372,
+        "theories": 467
       },
       "IntegrationTest": {
-        "facts": 1022,
+        "facts": 1028,
         "theories": 113
       },
       "SecurityTest": {
         "facts": 232,
-        "theories": 82
+        "theories": 84
       },
       "DatabaseTest": {
         "facts": 172,
@@ -61,8 +61,8 @@
   },
   "memoria": {
     "metodo": "estático: Memoria.md (historial hasta 2026-11-20) y docs/memoria/ (un archivo por PR desde 2026-11-21)",
-    "memoria_md_lineas": 1434,
-    "memoria_md_secciones": 258,
+    "memoria_md_lineas": 1448,
+    "memoria_md_secciones": 261,
     "entradas_por_tarea": 232
   },
   "specs": {
@@ -71,7 +71,7 @@
     "tareas_por_estado": {
       "hecha": 453,
       "parcial": 90,
-      "otro": 42,
+      "otro": 43,
       "pendiente": 43
     }
   },
@@ -115,6 +115,47 @@
         }
       }
     }
+  },
+  "github": {
+    "metodo": "consulta: gh api (solo lectura)",
+    "repositorio": "Tensei-Devs/knock-backend",
+    "rama_predeterminada": "main",
+    "rulesets": "2",
+    "seguridad": "{\"dependabot_security_updates\":\"enabled\",\"secret_scanning\":\"enabled\",\"secret_scanning_non_provider_patterns\":\"disabled\",\"secret_scanning_push_protection\":\"enabled\",\"secret_scanning_validity_checks\":\"disabled\"}",
+    "ci_deploy_ultimas": "[{\"conclusion\":\"success\",\"createdAt\":\"2026-12-04T09:12:09Z\"},{\"conclusion\":\"success\",\"createdAt\":\"2026-12-04T08:19:49Z\"},{\"conclusion\":\"skipped\",\"createdAt\":\"2026-12-04T07:34:44Z\"},{\"conclusion\":\"success\",\"createdAt\":\"2026-12-03T16:39:52Z\"},{\"conclusion\":\"success\",\"createdAt\":\"2026-12-03T09:45:59Z\"}]"
+  },
+  "sonarcloud": {
+    "metodo": "consulta: https://sonarcloud.io/api/qualitygates/project_status (rama principal)",
+    "proyecto": "Tensei-Devs_knock-backend",
+    "quality_gate_manual": "",
+    "quality_gate": "OK",
+    "condiciones": [
+      {
+        "metrica": "new_reliability_rating",
+        "estado": "OK"
+      },
+      {
+        "metrica": "new_security_rating",
+        "estado": "OK"
+      },
+      {
+        "metrica": "new_maintainability_rating",
+        "estado": "OK"
+      },
+      {
+        "metrica": "new_coverage",
+        "estado": "OK"
+      },
+      {
+        "metrica": "new_duplicated_lines_density",
+        "estado": "OK"
+      },
+      {
+        "metrica": "new_security_hotspots_reviewed",
+        "estado": "OK"
+      }
+    ],
+    "nota": ""
   },
   "inventario_endpoints": [
     {
@@ -444,6 +485,22 @@
       "unitarias": [],
       "IntegrationTest": [
         "Spec053DespachadorBandejaTests",
+        "Spec053ReporteNoTerminadoTests"
+      ],
+      "SecurityTest": [],
+      "ContractTest": []
+    },
+    {
+      "servicio": "identity",
+      "metodo": "POST",
+      "ruta": "/api/v1/interno/reportes-visita-bloqueada",
+      "tipo": "interna",
+      "controlador": "InternalBlockedVisitReportsController",
+      "specs": [
+        "022"
+      ],
+      "unitarias": [],
+      "IntegrationTest": [
         "Spec053ReporteNoTerminadoTests"
       ],
       "SecurityTest": [],
@@ -2397,7 +2454,8 @@
       ],
       "IntegrationTest": [
         "Spec043BloqueoBusquedasTests",
-        "Spec046MapaExplorarLimitesHttpTests"
+        "Spec046MapaExplorarLimitesHttpTests",
+        "Spec050PublicacionDeFotosTests"
       ],
       "SecurityTest": [],
       "ContractTest": []
@@ -2443,6 +2501,7 @@
       "IntegrationTest": [
         "Spec032HttpTests",
         "Spec032RegistrosTests",
+        "Spec050PublicacionDeFotosTests",
         "Spec062FotosPrivadasFlujoTests",
         "Spec062FotosPrivadasHttpTests"
       ],
@@ -3442,6 +3501,7 @@
         "Spec046RegistroHttpTests",
         "Spec047ServiciosHttpTests",
         "Spec047TransversalesTests",
+        "Spec050PublicacionDeFotosTests",
         "Spec051OpinionesHttpTests",
         "Spec051TransversalesTests",
         "Spec061OcultarOpinionTests"
@@ -3471,7 +3531,8 @@
       ],
       "IntegrationTest": [
         "GatewayRoutingTests",
-        "Spec046FotosReputacionHttpTests"
+        "Spec046FotosReputacionHttpTests",
+        "Spec050PublicacionDeFotosTests"
       ],
       "SecurityTest": [],
       "ContractTest": []

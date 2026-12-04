@@ -21,9 +21,13 @@ Lista de lo que **no** está o **no actúa** hoy, para que nadie (persona o IA) 
 ## C. Funciones limitadas o no desplegadas
 | Función | Estado |
 |---|---|
+| Aviso de ausencia del técnico (HU-041, criterio 1) | **Pendiente.** La spec 064 solo registra el hecho y avisa (D-01): no crea el reporte de gravedad media ni permite elegir otra cotización. |
 | CDN de imágenes | **No desplegada.** La suscripción Azure for Students rechaza Front Door (error 400). El módulo está en `deploy/edge/`; detalle en `docs/memoria/2026-11-21-KNOCK-296-cdn-no-desplegado.md` y ADR-007. Las imágenes públicas salen del Blob con caché larga. Las fotos de verificación nunca pasan por una CDN. |
 | Compresión en el gateway | No comprime; comprimen los servicios, con exclusiones (`src/Knock.Hosting/Http/JsonCompressionMiddleware.cs`). |
 | Redis | Una sola réplica, sin TLS interno ni persistencia. |
+| Chat con apps anteriores a `app-v1.3.0-n4` | Con 2 réplicas de Messaging y sin sesiones fijas, esas versiones fallan el chat en vivo (10 de 12 intentos, 4-dic). |
+| Límite por IP en los servicios | Hasta desplegar el PR #546, el límite por IP de Identity, Messaging y Market se comparte entre clientes; la puerta de entrada lo tiene corregido por una variable agregada a mano en dev. |
+| Visita bloqueada por un reporte | Sigue `confirmada` y cuenta como pendiente: el técnico no puede dejar de serlo hasta que se cancele (riesgo de la spec 022). |
 | Base de datos | Acceso de red público filtrado por cortafuegos y credenciales. |
 | Modelo propio de IA | No se entrena ninguno; ningún proyecto referencia ML.NET. La IA del producto usa servicios de Azure. |
 

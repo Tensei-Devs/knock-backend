@@ -37,7 +37,8 @@ internal sealed class ArchivosMigrator(IMediaFileStore store, MediaMetrics? metr
 
     private static async IAsyncEnumerable<BinaryData> ReadContentsAsync(BlobContainerClient records, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        await foreach (var name in records.GetBlobsAsync(cancellationToken: cancellationToken).Select(blob => blob.Name).Where(name => name.EndsWith(".json", StringComparison.Ordinal)))
+        var names = records.GetBlobsAsync(cancellationToken: cancellationToken).Select(blob => blob.Name).Where(name => name.EndsWith(".json", StringComparison.Ordinal));
+        await foreach (var name in names.WithCancellation(cancellationToken))
         {
             var content = await records.GetBlobClient(name).DownloadContentAsync(cancellationToken);
             yield return content.Value.Content;
