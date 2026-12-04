@@ -111,7 +111,8 @@ public sealed class Spec065SeguridadTests : IDisposable
     }
 
     [Theory]
-    [InlineData("enforce", AppCheckTestKey.ProjectNumber, AppCheckTestKey.AppId)]
+    [InlineData("exigir", AppCheckTestKey.ProjectNumber, AppCheckTestKey.AppId)]
+    [InlineData("enforce", null, AppCheckTestKey.AppId)]
     [InlineData("Observe-secreto", AppCheckTestKey.ProjectNumber, AppCheckTestKey.AppId)]
     [InlineData("", AppCheckTestKey.ProjectNumber, AppCheckTestKey.AppId)]
     [InlineData("observe", null, AppCheckTestKey.AppId)]
@@ -199,6 +200,45 @@ public sealed class Spec065SeguridadTests : IDisposable
 
         logs.Entries.Select(e => (e.Fields["resultado"], e.Fields["cantidad"])).Should()
             .BeEquivalentTo(_expectedCounts);
+    }
+
+    [Fact]
+    public async Task En_Enforce_Solo_Pasa_El_Token_Valido_CA_065_12()
+    {
+        using var keys = Jwks();
+        await using var host = await Host.StartAsync(keys, Enforce());
+        await host.WaitForKeysAsync();
+
+        using var missing = await host.SendAsync("/api/v1/oficios/", token: null);
+        using var garbage = await host.SendAsync("/api/v1/oficios/", "no-es-un-token");
+
+        foreach (var rejected in new[] { missing, garbage })
+        {
+            rejected.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+            (await rejected.Content.ReadAsStringAsync()).Should().Contain("app_check_required").And.NotContain("no-es-un-token");
+        }
+
+        host.HeadersSeen.Should().BeEmpty("lo rechazado no llega al servicio");
+        using var valid = await host.SendAsync("/api/v1/oficios/", _key.Issue());
+        valid.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task En_Enforce_Sin_Llaves_No_Se_Bloquea_A_Nadie_CA_065_13()
+    {
+        using var keys = Jwks(down: true);
+        await using var host = await Host.StartAsync(keys, Enforce());
+
+        using var response = await host.SendAsync("/api/v1/oficios/", _key.Issue());
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    private static Dictionary<string, string?> Enforce()
+    {
+        var settings = Observe();
+        settings["AppCheck:Modo"] = "enforce";
+        return settings;
     }
 
     private FakeJwksHandler Jwks(bool down = false, bool hangs = false) => new(_key.Jwks) { Down = down, Hangs = hangs };

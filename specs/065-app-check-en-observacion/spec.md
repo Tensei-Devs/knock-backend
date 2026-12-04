@@ -121,7 +121,14 @@ CA-01 a CA-11 con prueba, `python scripts/sdd_lint.py --trace 065` en OK, config
 - El teléfono de pruebas usa microG. Los veredictos altos de Play Integrity piden un dispositivo certificado, así que ese teléfono puede salir como `ausente`. No está probado. En observación no le afecta.
 - Un token válido dificulta el abuso desde clientes falsos; no demuestra quién es la persona ni que el teléfono sea seguro.
 
+## Nota de enmienda (2026-12-03, exigencia apagada por configuración, pendiente de firma)
+- **R-14:** existe el modo `AppCheck:Modo=enforce`: en las rutas de R-03, una petición sin token válido (`ausente`, `invalido`, `vencido` o `app_no_permitida`) responde 403 `app_check_required` y no se reenvía. Con `sin_verificador` pasa. Se usa 403 porque la app trata un 401 como sesión vencida.
+- Terraform: `enforce_app_check` (`false` por omisión, requiere `enable_app_check_observe`). Cambia lo que decían §2.2, R-12, R-13, CA-08 y CA-10 sobre que `enforce` no existe.
+- **CA-12:** en `enforce`, sin token o con uno que no lo es responde 403 sin llegar al servicio; con uno válido pasa. **CA-13:** en `enforce` sin llaves disponibles la petición pasa.
+- No se enciende en ningún ambiente ni se activa «Aplicar» en la consola de Firebase. Antes de encenderlo hay que comprobar que la app publicada envía el token (medido el 3-dic: los paquetes anteriores al 2026-12-03 09:06 UTC no lo envían) y qué clientes web usan esas rutas.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-28
 - [x] Sin conflicto con la constitución
+- [ ] Enmienda 2026-12-03 (exigencia apagada) — nombre: ______ fecha: ______
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)

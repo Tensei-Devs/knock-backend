@@ -1,5 +1,9 @@
 # Memoria — knock-backend
 
+## 2026-12-03 — KNOCK-288 · App Check: exigencia apagada por configuración (spec 065)
+- Se agregó `AppCheck:Modo=enforce` (403 `app_check_required`; sin llaves, pasa) y la variable `enforce_app_check`, apagada. Enmienda pendiente de firma.
+- Medido en dev: los «ausente» incluyen paquetes publicados antes de compilar con `APP_CHECK=true` (3-dic 09:06 UTC) y siguieron llegando junto a los válidos. A evitar: encender la exigencia sin identificar antes qué clientes siguen sin enviar el token.
+
 ## 2026-12-03 — KNOCK-288 · Moderación en Identidad (spec 031)
 - Identidad solo registraba el moderador de respaldo: todo reporte con descripción respondía 503. Ahora usa el código compartido (como Mensajería) y el nombre de la cuenta se compara con la lista local. Nota de enmienda pendiente de firma.
 - A evitar: dar por conectada una dependencia porque existe el `TryAdd` de respaldo; comprobar qué implementación queda registrada. El código enlazado necesita también su `COPY` en el Dockerfile.

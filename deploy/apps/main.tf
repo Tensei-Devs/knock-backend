@@ -61,10 +61,10 @@ locals {
     Verificacion__Blob__CuentaUrl  = trimsuffix(local.infra.storage_account_blob_endpoint, "/")
   } : {}
 
-  # App Check en observación (spec 065, R-12): solo con `enable_app_check_observe`; apagado no se define nada y rige `off`. Nunca otro modo.
+  # App Check (spec 065, R-12 y R-14): solo con `enable_app_check_observe`; apagado no se define nada y rige `off`. `enforce` solo con `enforce_app_check`, apagado por omisión.
   app_check_env = var.enable_app_check_observe ? merge(
     {
-      AppCheck__Modo             = "observe"
+      AppCheck__Modo             = var.enforce_app_check ? "enforce" : "observe"
       AppCheck__NumeroDeProyecto = var.app_check_project_number
     },
     { for i, id in var.app_check_allowed_app_ids : "AppCheck__AppsPermitidas__${i}" => id }
