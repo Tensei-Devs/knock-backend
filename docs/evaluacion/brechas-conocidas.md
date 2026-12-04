@@ -21,6 +21,7 @@ Lista de lo que **no** está o **no actúa** hoy, para que nadie (persona o IA) 
 ## C. Funciones limitadas o no desplegadas
 | Función | Estado |
 |---|---|
+| Aviso de ausencia del técnico (HU-041, criterio 1) | **Pendiente.** La spec 064 solo registra el hecho y avisa (D-01): no crea el reporte de gravedad media ni permite elegir otra cotización. |
 | CDN de imágenes | **No desplegada.** La suscripción Azure for Students rechaza Front Door (error 400). El módulo está en `deploy/edge/`; detalle en `docs/memoria/2026-11-21-KNOCK-296-cdn-no-desplegado.md` y ADR-007. Las imágenes públicas salen del Blob con caché larga. Las fotos de verificación nunca pasan por una CDN. |
 | Compresión en el gateway | No comprime; comprimen los servicios, con exclusiones (`src/Knock.Hosting/Http/JsonCompressionMiddleware.cs`). |
 | Redis | Una sola réplica, sin TLS interno ni persistencia. |
