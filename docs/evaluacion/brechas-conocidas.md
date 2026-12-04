@@ -8,7 +8,6 @@ Lista de lo que **no** está o **no actúa** hoy, para que nadie (persona o IA) 
 | App Check obligatorio | El gateway verifica en modo observación; la exigencia existe por configuración (`enforce_app_check`) y está apagada: siguen llegando peticiones legítimas sin token. | `deploy/apps/variables.tf`; Application Insights, evento `appcheck_observacion` |
 | Revisión con IA (`ai-review`) | Apagada: la variable `AI_REVIEW` no existe. No es un control activo. | `gh variable list` |
 | Reglas de rama y de commits (`branch-name` en CI) | El trabajo se omite: la variable `ENFORCE_BRANCH_RULES` no existe. | `gh variable list`; última corrida de `ci-pr` |
-| Protección de `main` | Los rulesets `proteger-main` y `proteger-integracion` se **desactivaron temporalmente** el 3-dic por la noche, por decisión del Tech Lead, para integrar el cierre; deben reactivarse al terminar. Mientras sigan así, nada en GitHub obliga a pasar por PR ni a esperar `gate`. | `gh api repos/<repo>/rules/branches/main` |
 | Mutación con Stryker | Informativa; no bloquea y no hay puntuación del proyecto completo. | `ci-pr`; KNOCK-282 |
 | Dependabot (versiones) | PR de actualización de versión pausados (`open-pull-requests-limit: 0`) y rutas antiguas en la configuración. Las alertas y actualizaciones de seguridad son un ajuste aparte. | `.github/dependabot.yml` |
 
@@ -26,7 +25,6 @@ Lista de lo que **no** está o **no actúa** hoy, para que nadie (persona o IA) 
 | Compresión en el gateway | No comprime; comprimen los servicios, con exclusiones (`src/Knock.Hosting/Http/JsonCompressionMiddleware.cs`). |
 | Redis | Una sola réplica, sin TLS interno ni persistencia. |
 | Chat con apps anteriores a `app-v1.3.0-n4` | Con 2 réplicas de Messaging y sin sesiones fijas, esas versiones fallan el chat en vivo (10 de 12 intentos, 4-dic). |
-| Límite por IP en los servicios | Hasta desplegar el PR #546, el límite por IP de Identity, Messaging y Market se comparte entre clientes; la puerta de entrada lo tiene corregido por una variable agregada a mano en dev. |
 | Visita bloqueada por un reporte | Sigue `confirmada` y cuenta como pendiente: el técnico no puede dejar de serlo hasta que se cancele (riesgo de la spec 022). |
 | Base de datos | Acceso de red público filtrado por cortafuegos y credenciales. |
 | Modelo propio de IA | No se entrena ninguno; ningún proyecto referencia ML.NET. La IA del producto usa servicios de Azure. |
