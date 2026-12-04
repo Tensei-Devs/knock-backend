@@ -251,5 +251,5 @@ Que la persona vea su visita a domicilio con el código de cuatro dígitos que r
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-12
 - [x] Sin conflicto con la constitución
-- [ ] Enmienda 2026-12-03 (visita bloqueada) — nombre: ______ fecha: ______
+- [x] Enmienda 2026-12-03 (visita bloqueada) — nombre: José Julián Hernández Hernández fecha: 2026-12-03
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)
