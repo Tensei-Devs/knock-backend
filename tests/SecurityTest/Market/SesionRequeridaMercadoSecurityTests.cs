@@ -2,7 +2,9 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
 using AwesomeAssertions;
+using Knock.Contracts.Moderation;
 using Knock.SecurityTest.Support;
+using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 
 namespace Knock.SecurityTest.Market;
@@ -16,7 +18,9 @@ public sealed class SesionRequeridaMercadoSecurityTests
     public async Task CreatingAndEditingAService_RequireASession_CA_047_04()
     {
         var name = "market_ses_" + Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(6));
-        using var factory = await SecurityMarketFactory.CreateAsync(new Dictionary<string, string?> { ["Mongo:Databases:Catalog"] = name, ["Mongo:Databases:Tecnicos"] = name });
+        using var factory = await SecurityMarketFactory.CreateAsync(
+            new Dictionary<string, string?> { ["Mongo:Databases:Catalog"] = name, ["Mongo:Databases:Tecnicos"] = name },
+            configureServices: services => services.AddSingleton<IContentModerator>(new AllowingModerator()));
         using var client = factory.CreateClient();
         await factory.AddOficioAsync("plo", "Plomería", "domicilio", activo: true);
         var technician = TokenForge.Sub();
@@ -69,5 +73,13 @@ public sealed class SesionRequeridaMercadoSecurityTests
 
             await SecureHttp.AssertProblemAsync(response, HttpStatusCode.Unauthorized);
         }
+    }
+
+    /// <summary>Esta prueba mide la sesión, no la moderación (spec 031): sin moderador el host falla cerrado.</summary>
+    private sealed class AllowingModerator : IContentModerator
+    {
+        public Task<ModerationResult> ReviewTextAsync(string text, CancellationToken cancellationToken) => Task.FromResult(new ModerationResult(ModerationOutcome.Allowed));
+
+        public Task<ModerationResult> ReviewImageAsync(ReadOnlyMemory<byte> image, CancellationToken cancellationToken) => Task.FromResult(new ModerationResult(ModerationOutcome.Allowed));
     }
 }
