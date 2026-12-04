@@ -263,5 +263,5 @@ Cambia cómo se comparte el código de moderación entre Mercado y Mensajería (
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 (moderación del chat) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - [x] Enmienda 2026-12-03 (texto del perfil del técnico) — nombre: José Julián Hernández Hernández fecha: 2026-12-03
-- [ ] Enmienda 2026-12-03 (moderación en Identidad) — nombre: ______ fecha: ______
+- [x] Enmienda 2026-12-03 (moderación en Identidad) — nombre: José Julián Hernández Hernández fecha: 2026-12-04
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)

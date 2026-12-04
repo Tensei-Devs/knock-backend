@@ -130,5 +130,5 @@ CA-01 a CA-11 con prueba, `python scripts/sdd_lint.py --trace 065` en OK, config
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-28
 - [x] Sin conflicto con la constitución
-- [ ] Enmienda 2026-12-03 (exigencia apagada) — nombre: ______ fecha: ______
+- [x] Enmienda 2026-12-03 (exigencia apagada) — nombre: José Julián Hernández Hernández fecha: 2026-12-04
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
