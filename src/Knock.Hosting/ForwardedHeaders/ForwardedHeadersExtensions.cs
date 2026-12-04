@@ -21,7 +21,7 @@ public static class ForwardedHeadersExtensions
     {
         services.AddOptions<ForwardedHeadersOptions>().Configure<IConfiguration, IHostEnvironment>((options, configuration, environment) =>
         {
-            options.ForwardLimit = 1;
+            options.ForwardLimit = ForwardLimitOf(configuration);
             options.KnownProxies.Clear();
             options.KnownIPNetworks.Clear();
 
@@ -49,5 +49,12 @@ public static class ForwardedHeadersExtensions
                 : ForwardedHeaderFlags.None;
         });
         return services;
+    }
+
+    /// <summary>Spec 035, R-12: 1 en la puerta de entrada. Un servicio detrás del ingreso interno recibe además el salto de la puerta de entrada y usa 2.</summary>
+    private static int ForwardLimitOf(IConfiguration configuration)
+    {
+        var limit = configuration.GetValue<int?>($"{SectionName}:ForwardLimit") ?? 1;
+        return limit is 1 or 2 ? limit : throw new InvalidOperationException($"{SectionName}:ForwardLimit must be 1 or 2.");
     }
 }

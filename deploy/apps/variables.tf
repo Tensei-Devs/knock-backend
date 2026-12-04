@@ -62,6 +62,20 @@ variable "redis_image" {
   default     = "docker.io/library/redis:7.2-alpine@sha256:2c933526722b4126a61d5c170f766dc159adf97682f0b1cbbc27b1666ba96d84"
 }
 
+variable "container_apps_ingress_cidr" {
+  description = <<-EOT
+    Red desde la que se conecta el proxy de entrada de Container Apps (espacio compartido RFC 6598). Sin ella los servicios
+    no leen `X-Forwarded-For` y todos los clientes comparten el cubo del límite por IP (spec 035, enmienda del 2026-12-04).
+  EOT
+  type        = string
+  default     = "100.100.0.0/16"
+
+  validation {
+    condition     = can(cidrnetmask(var.container_apps_ingress_cidr)) && can(regex("^100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.", var.container_apps_ingress_cidr)) && try(tonumber(split("/", var.container_apps_ingress_cidr)[1]) >= 16, false)
+    error_message = "container_apps_ingress_cidr debe estar en 100.64.0.0/10 con prefijo /16 o más estrecho (spec 035, R-10)."
+  }
+}
+
 variable "container_apps_subnet_cidr" {
   description = <<-EOT
     Subred del entorno de Container Apps (la misma que `container_apps_subnet_cidr` del módulo compartido). Los servicios

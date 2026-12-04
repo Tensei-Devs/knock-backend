@@ -206,7 +206,15 @@ Se tomaron de noche, con el criterio de la constitución; quien apruebe puede ca
 - **Duplicación de `Hosting/`:** el mismo cambio en cuatro copias (EXC-007, EXC-015) es propenso a olvidos; la prueba que recorre los cuatro proyectos lo mitiga hasta que exista la biblioteca técnica común.
 - **El borrador de la spec 027 (búsqueda por texto) se escribe en paralelo:** si define parámetros de consulta, quedan cubiertos por la redacción completa sin cambios aquí.
 
+## Nota de enmienda (2026-12-04, proxy de entrada de Container Apps, pendiente de firma)
+- Medido en dev el 4-dic: el proxy de entrada se conecta desde `100.100.0.0/16`, fuera de la subred declarada; por eso nadie era de confianza y el límite por IP se repartía entre las direcciones del proxy (pasaban 19 intentos a `/auth` con límite de 10). Al confiar en esa red pasan exactamente 10, también con un `X-Forwarded-For` falso.
+- **R-10:** se acepta además IPv4 dentro de `100.64.0.0/10` (RFC 6598) con prefijo /16 o más estrecho.
+- **R-11:** Terraform pasa además `ForwardedHeaders__KnownNetworks__1` con `container_apps_ingress_cidr` (por omisión `100.100.0.0/16`) a los cuatro componentes.
+- **R-12:** `ForwardLimit` es 1 por omisión (puerta de entrada). `ForwardedHeaders:ForwardLimit` admite 1 o 2; los tres servicios usan 2, porque detrás del ingreso interno puede llegar también el salto de la puerta de entrada. La puerta de entrada sigue reemplazando el encabezado (R-13).
+- **CA-16:** la puerta de entrada resuelve la IP del cliente tras el proxy de entrada; un servicio con dos saltos la resuelve con y sin el salto de la puerta de entrada; un límite distinto de 1 o 2 impide arrancar.
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
+- [ ] Enmienda 2026-12-04 (proxy de entrada) — nombre: ______ fecha: ______
 - [x] Sin conflicto con la constitución
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)

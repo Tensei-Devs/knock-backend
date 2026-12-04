@@ -18,6 +18,8 @@ public static class ForwardedHeadersValidator
         System.Net.IPNetwork.Parse("10.0.0.0/8"),
         System.Net.IPNetwork.Parse("172.16.0.0/12"),
         System.Net.IPNetwork.Parse("192.168.0.0/16"),
+        // RFC 6598, espacio compartido: el proxy de entrada de Container Apps se conecta desde ahí (spec 035, enmienda del 2026-12-04).
+        System.Net.IPNetwork.Parse("100.64.0.0/10"),
     ];
 
     private static readonly System.Net.IPNetwork _privateV6 = System.Net.IPNetwork.Parse("fc00::/7");
