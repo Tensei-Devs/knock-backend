@@ -465,4 +465,5 @@ Las pruebas citan el caso como `CA_046_NN` en el nombre (para `python scripts/sd
 - [x] Enmienda 2026-11-27 — nombre: José Julián Hernández Hernández fecha: 2026-11-27
 - [x] Enmienda 2026-11-30 — nombre: José Julián Hernández Hernández fecha: 2026-11-30
 - [x] Enmienda 2026-12-01 (dejar de ser técnico) — nombre: José Julián Hernández Hernández fecha: 2026-12-01
+- [ ] Enmienda 2026-12-03 (fotos de trabajos) — nombre: ______ fecha: ______
 - **Estados:** Borrador → Aprobada (una persona; habilita el código) → Implementada (tras el merge)
