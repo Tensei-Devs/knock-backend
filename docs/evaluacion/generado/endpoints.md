@@ -1,6 +1,6 @@
 # Inventario de endpoints y sus pruebas
 
-Generado el 2026-12-04 sobre `088d031c`. **No lo edites:** `python docs/evaluacion/generar_evidencia.py`.
+Generado el 2026-12-04 sobre `db5d17d4`. **No lo edites:** `python docs/evaluacion/generar_evidencia.py`.
 
 Fuente: `docs/openapi.*.v1.json` (sin `/health`; el hub `/hubs/chat` y las rutas del gateway no están en los contratos).
 
@@ -12,7 +12,7 @@ Es una **heurística de citas**: «integración», «seguridad» y «contrato» 
 |---|---|---|---|---|---|
 | app o pública | 132 | 0 | 66 | 19 | 60 |
 | panel | 22 | 0 | 2 | 0 | 15 |
-| interna | 25 | 5 | 20 | 10 | 16 |
+| interna | 26 | 5 | 21 | 10 | 17 |
 
 ## Detalle
 
@@ -34,6 +34,7 @@ Es una **heurística de citas**: «integración», «seguridad» y «contrato» 
 | identity | `POST /api/v1/interno/opiniones-moderadas` | interna | — | — | Spec033TrazabilidadAuditoriaTests (+1) | — | — |
 | identity | `POST /api/v1/interno/permisos-del-panel` | interna | 061 | Spec033PermisosTests (+1) | — | — | — |
 | identity | `POST /api/v1/interno/reportes-no-terminados` | interna | — | — | Spec053DespachadorBandejaTests (+1) | — | — |
+| identity | `POST /api/v1/interno/reportes-visita-bloqueada` | interna | 022 | — | Spec053ReporteNoTerminadoTests | — | — |
 | identity | `POST /api/v1/interno/tecnicos-eliminados` | interna | — | — | — | — | — |
 | identity | `POST /api/v1/interno/tecnicos-registrados` | interna | 046 | — | Spec046MarcaDeTecnicoTests | — | — |
 | identity | `GET /api/v1/me` | app o pública | 002, 015, 017, 023, 025, 026, 031, 032, 039, 040, 041, 042, 043, 044, 045, 046, 047, 048, 049, 050, 051, 052, 053, BUG | MarketColoniaCatalogTests (+1) | GatewayRoutingTests (+4) | BearerValidationTests (+5) | — |
@@ -127,9 +128,9 @@ Es una **heurística de citas**: «integración», «seguridad» y «contrato» 
 | market | `GET /api/v1/colonias/existe` | app o pública | 023, 030 | ColoniaExistsControllerTests | Spec023MarketPipelineTests | ColoniaExistsSecurityTests | — |
 | market | `GET /api/v1/cotizaciones/referencia-mercado` | app o pública | 048 | — | Spec048ReferenciaMercadoTests | — | — |
 | market | `POST /api/v1/cotizaciones/{id}/ajuste-precio` | app o pública | 049 | — | GatewayRoutingTests (+2) | — | — |
-| market | `GET /api/v1/explorar` | app o pública | 046 | Spec046MapaYExplorarTests | Spec043BloqueoBusquedasTests (+1) | — | — |
+| market | `GET /api/v1/explorar` | app o pública | 046 | Spec046MapaYExplorarTests | Spec043BloqueoBusquedasTests (+2) | — | — |
 | market | `POST /api/v1/imagenes/subidas` | app o pública | 010, 020, 032, 058, 062 | Spec032SubidaServiceTests | Spec032HttpTests (+2) | — | — |
-| market | `POST /api/v1/imagenes/subidas/{id}/confirmar` | app o pública | 020, 032, 058 | Spec032SubidaServiceTests | Spec032HttpTests (+3) | SesionRequeridaMercadoSecurityTests | — |
+| market | `POST /api/v1/imagenes/subidas/{id}/confirmar` | app o pública | 020, 032, 058 | Spec032SubidaServiceTests | Spec032HttpTests (+4) | SesionRequeridaMercadoSecurityTests | — |
 | market | `POST /api/v1/interno/bloqueos` | interna | 066 | — | Spec053ReporteNoTerminadoMarketTests | — | — |
 | market | `POST /api/v1/interno/cuentas/{usuarioId}/cancelaciones` | interna | 039 | — | — | — | — |
 | market | `GET /api/v1/interno/cuentas/{usuarioId}/eliminacion/verificacion` | interna | 037, 039 | — | — | Spec039CuentaEliminadaMensajeriaTests | — |
@@ -174,8 +175,8 @@ Es una **heurística de citas**: «integración», «seguridad» y «contrato» 
 | market | `DELETE /api/v1/tecnicos/me/servicios/{id}` | app o pública | 047 | Spec047CacheYReglasTests | GatewayRoutingTests (+2) | SesionRequeridaMercadoSecurityTests | — |
 | market | `GET /api/v1/tecnicos/me/solicitudes` | app o pública | 028 | — | Spec028BandejaTests | — | — |
 | market | `GET /api/v1/tecnicos/me/trabajo` | app o pública | 028, 036, 046 | — | GatewaySecurityTests (+1) | — | — |
-| market | `GET /api/v1/tecnicos/{id}` | app o pública | 043, 046, 047, 051, 061 | Spec046BusquedaTests (+6) | GatewayRoutingTests (+16) | Spec046PerfilPropioSeguridadTests | — |
-| market | `GET /api/v1/tecnicos/{id}/fotos-trabajos` | app o pública | 046 | Spec046BusquedaTests (+6) | GatewayRoutingTests (+1) | — | — |
+| market | `GET /api/v1/tecnicos/{id}` | app o pública | 043, 046, 047, 051, 061 | Spec046BusquedaTests (+6) | GatewayRoutingTests (+17) | Spec046PerfilPropioSeguridadTests | — |
+| market | `GET /api/v1/tecnicos/{id}/fotos-trabajos` | app o pública | 046 | Spec046BusquedaTests (+6) | GatewayRoutingTests (+2) | — | — |
 | market | `GET /api/v1/tecnicos/{id}/llega-a-mi-colonia` | app o pública | 046 | Spec046BusquedaTests (+6) | Hu005ExploracionPublicaTests (+1) | — | — |
 | market | `GET /api/v1/tecnicos/{id}/opiniones` | app o pública | 051, 061 | Spec051ReviewsTests (+1) | Spec051OpinionesHttpTests (+2) | — | — |
 | market | `GET /api/v1/tecnicos/{id}/servicios` | app o pública | 002, 047 | Spec047CacheYReglasTests | GatewayRoutingTests (+4) | SesionRequeridaMercadoSecurityTests | — |
