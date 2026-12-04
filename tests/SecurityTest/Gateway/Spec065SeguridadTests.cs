@@ -111,7 +111,8 @@ public sealed class Spec065SeguridadTests : IDisposable
     }
 
     [Theory]
-    [InlineData("enforce", AppCheckTestKey.ProjectNumber, AppCheckTestKey.AppId)]
+    [InlineData("exigir", AppCheckTestKey.ProjectNumber, AppCheckTestKey.AppId)]
+    [InlineData("enforce", null, AppCheckTestKey.AppId)]
     [InlineData("Observe-secreto", AppCheckTestKey.ProjectNumber, AppCheckTestKey.AppId)]
     [InlineData("", AppCheckTestKey.ProjectNumber, AppCheckTestKey.AppId)]
     [InlineData("observe", null, AppCheckTestKey.AppId)]
@@ -201,6 +202,81 @@ public sealed class Spec065SeguridadTests : IDisposable
             .BeEquivalentTo(_expectedCounts);
     }
 
+    [Fact]
+    public async Task En_Enforce_Solo_Pasa_El_Token_Valido_CA_065_12()
+    {
+        using var keys = Jwks();
+        await using var host = await Host.StartAsync(keys, Enforce());
+        await host.WaitForKeysAsync();
+
+        using var missing = await host.SendAsync("/api/v1/oficios/", token: null);
+        using var garbage = await host.SendAsync("/api/v1/oficios/", "no-es-un-token");
+        // Tres segmentos que no son un JWT: no puede caer en «sin_verificador» y pasar.
+        using var shaped = await host.SendAsync("/api/v1/oficios/", "a.b.c");
+
+        foreach (var rejected in new[] { missing, garbage, shaped })
+        {
+            rejected.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+            (await rejected.Content.ReadAsStringAsync()).Should().Contain("app_check_required").And.NotContain("no-es-un-token");
+        }
+
+        host.HeadersSeen.Should().BeEmpty("lo rechazado no llega al servicio");
+        using var valid = await host.SendAsync("/api/v1/oficios/", _key.Issue());
+        valid.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Theory]
+    [InlineData("/api/v1/me/perfil")]
+    [InlineData("/api/v1/panel/usuarios")]
+    [InlineData("/hubs/chat?access_token=a.b.c")]
+    public async Task Un_Token_De_Sesion_Mal_Formado_Responde_401_No_500_CA_009_JWT(string path)
+    {
+        using var keys = Jwks();
+        await using var host = await Host.StartAsync(keys, []);
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(path, UriKind.Relative));
+        request.Headers.TryAddWithoutValidation("Authorization", "Bearer a.b.c");
+
+        using var response = await host.Client.SendAsync(request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        host.HeadersSeen.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("/hubs/chat", "text/event-stream")]
+    [InlineData("/api/v1/me/perfil", "text/plain")]
+    public async Task Un_Rechazo_Sin_Formato_Aceptado_Responde_401_No_500_CA_009_JWT(string path, string accept)
+    {
+        using var keys = Jwks();
+        await using var host = await Host.StartAsync(keys, []);
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(path, UriKind.Relative));
+        request.Headers.TryAddWithoutValidation("Accept", accept);
+
+        using var response = await host.Client.SendAsync(request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        response.Headers.WwwAuthenticate.ToString().Should().Be("Bearer");
+        host.HeadersSeen.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task En_Enforce_Sin_Llaves_No_Se_Bloquea_A_Nadie_CA_065_13()
+    {
+        using var keys = Jwks(down: true);
+        await using var host = await Host.StartAsync(keys, Enforce());
+
+        using var response = await host.SendAsync("/api/v1/oficios/", _key.Issue());
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    private static Dictionary<string, string?> Enforce()
+    {
+        var settings = Observe();
+        settings["AppCheck:Modo"] = "enforce";
+        return settings;
+    }
+
     private FakeJwksHandler Jwks(bool down = false, bool hangs = false) => new(_key.Jwks) { Down = down, Hangs = hangs };
 
     private static Dictionary<string, string?> Observe() => new()
@@ -261,6 +337,8 @@ public sealed class Spec065SeguridadTests : IDisposable
         public Dictionary<string, string> HeadersSeen { get; private set; } = [];
 
         public IServiceProvider Services => _factory.Services;
+
+        public HttpClient Client => _client!;
 
         public static async Task<Host> StartAsync(
             FakeJwksHandler jwks, Dictionary<string, string?> settings, Action<IServiceCollection>? configure = null)

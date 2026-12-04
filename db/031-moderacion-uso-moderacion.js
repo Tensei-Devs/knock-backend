@@ -1,5 +1,5 @@
-// Spec 031: registro de uso de la moderación, sin contenido, en `market` y `messaging`; vence a los 365 días. Idempotente.
-const moderationDbNames = [process.env.KNOCK_DB_MARKET || "market", process.env.KNOCK_DB_MESSAGING || "messaging"];
+// Spec 031: registro de uso de la moderación, sin contenido, en `market`, `messaging` e `identity`; vence a los 365 días. Idempotente.
+const moderationDbNames = [process.env.KNOCK_DB_MARKET || "market", process.env.KNOCK_DB_MESSAGING || "messaging", process.env.KNOCK_DB_IDENTITY || "identity"];
 for (const name of moderationDbNames) {
   if (!/^[A-Za-z0-9_-]{1,63}$/.test(name)) {
     print("Nombre de base no válido (letras, dígitos, '_' o '-').");

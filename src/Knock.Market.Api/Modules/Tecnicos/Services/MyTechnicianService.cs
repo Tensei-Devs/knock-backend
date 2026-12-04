@@ -1,4 +1,6 @@
+using Knock.Contracts.Moderation;
 using Knock.Market.Api.Common.Crypto;
+using Knock.Market.Api.Common.Moderation;
 using Knock.Market.Api.Modules.Catalog;
 using Knock.Market.Api.Modules.Tecnicos.Domain;
 using Knock.Market.Api.Modules.Tecnicos.Dtos;
@@ -60,7 +62,8 @@ internal sealed class MyTechnicianService(
     FieldCipher cipher,
     TechnicianProfileService profiles,
     IOptions<TecnicosOptions> options,
-    TimeProvider clock)
+    TimeProvider clock,
+    IContentModerator moderator)
 {
     /// <summary>
     /// TEC-15 (R-54 a R-57): el perfil de quien llama, esté activo, suspendido u oculto, sin caché. La dirección del taller se descifra solo para esta respuesta
@@ -149,6 +152,7 @@ internal sealed class MyTechnicianService(
             changes["oficios"] = new BsonArray(trades);
         }
 
+        await moderator.EnsureAllowedAsync(cancellationToken, body.Nombre, body.NombreNegocio, body.Descripcion, body.OtroOficio);
         AddText(changes, "nombre", body.Nombre);
         AddText(changes, "nombreNegocio", body.NombreNegocio);
         AddText(changes, "descripcion", body.Descripcion);

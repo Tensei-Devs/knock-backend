@@ -8,6 +8,7 @@ using Knock.Market.Api.Modules.Catalog.Domain;
 using Knock.Market.Api.Modules.Catalog.Dtos;
 using Knock.Market.Api.Modules.Catalog.Services;
 using Knock.Market.Api.Modules.Catalog.Validators;
+using Knock.UnitTest.Tecnicos;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Xunit;
@@ -43,7 +44,7 @@ public sealed partial class Spec045OficiosTests
     {
         var identity = sub is null ? new ClaimsIdentity() : new ClaimsIdentity([new Claim("sub", sub)], "test");
         var http = new DefaultHttpContext { User = new ClaimsPrincipal(identity) };
-        return new TradeRequestsController(new TradeRequestService(store, new FixedClock())) { ControllerContext = Context(http) };
+        return new TradeRequestsController(new TradeRequestService(store, new FixedClock(), new FixedModerator())) { ControllerContext = Context(http) };
     }
 
     private static TradeRequestResponse Created(IActionResult result) =>

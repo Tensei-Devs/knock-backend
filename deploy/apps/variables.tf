@@ -181,9 +181,20 @@ variable "enable_azure_openai" {
 }
 
 variable "enable_app_check_observe" {
-  description = "Enciende la observación de Firebase App Check en la puerta de entrada (`AppCheck:Modo=observe`, spec 065 R-12): solo cuenta, nunca rechaza. Apagado por omisión: no se define la variable y rige `off`. No existe un modo que exija el token."
+  description = "Enciende la observación de Firebase App Check en la puerta de entrada (`AppCheck:Modo=observe`, spec 065 R-12): solo cuenta, nunca rechaza (salvo con `enforce_app_check`). Apagado por omisión: no se define la variable y rige `off`."
   type        = bool
   default     = false
+}
+
+variable "enforce_app_check" {
+  description = "Exige el token de App Check en las rutas de la app (`AppCheck:Modo=enforce`, spec 065 R-14): sin token válido responde 403. Requiere `enable_app_check_observe`. No encender sin comprobar antes la compatibilidad de la app publicada y de la web."
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = !var.enforce_app_check || var.enable_app_check_observe
+    error_message = "enforce_app_check requiere enable_app_check_observe."
+  }
 }
 
 variable "app_check_project_number" {

@@ -44,6 +44,7 @@ docker compose up
 `sdd-workflow`, `writing-specs`, `writing-plans`, `writing-tasks`, `security-basics` y las de este repositorio: `microservices-gateway`, `mongodb-redis-data-access`, `terraform-azure`.
 
 ## Dónde está cada cosa
+- Auditoría y evaluación: empieza en `docs/EVALUACION.md`, sección «Índice de auditoría» (pregunta, spec, código y cómo comprobarlo); lo que no actúa, en `docs/evaluacion/brechas-conocidas.md`.
 - Reglas: `constitution.md` · Memoria del proyecto: `Memoria.md` · Specs: `specs/` · Descripción del proyecto en palabras comunes (de ella salen la constitución y las specs): `docs/descripcion-del-proyecto.md`
 
 <!-- skills-index:start -->

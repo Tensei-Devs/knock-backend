@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Knock.Market.Api.Common.Errors;
+using Knock.Market.Api.Common.Moderation;
 using Knock.Market.Api.Modules.Tecnicos.Dtos;
 using Knock.Market.Api.Modules.Tecnicos.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -12,6 +13,7 @@ namespace Knock.Market.Api.Modules.Tecnicos.Controllers.V1;
 /// disponibilidad, CA-38) y no cambia nada. Ninguna respuesta se cachea.
 /// </summary>
 [ApiController]
+[TextModerationProblems]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/tecnicos/me")]
 [Authorize]
@@ -37,6 +39,7 @@ internal sealed class TecnicosMeController(MyTechnicianService service, Technici
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status413PayloadTooLarge, _problemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, _problemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, _problemJson)]
     public async Task<IActionResult> Update([FromBody] UpdateTechnicianBody body, CancellationToken cancellationToken)
     {
         Response.Headers.CacheControl = "private, no-store";

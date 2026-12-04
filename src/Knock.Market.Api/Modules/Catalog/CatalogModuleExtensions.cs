@@ -1,7 +1,9 @@
 using Knock.Contracts.Catalog;
+using Knock.Contracts.Moderation;
 using Knock.Hosting.Data;
 using Knock.Hosting.Redis;
 using Knock.Market.Api.Common.Accounts;
+using Knock.Market.Api.Common.Moderation;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Catalog.Data;
 using Knock.Market.Api.Modules.Catalog.Services;
@@ -68,6 +70,7 @@ public static class CatalogModuleExtensions
         services.AddSingleton<ITradeAdminStore, TradeAdminStore>();
         services.AddSingleton<TradeAdminService>();
         services.AddSingleton<ITradeRequestStore, TradeRequestStore>();
+        services.TryAddSingleton<IContentModerator, UnavailableTextModerator>();
         services.AddSingleton<TradeRequestService>();
         return services;
     }

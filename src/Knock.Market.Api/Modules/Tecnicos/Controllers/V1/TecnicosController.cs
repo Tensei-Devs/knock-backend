@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Knock.Market.Api.Common.Errors;
+using Knock.Market.Api.Common.Moderation;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Tecnicos.Controllers;
 using Knock.Market.Api.Modules.Tecnicos.Domain;
@@ -16,6 +17,7 @@ namespace Knock.Market.Api.Modules.Tecnicos.Controllers.V1;
 /// (<c>Cache-Control: private, no-store</c>).
 /// </summary>
 [ApiController]
+[TextModerationProblems]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/tecnicos")]
 internal sealed class TecnicosController(TechnicianRegistrationService registration, TechnicianProfileService profiles, TechnicianLookupService lookup,
@@ -36,6 +38,7 @@ internal sealed class TecnicosController(TechnicianRegistrationService registrat
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status413PayloadTooLarge, _problemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, _problemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, _problemJson)]
     public async Task<IActionResult> Register([FromBody] RegisterTechnicianBody body, CancellationToken cancellationToken)
     {
         Response.Headers.CacheControl = "private, no-store";

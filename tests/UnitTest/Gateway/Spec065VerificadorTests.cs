@@ -120,7 +120,7 @@ public sealed class Spec065VerificadorTests : IDisposable
         {
             Handler = handler;
             _keys = new AppCheckKeys(new HandlerClientFactory(handler), Clock);
-            Verifier = new AppCheckVerifier(new AppCheckSettings(AppCheckTestKey.ProjectNumber, [AppCheckTestKey.AppId]), _keys, Clock);
+            Verifier = new AppCheckVerifier(new AppCheckSettings(AppCheckTestKey.ProjectNumber, [AppCheckTestKey.AppId], Enforce: false), _keys, Clock);
         }
 
         public FakeJwksHandler Handler { get; }

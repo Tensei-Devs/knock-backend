@@ -56,7 +56,8 @@ public static class ProblemResponses
             details.Extensions[key] = value;
         }
 
-        await problems.WriteAsync(new ProblemDetailsContext { HttpContext = context, ProblemDetails = details });
+        // Con un «Accept» que no admite JSON (WebSocket o eventos del chat) no hay escritor: la respuesta conserva su estado sin cuerpo en vez de acabar en 500.
+        await problems.TryWriteAsync(new ProblemDetailsContext { HttpContext = context, ProblemDetails = details });
     }
 
     /// <summary>

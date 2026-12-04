@@ -40,7 +40,7 @@ public sealed class Spec046PropioTests : IDisposable
         var clock = new FixedClock(_now);
         var profiles = new TechnicianProfileService(new NoReader(), _cache, clock);
         var service = new MyTechnicianService(store, new FakeTradeCatalog(), _cipher, profiles,
-            Options.Create(new TecnicosOptions { HostsFoto = photoHosts ?? ["files.knock.test"] }), clock);
+            Options.Create(new TecnicosOptions { HostsFoto = photoHosts ?? ["files.knock.test"] }), clock, new FixedModerator());
         return (service, store);
     }
 

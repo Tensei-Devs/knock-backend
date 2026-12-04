@@ -1,5 +1,6 @@
 using Knock.Contracts.Colonias;
 using Knock.Identity.Api.Common.Errors;
+using Knock.Identity.Api.Modules.TextModeration.Services;
 using Knock.Identity.Api.Modules.Usuarios.Data;
 using Knock.Identity.Api.Modules.Usuarios.Domain;
 
@@ -14,7 +15,8 @@ internal sealed partial class ProfileService(
     IProfileCache cache,
     IColoniaCatalog colonias,
     TimeProvider timeProvider,
-    ILogger<ProfileService> logger)
+    ILogger<ProfileService> logger,
+    ListaLocal blockedTerms)
 {
     public const string ColoniaNotFoundCode = "colonia_not_found";
     public const string MarketUnavailableCode = CommonErrorCodes.MarketUnavailable;
@@ -41,6 +43,12 @@ internal sealed partial class ProfileService(
         if (current.State == ProfileStates.DeletionScheduled)
         {
             throw DeletionScheduled();
+        }
+
+        // El nombre es un dato personal: se compara solo con la lista local (spec 031, R-03) y no sale del servicio.
+        if (blockedTerms.Contiene(update.Name))
+        {
+            throw new DomainException(DomainErrorKind.Unprocessable, "The name was rejected.", PlantillasDeModeracion.ContentRejected);
         }
 
         await EnsureColoniaExistsAsync(update.Colonia, cancellationToken);

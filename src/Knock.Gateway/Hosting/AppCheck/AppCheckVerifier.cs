@@ -1,3 +1,4 @@
+using Knock.Hosting.Security;
 using Microsoft.Extensions.Primitives;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -33,12 +34,11 @@ internal sealed class AppCheckVerifier(AppCheckSettings settings, AppCheckKeys k
             return AppCheckResult.Missing;
         }
 
-        if (header.Count > 1 || header[0] is not { Length: > 0 and <= _maximumLength } raw || !_handler.CanReadToken(raw))
+        if (header.Count > 1 || header[0] is not { Length: > 0 and <= _maximumLength } raw || UnverifiedJwt.TryRead(raw) is not { } unverified)
         {
             return AppCheckResult.Invalid;
         }
 
-        var unverified = _handler.ReadJsonWebToken(raw);
         if (unverified.Alg != SecurityAlgorithms.RsaSha256 || unverified.Typ != "JWT" || string.IsNullOrEmpty(unverified.Kid) || unverified.ValidTo == DateTime.MinValue)
         {
             return AppCheckResult.Invalid;

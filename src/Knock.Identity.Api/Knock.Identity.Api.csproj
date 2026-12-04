@@ -25,6 +25,17 @@
     <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
     <PackageReference Include="StackExchange.Redis" Version="2.13.23" />
   </ItemGroup>
+  <PropertyGroup>
+    <!-- El código compartido de moderación cuenta el consumo como `identity` (spec 031, R-11 y R-17). -->
+    <DefineConstants>$(DefineConstants);KNOCK_IDENTITY</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Moderación de la spec 031: el mismo código fuente de Mercado, como en Mensajería (reportes y nombre de la cuenta). -->
+    <Compile Include="..\Knock.Market.Api\Modules\Moderation\Data\ModerationStores.cs" Link="Shared\Moderation\ModerationStores.cs" />
+    <Compile Include="..\Knock.Market.Api\Modules\Moderation\Services\*.cs" Link="Shared\Moderation\%(Filename).cs" />
+    <Compile Include="..\Knock.Market.Api\Modules\Assistant\Services\FiltroDatosPersonales.cs" Link="Shared\Moderation\FiltroDatosPersonales.cs" />
+    <EmbeddedResource Include="..\Knock.Market.Api\Modules\Moderation\Services\lista-local.es-MX.txt" Link="Shared\Moderation\lista-local.es-MX.txt" WithCulture="false" LogicalName="lista-local.es-MX.txt" />
+  </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Knock.UnitTest" />
     <InternalsVisibleTo Include="Knock.IntegrationTest" />

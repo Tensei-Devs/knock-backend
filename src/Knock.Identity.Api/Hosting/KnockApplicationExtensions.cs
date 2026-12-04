@@ -36,7 +36,7 @@ internal static class KnockApplicationExtensions
             .AddKnockAuthentication()
             .AddKnockOpenApi()
             .AddKnockData()
-            .AddKnockModules()
+            .AddKnockModules(builder.Configuration)
             .AddKnockObservability(builder.Configuration, builder.Environment, typeof(KnockApplicationExtensions).Assembly, "knock-api", ProcesosMetrics.MeterName);
         return builder;
     }
