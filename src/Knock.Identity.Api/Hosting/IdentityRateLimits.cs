@@ -1,5 +1,6 @@
 using Knock.Hosting.Http;
 using Knock.Hosting.RateLimiting;
+using Knock.Hosting.Security;
 using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace Knock.Identity.Api.Hosting;
@@ -100,14 +101,7 @@ internal static class IdentityRateLimits
             return null;
         }
 
-        var handler = new JsonWebTokenHandler();
-        var token = header[_bearerPrefix.Length..].Trim();
-        if (!handler.CanReadToken(token))
-        {
-            return null;
-        }
-
-        var sid = handler.ReadJsonWebToken(token).TryGetClaim("sid", out var claim) ? claim.Value : null;
+        var sid = UnverifiedJwt.TryRead(header[_bearerPrefix.Length..].Trim()) is { } token && token.TryGetClaim("sid", out var claim) ? claim.Value : null;
         return sid is { Length: > 0 and <= _maxSidLength } && sid.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_') ? $"{sid}|{RequestKeys.ClientKey(context)}" : null;
     }
 }

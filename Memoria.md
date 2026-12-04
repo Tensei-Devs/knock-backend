@@ -1,5 +1,9 @@
 # Memoria — knock-backend
 
+## 2026-12-03 — KNOCK-288 · Un token mal formado respondía 500
+- En dev, `Authorization: Bearer a.b.c` daba 500 en la puerta de entrada (también por el hub). Se lee con `UnverifiedJwt.TryRead`, que devuelve nulo; responde 401.
+- A evitar: tratar `CanReadToken` como garantía de que `ReadJsonWebToken` no lanza.
+
 ## 2026-12-03 — KNOCK-288 · App Check: exigencia apagada por configuración (spec 065)
 - Se agregó `AppCheck:Modo=enforce` (403 `app_check_required`; sin llaves, pasa) y la variable `enforce_app_check`, apagada. Enmienda pendiente de firma.
 - Medido en dev: los «ausente» incluyen paquetes publicados antes de compilar con `APP_CHECK=true` (3-dic 09:06 UTC) y siguieron llegando junto a los válidos. A evitar: encender la exigencia sin identificar antes qué clientes siguen sin enviar el token.

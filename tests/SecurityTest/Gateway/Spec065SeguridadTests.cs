@@ -211,8 +211,10 @@ public sealed class Spec065SeguridadTests : IDisposable
 
         using var missing = await host.SendAsync("/api/v1/oficios/", token: null);
         using var garbage = await host.SendAsync("/api/v1/oficios/", "no-es-un-token");
+        // Tres segmentos que no son un JWT: no puede caer en «sin_verificador» y pasar.
+        using var shaped = await host.SendAsync("/api/v1/oficios/", "a.b.c");
 
-        foreach (var rejected in new[] { missing, garbage })
+        foreach (var rejected in new[] { missing, garbage, shaped })
         {
             rejected.StatusCode.Should().Be(HttpStatusCode.Forbidden);
             (await rejected.Content.ReadAsStringAsync()).Should().Contain("app_check_required").And.NotContain("no-es-un-token");
@@ -221,6 +223,23 @@ public sealed class Spec065SeguridadTests : IDisposable
         host.HeadersSeen.Should().BeEmpty("lo rechazado no llega al servicio");
         using var valid = await host.SendAsync("/api/v1/oficios/", _key.Issue());
         valid.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Theory]
+    [InlineData("/api/v1/me/perfil")]
+    [InlineData("/api/v1/panel/usuarios")]
+    [InlineData("/hubs/chat?access_token=a.b.c")]
+    public async Task Un_Token_De_Sesion_Mal_Formado_Responde_401_No_500_CA_009_JWT(string path)
+    {
+        using var keys = Jwks();
+        await using var host = await Host.StartAsync(keys, []);
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(path, UriKind.Relative));
+        request.Headers.TryAddWithoutValidation("Authorization", "Bearer a.b.c");
+
+        using var response = await host.Client.SendAsync(request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        host.HeadersSeen.Should().BeEmpty();
     }
 
     [Fact]
@@ -301,6 +320,8 @@ public sealed class Spec065SeguridadTests : IDisposable
         public Dictionary<string, string> HeadersSeen { get; private set; } = [];
 
         public IServiceProvider Services => _factory.Services;
+
+        public HttpClient Client => _client!;
 
         public static async Task<Host> StartAsync(
             FakeJwksHandler jwks, Dictionary<string, string?> settings, Action<IServiceCollection>? configure = null)
