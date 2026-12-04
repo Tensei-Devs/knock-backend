@@ -34,6 +34,14 @@ internal static class ReportRules
 
     /// <summary>Campo que solo lleva el reporte abierto desde una visita (su identificador): lo distingue de los que crea una persona y, con su índice único disperso, da la idempotencia por visita.</summary>
     public const string NotFinishedVisitField = "visitaNoTerminadaId";
+    /// <summary>Motivo, gravedad de partida y texto del reporte que abre una visita bloqueada (HU-038 CA3). El motivo no acusa: tres códigos mal pueden ser un error.</summary>
+    public const string BlockedVisitReason = "otro";
+    public const string BlockedVisitSeverity = "alta";
+    public const string BlockedVisitText = "La visita se bloqueó después de tres códigos de llegada incorrectos. Reporte abierto por el sistema para revisión.";
+
+    /// <summary>Como <see cref="NotFinishedVisitField"/>, para el reporte de una visita bloqueada.</summary>
+    public const string BlockedVisitField = "visitaBloqueadaId";
+
     public const int MinTextLength = 8;
     public const int MaxTextLength = 500;
     public const int MaxEvidence = 5;

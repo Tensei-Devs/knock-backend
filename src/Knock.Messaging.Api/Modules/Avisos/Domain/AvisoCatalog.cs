@@ -29,6 +29,7 @@ internal static class AvisoCatalog
         [AvisoRules.ReviewHiddenEvent] = new("Opinión oculta", "Una opinión sobre tu trabajo se ocultó tras una revisión.", "opinion"),
         [AvisoRules.ReviewCreatedEvent] = new("Opinión nueva", "Recibiste una opinión nueva", "opinion"),
         [AvisoRules.TechnicianAbsentEvent] = new("Visita no realizada", AvisoRules.TechnicianAbsentText, "visita"),
+        [AvisoRules.BlockedVisitEvent] = new("Visita bloqueada", "Se capturó mal el código de llegada tres veces y la visita quedó bloqueada. Revísala en la app.", "visita"),
         ["solicitud_cancelada"] = new("Solicitud cancelada", "Una solicitud a la que respondiste fue cancelada.", "solicitud"),
         ["solicitud_vencida"] = new("Solicitud vencida", "Tu solicitud venció sin que eligieras una cotización.", "solicitud"),
         ["cotizacion_vencida"] = new("Cotización vencida", "Una de tus cotizaciones venció.", "cotizacion"),

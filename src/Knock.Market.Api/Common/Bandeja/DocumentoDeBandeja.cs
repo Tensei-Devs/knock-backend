@@ -24,7 +24,6 @@ internal static class DocumentoDeBandeja
         "CotizacionRetirada",
         "VisitaConfirmada",
         "VisitaEnCurso",
-        "VisitaBloqueada",
         "VisitaCerrada",
         "AvisoConfianzaPreparado",
         "OpinionRespondida",

@@ -21,7 +21,7 @@ public sealed partial class Spec054SinDestinoArquitecturaTests
 {
     private static readonly string[] _specList =
     [
-        "SolicitudCreada", "CotizacionRechazada", "CotizacionRetirada", "VisitaConfirmada", "VisitaEnCurso", "VisitaBloqueada",
+        "SolicitudCreada", "CotizacionRechazada", "CotizacionRetirada", "VisitaConfirmada", "VisitaEnCurso",
         "VisitaCerrada", "AvisoConfianzaPreparado", "OpinionRespondida", "PeriodoDeOpinionCerrado",
     ];
 

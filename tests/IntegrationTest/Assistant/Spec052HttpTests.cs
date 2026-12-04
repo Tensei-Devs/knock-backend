@@ -209,7 +209,8 @@ public sealed class Spec052HttpTests
                 response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
                 var text = await response.Content.ReadAsStringAsync();
                 text.Should().Contain("errors");
-                text.Should().NotContain("5555");
+                // El valor enviado, no «5555» a secas: traceId y correlationId son hexadecimales al azar y pueden contener esos dígitos.
+                text.Should().NotContain("5555-1234").And.NotContain("secreto");
             }
         }
     }

@@ -71,6 +71,9 @@ internal sealed class ReportesStore(
                 new CreateIndexModel<BsonDocument>(
                     Builders<BsonDocument>.IndexKeys.Ascending(ReportRules.NotFinishedVisitField),
                     new CreateIndexOptions { Name = "visitaNoTerminadaId_1", Unique = true, Sparse = true }),
+                new CreateIndexModel<BsonDocument>(
+                    Builders<BsonDocument>.IndexKeys.Ascending(ReportRules.BlockedVisitField),
+                    new CreateIndexOptions { Name = "visitaBloqueadaId_1", Unique = true, Sparse = true }),
             ],
             cancellationToken);
 
@@ -134,17 +137,24 @@ internal sealed class ReportesStore(
 
         // Dentro de la instancia, las entregas de la misma visita se turnan (KeyedGate): varios upsert a la vez sobre el índice único `visitaNoTerminadaId_1` se bloqueaban entre sí en
         // documentdb-local (código 24 o 112) y respondían 500. Quien entra después encuentra el reporte y responde «ya existía». Entre instancias vale el índice único.
-        return KeyedGate.RunAsync(report.ReferenceId ?? string.Empty, () => OpenFromVisitSerializedAsync(report, cancellationToken), cancellationToken);
+        return KeyedGate.RunAsync(report.ReferenceId ?? string.Empty, () => OpenFromVisitSerializedAsync(report, ReportRules.NotFinishedVisitField, severity: null, cancellationToken), cancellationToken);
     }
 
-    private async Task<bool> OpenFromVisitSerializedAsync(NewReport report, CancellationToken cancellationToken)
+    /// <summary>Como <see cref="OpenFromVisitAsync"/> para una visita bloqueada (HU-038 CA3): un reporte por visita y con la gravedad de partida alta.</summary>
+    public Task<bool> OpenFromBlockedVisitAsync(NewReport report, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return KeyedGate.RunAsync(report.ReferenceId ?? string.Empty, () => OpenFromVisitSerializedAsync(report, ReportRules.BlockedVisitField, ReportRules.BlockedVisitSeverity, cancellationToken), cancellationToken);
+    }
+
+    private async Task<bool> OpenFromVisitSerializedAsync(NewReport report, string visitField, string? severity, CancellationToken cancellationToken)
     {
         var filters = Builders<BsonDocument>.Filter;
         try
         {
             var result = await Reports.UpdateOneAsync(
-                filters.Eq(ReportRules.NotFinishedVisitField, report.ReferenceId),
-                Builders<BsonDocument>.Update
+                filters.Eq(visitField, report.ReferenceId),
+                WithSeverity(Builders<BsonDocument>.Update
                     .SetOnInsert(_reporterField, report.ReporterId)
                     .SetOnInsert(_reportedField, report.ReportedId)
                     .SetOnInsert("referencia.tipo", report.ReferenceKind)
@@ -153,7 +163,7 @@ internal sealed class ReportesStore(
                     .SetOnInsert("descripcion", report.Text)
                     .SetOnInsert("evidencia", new BsonArray(report.Evidence))
                     .SetOnInsert(_stateField, "abierto")
-                    .SetOnInsert(_createdField, new BsonDateTime(report.CreatedAtUtc)),
+                    .SetOnInsert(_createdField, new BsonDateTime(report.CreatedAtUtc)), severity),
                 new UpdateOptions { IsUpsert = true },
                 cancellationToken);
             return result.UpsertedId is not null;
@@ -164,6 +174,9 @@ internal sealed class ReportesStore(
             return false;
         }
     }
+
+    private static UpdateDefinition<BsonDocument> WithSeverity(UpdateDefinition<BsonDocument> update, string? severity) =>
+        severity is null ? update : Builders<BsonDocument>.Update.Combine(update, Builders<BsonDocument>.Update.SetOnInsert("gravedad", severity));
 
     /// <summary>Los reportes hechos por quien llama, del más reciente al más antiguo (por <c>_id</c>). Pide uno de más para saber si hay otra página.</summary>
     public async Task<IReadOnlyList<StoredReport>> ListByReporterAsync(string reporterId, ObjectId? after, int take, CancellationToken cancellationToken)
