@@ -242,6 +242,23 @@ public sealed class Spec065SeguridadTests : IDisposable
         host.HeadersSeen.Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData("/hubs/chat", "text/event-stream")]
+    [InlineData("/api/v1/me/perfil", "text/plain")]
+    public async Task Un_Rechazo_Sin_Formato_Aceptado_Responde_401_No_500_CA_009_JWT(string path, string accept)
+    {
+        using var keys = Jwks();
+        await using var host = await Host.StartAsync(keys, []);
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(path, UriKind.Relative));
+        request.Headers.TryAddWithoutValidation("Accept", accept);
+
+        using var response = await host.Client.SendAsync(request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        response.Headers.WwwAuthenticate.ToString().Should().Be("Bearer");
+        host.HeadersSeen.Should().BeEmpty();
+    }
+
     [Fact]
     public async Task En_Enforce_Sin_Llaves_No_Se_Bloquea_A_Nadie_CA_065_13()
     {

@@ -1,5 +1,9 @@
 # Memoria — knock-backend
 
+## 2026-12-03 — KNOCK-288 · El chat respondía 500 al rechazar una conexión
+- En dev, 42 respuestas 500 en `/hubs/chat` en 24 h: con un `Accept` que no admite JSON no hay escritor de ProblemDetails y la escritura lanzaba. `ProblemResponses.WriteAsync` usa `TryWriteAsync`: conserva el 401/429/503 sin cuerpo.
+- A evitar: `IProblemDetailsService.WriteAsync` en rechazos que puede recibir un cliente de WebSocket o eventos.
+
 ## 2026-12-03 — KNOCK-288 · Un token mal formado respondía 500
 - En dev, `Authorization: Bearer a.b.c` daba 500 en la puerta de entrada (también por el hub). Se lee con `UnverifiedJwt.TryRead`, que devuelve nulo; responde 401.
 - A evitar: tratar `CanReadToken` como garantía de que `ReadJsonWebToken` no lanza.
