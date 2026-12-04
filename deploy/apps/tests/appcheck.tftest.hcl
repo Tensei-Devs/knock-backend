@@ -74,3 +74,29 @@ run "encendido_sin_datos_falla_CA_065_10" {
 
   expect_failures = [var.app_check_project_number, var.app_check_allowed_app_ids]
 }
+
+run "exigir_define_enforce_CA_065_10" {
+  command = plan
+
+  variables {
+    enable_app_check_observe  = true
+    enforce_app_check         = true
+    app_check_project_number  = "000000000001"
+    app_check_allowed_app_ids = ["1:000000000001:android:aaaaaaaaaaaaaaaa"]
+  }
+
+  assert {
+    condition     = local.services.gateway.env["AppCheck__Modo"] == "enforce"
+    error_message = "Con los dos interruptores la puerta de entrada recibe enforce."
+  }
+}
+
+run "exigir_sin_observar_falla_CA_065_10" {
+  command = plan
+
+  variables {
+    enforce_app_check = true
+  }
+
+  expect_failures = [var.enforce_app_check]
+}

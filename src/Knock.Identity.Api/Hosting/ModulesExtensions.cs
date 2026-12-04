@@ -15,6 +15,6 @@ namespace Knock.Identity.Api.Hosting;
 internal static class ModulesExtensions
 {
     /// <summary>Registra los módulos del servicio de Identidad.</summary>
-    public static IServiceCollection AddKnockModules(this IServiceCollection services) => services.AddSesionesModule().AddUsuariosModule().AddSafetyModule().AddAccountModule().AddAddressesModule().AddHomeAndCarModule().AddPanelModule().AddTrustModule().AddModerationModule().AddProcesosDeFondo();
+    public static IServiceCollection AddKnockModules(this IServiceCollection services, IConfiguration configuration) => services.AddIdentityTextModeration(configuration).AddSesionesModule().AddUsuariosModule().AddSafetyModule().AddAccountModule().AddAddressesModule().AddHomeAndCarModule().AddPanelModule().AddTrustModule().AddModerationModule().AddProcesosDeFondo();
 }
 // jscpd:ignore-end

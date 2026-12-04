@@ -4,6 +4,65 @@ Fecha: 2026-12-02 (noche). La rama `main` está en `8b363eb4` (#534) y está des
 
 Comprobado en vivo el 2-dic por la noche, sin sesión: `/health`, `/health/ready` y `/api/v1/oficios` responden 200 por el gateway y `/api/v1/me`, 401.
 
+## Índice de auditoría (punto de entrada)
+
+Una fila por pregunta del cuestionario del profesor, en su orden (`B01` a `B34`; las móviles `M01` a `M26` están en `docs/EVALUACION.md` de `knock-frontend`). El índice dice **dónde comprobar**; la respuesta con cifras está en las secciones de abajo. Comprueba siempre en el código y en el ambiente: una spec aprobada no demuestra que el control actúe. Lo que no actúa está en `docs/evaluacion/brechas-conocidas.md`.
+
+**Cómo medir lo que cambia** (anota SHA y fecha):
+
+| Dato | Comando |
+|---|---|
+| Cifras del repositorio (endpoints, pruebas estáticas, agentes, skills, memoria, réplicas por entorno) | `python docs/evaluacion/generar_evidencia.py --gh --sonar` → `docs/evaluacion/generado/cifras.md` |
+| Endpoints con su spec y sus pruebas | El mismo comando → `docs/evaluacion/generado/endpoints.md` |
+| Pruebas ejecutadas y cobertura | Última corrida verde: `gh run list -w ci-pr -s success -L 1`, `gh run view <id> --log` y el artefacto `api-reports` |
+| Trazabilidad de una spec | `python scripts/sdd_lint.py --trace <ID>` |
+| Excepciones de seguridad vigentes | `python scripts/ci/check_exceptions.py` y `security/exceptions.yaml` |
+| Mapa de código (módulos, tipos, dependencias) | `python scripts/codemap.py` → `docs/architecture/CODEMAP.md` |
+| Qué está desplegado y con cuántas réplicas | `az containerapp list -g rg-knock-dev --query "[].{app:name,imagen:properties.template.containers[0].image,min:properties.template.scale.minReplicas}" -o table` y `az containerapp replica list -g rg-knock-dev -n <app> -o table` |
+
+**Pruebas en local** (SDK de `global.json`; integración, seguridad y base de datos necesitan Docker): `dotnet test tests/<UnitTest|ArchitectureTest|SecurityTest|IntegrationTest|DatabaseTest|ContractTest>`. Las pruebas de sesión revocada usan además el emulador de Firebase Auth (`FIREBASE_AUTH_EMULATOR_HOST`, proyecto `demo-knock`). En CI son los trabajos `build-test`, `test-integration`, `test-database`, `sast`, `sca`, `secrets`, `iac`, `container`, `dast`, `openapi-diff` y `sbom` de `.github/workflows/ci-pr.yml`; el requerido es `gate`.
+
+**Interruptores** (`deploy/apps/variables.tf`; apagado, la función no actúa): `enable_content_safety`, `enable_azure_vision`, `enable_azure_openai`, `enable_curp_keyvault`, `enable_verification_storage`, `enable_export_storage`, `enable_oleadas`, `enable_push`, `enable_firebase_user_deletion`, `enable_app_check_observe`. Sus valores por ambiente están en `deploy/apps/envs/`. **Decisiones:** `docs/decisiones/ADR-001` a `ADR-008`.
+
+| ID | Pregunta | Spec | Código y evidencia | Cómo comprobarlo |
+|---|---|---|---|---|
+| <a id="b01"></a>B01 | Nube usada | 005, ADR-003, ADR-006 | `deploy/infra/`, `deploy/apps/main.tf`, `deploy/modules/` | `az resource list -g rg-knock-dev -o table` |
+| <a id="b02"></a>B02 | ¿Desplegado en la nube? | 005, 007 | `.github/workflows/ci-deploy.yml`, `docs/VERSIONES_DESPLEGADAS.md` | `curl https://<gateway>/health/ready`; `gh run list -w ci-deploy -L 3` |
+| <a id="b03"></a>B03 | Servicios fuera de Azure | ADR-004, 015, 037, 065 | `src/Knock.Identity.Api/Modules/Sesiones/`, `src/Knock.Gateway/Hosting/AppCheck/` | Firebase (Auth, Messaging, App Check) en la consola del proyecto; GitHub, SonarCloud y Jira |
+| <a id="b04"></a>B04 | Porcentaje de seguridad | 009 | Sección «Seguridad y flujo de trabajo»; `docs/QA_DEVSECOPS.md` | No hay norma que dé un porcentaje: comprobar control por control |
+| <a id="b05"></a>B05 | Controles y faltantes OWASP | 009, 035 | `docs/modelo-de-amenazas.md`, `docs/QA_DEVSECOPS.md` §4, `src/Knock.Hosting/Security/`, `src/Knock.Hosting/Http/InputGuard.cs` | `dotnet test tests/SecurityTest`; faltan DAST activo y WAF |
+| <a id="b06"></a>B06 | ¿Nivel bancario? | — | Sección «Decisiones, alcance, riesgos y pendientes» | Respuesta: no |
+| <a id="b07"></a>B07 | Vulnerabilidades críticas | 009 | `security/exceptions.yaml` | Resultados de `sast`, `sca`, `secrets`, `container` en la última corrida; alertas en GitHub |
+| <a id="b08"></a>B08 | Herramientas en CI | 007, 008 | `.github/workflows/ci-pr.yml`, `sonarcloud.yml` | `gh pr checks <n>` |
+| <a id="b09"></a>B09 | Herramientas en CD | 007 | `.github/workflows/ci-deploy.yml` | `gh run view <id> --log` de `ci-deploy` (Trivy, Dockle, cosign, SBOM, humo) |
+| <a id="b10"></a>B10 | Endpoints y sin spec | 002, 012 | `docs/openapi*.json`, `docs/endpoints.md` | `docs/evaluacion/generado/endpoints.md` |
+| <a id="b11"></a>B11 | Agentes de IA (desarrollo) | 019 | `.agents/agents/` (canónica) y sus reflejos | `cifras.md`; no confundir con la IA del producto |
+| <a id="b12"></a>B12 | Skills | 019 | `.agents/skills/` | `cifras.md` |
+| <a id="b13"></a>B13 | `Memoria.md` | 004 | `Memoria.md`, `docs/memoria/` | `python scripts/memoria.py --help` |
+| <a id="b14"></a>B14 | Pruebas unitarias | 008 | `tests/UnitTest/` | `dotnet test tests/UnitTest` |
+| <a id="b15"></a>B15 | Pruebas de seguridad | 008, 009 | `tests/SecurityTest/` | `dotnet test tests/SecurityTest` |
+| <a id="b16"></a>B16 | Pruebas de integración | 008 | `tests/IntegrationTest/` | `dotnet test tests/IntegrationTest` |
+| <a id="b17"></a>B17 | Endpoints sin cada tipo de prueba | 008 | `docs/evaluacion/generado/endpoints.md` (heurística de citas) | Regenerar y revisar las filas con «—» |
+| <a id="b18"></a>B18 | Otras pruebas | 008 | `tests/ArchitectureTest/`, `DatabaseTest/`, `ContractTest/`, `smoke/`, `perf/`, `MutationTest/` | Los k6 de `tests/perf/` y la mutación no bloquean |
+| <a id="b19"></a>B19 | Instancias en la nube | 006, 034 | `deploy/apps/envs/*.tfvars` | `az containerapp replica list` (el archivo no es el estado desplegado) |
+| <a id="b20"></a>B20 | Dónde hay caché | 010 | `CatalogCache`, `TechnicianReadCache`, `ProfileCache`, `PermisoCache`, ETag en `OficiosController`, `ZonasController` y `MeController` | Repetir un `GET /api/v1/oficios` con `If-None-Match` → 304 |
+| <a id="b21"></a>B21 | Redis | 003, 010 | `src/Knock.Hosting/Redis/`, `src/Knock.Hosting/RateLimiting/RedisRequestCounter.cs` | `az containerapp show -g rg-knock-dev -n <redis>` |
+| <a id="b22"></a>B22 | Cierre de sesión | 016, 018 | `LogoutController` (`POST /api/v1/auth/logout`) | Tras el logout, el mismo token responde 401 |
+| <a id="b23"></a>B23 | MCP | 019 | `.mcp.json`, `docs/mcp.md` | Lectura de los archivos; el producto no expone MCP |
+| <a id="b24"></a>B24 | Bases de datos | 003, ADR-002 | `db/`, `deploy/database/` | DocumentDB (API MongoDB) y Redis, ambas NoSQL |
+| <a id="b25"></a>B25 | Optimización en base de datos | 003, 010 | Índices en `db/*.js` (compuestos, únicos, parciales, TTL, `2dsphere`) | `dotnet test tests/DatabaseTest`; en dev, `getIndexes()` y `explain()` con una cuenta autorizada |
+| <a id="b26"></a>B26 | Balanceador | 006 | `deploy/modules/service/` (ingreso de Container Apps) | Reparte solo con dos o más réplicas: ver B19 |
+| <a id="b27"></a>B27 | IaC | 005, ADR-003 | `deploy/` | `terraform -chdir=deploy/apps test`; `terraform plan` |
+| <a id="b28"></a>B28 | SSL/TLS | 009, 035 | `src/Knock.Hosting/Security/SecurityHeadersMiddleware.cs` | `curl -sI https://<gateway>/health` (HSTS) y `curl -sI http://...` → 301 |
+| <a id="b29"></a>B29 | Monolito o microservicios | 001, ADR-001 | `src/Knock.Gateway/` (YARP), `src/Knock.{Identity,Market,Messaging}.Api/` | `dotnet test tests/ArchitectureTest` |
+| <a id="b30"></a>B30 | CDN de imágenes | 032, ADR-007 | `deploy/edge/` | **No desplegado:** la suscripción no admite Front Door |
+| <a id="b31"></a>B31 | Observabilidad | 011, 035 | `src/Knock.Hosting/Observability/`, `src/Knock.Hosting/Logging/` | Application Insights del ambiente: peticiones y correlación (`CorrelationIdMiddleware`) |
+| <a id="b32"></a>B32 | JWT con Redis | 016, 056 | `src/Knock.Gateway/Hosting/RevokedSessions.cs` | `dotnet test tests/SecurityTest` (sesión revocada); Redis guarda el `sid` cancelado, no el JWT |
+| <a id="b33"></a>B33 | Caché, límites, middleware, paginación, índices, serializador, compresión | 002, 010 | `RateLimitingExtensions`, `GatewayRateLimits`, `*JsonSerializerContext`, `JsonCompressionMiddleware`, `docs/rate-limit-matrix.md`, `docs/MIDDLEWARES.md` | `curl -H "Accept-Encoding: gzip, br"` a una lista; 429 al pasar el límite |
+| <a id="b34"></a>B34 | Versionamiento | 012 | Rutas `/api/v1`, etiqueta `puntos-*` por PR, `docs/VERSIONAMIENTO.md`, `docs/VERSIONES_DESPLEGADAS.md` | `git tag -l`; `gh pr view <n> --json labels` |
+
+**IA del producto** (distinta de la de desarrollo): asistente (specs 024 y 052, `src/Knock.Market.Api/Modules/Assistant/`), sugerencia de oficio por foto (spec 067, Azure AI Vision) y moderación (spec 031, Content Safety y `lista-local.es-MX.txt`). No se entrena un modelo propio.
+
 ## Despliegue y comprobaciones del 2 de diciembre
 
 | Qué | Estado |
@@ -26,8 +85,8 @@ Comprobado en vivo el 2-dic por la noche, sin sesión: `/health`, `/health/ready
 | ¿Está desplegado? | Sí, en el ambiente dev: Mercado con `8b363eb4`; gateway, Identity y Messaging con `dc6f0b23`, sin cambios de código entre ambos. | `.github/workflows/ci-deploy.yml`, `docs/VERSIONES_DESPLEGADAS.md` |
 | Servicios externos fuera de Azure | Firebase Authentication (acceso por celular), Firebase Cloud Messaging (avisos push) y Firebase App Check (modo de observación) de Google; Google Play para la distribución; GitHub para el repositorio y el CI, Jira para la gestión y SonarCloud para el análisis. | `src/`, `deploy/apps/main.tf` |
 | Arquitectura | Microservicios: tres servicios (Identity, Messaging y Market) detrás de un API Gateway con YARP; cada servicio tiene su propia base de datos. | `src/`, `specs/001` |
-| Instancias | Dev: máximo 1 réplica por aplicación; Redis fija en 1. El perfil de evaluación define 2 réplicas por servicio y **no está aplicado**. | `deploy/apps/envs/`, `deploy/apps/main.tf` |
-| Load balancer | El ingreso integrado de Container Apps reparte entre réplicas; no hay un balanceador aparte y con una sola réplica no hay reparto. | `deploy/modules/service/` |
+| Instancias | Consultado en vivo el 3-dic: gateway, Identity y Market con 2 réplicas; Messaging con 1; Redis fija en 1. Puede cambiar: comprobar con `az containerapp replica list`. | `deploy/apps/envs/`, `deploy/apps/main.tf` |
+| Load balancer | El ingreso integrado de Container Apps reparte entre réplicas; no hay un balanceador aparte y con una sola réplica no hay reparto. Que el chat entregue entre dos instancias de Messaging no se ha comprobado en vivo. | `deploy/modules/service/` |
 | IaC | Terraform (`deploy/infra`, `deploy/database`, `deploy/apps`, `deploy/edge` y `deploy/modules`). Crear la infraestructura y desplegar son pasos separados; eliminar lo desplegado y la infraestructura se hace con `terraform destroy` según los pasos documentados, sin un flujo automático ni una ejecución registrada. El pipeline no ejecuta `terraform apply`. | `deploy/README.md`, `.github/workflows/ci-deploy.yml` |
 | SSL/TLS | HTTPS termina en el ingreso de Container Apps y HTTP responde 301 a HTTPS. El gateway envía `Strict-Transport-Security` (comprobado el 2-dic). Dev corre como `Development`; Redis va sin TLS en la red interna. | `src/Knock.Hosting/Security/`, `deploy/apps/variables.tf` |
 | CDN de imágenes | **Requisito escrito no cumplido: no hay CDN desplegado.** El módulo de Front Door existe, pero la suscripción lo rechazó. | `docs/memoria/2026-11-21-KNOCK-296-cdn-no-desplegado.md` |
@@ -56,13 +115,13 @@ Comprobado en vivo el 2-dic por la noche, sin sesión: `/health`, `/health/ready
 
 | Pregunta | Respuesta | Dónde se comprueba |
 |---|---|---|
-| Herramientas en CI | Gitleaks, Semgrep, Checkov, Trivy, Dockle, ZAP baseline, OSV-Scanner, auditoría de paquetes NuGet, revisión de dependencias, oasdiff, jscpd, actionlint, SBOM CycloneDX y Stryker (informativo). El único check requerido en `main` es `gate`; `sprint-05`, `develop` y `release` **no tienen reglas**. | `.github/workflows/` |
+| Herramientas en CI | Gitleaks, Semgrep, Checkov, Trivy, Dockle, ZAP baseline, OSV-Scanner, auditoría de paquetes NuGet, revisión de dependencias, oasdiff, jscpd, actionlint, SBOM CycloneDX y Stryker (informativo). El trabajo que resume el CI es `gate`. El 3-dic por la noche los rulesets `proteger-main` y `proteger-integracion` se desactivaron temporalmente por decisión del Tech Lead para integrar el cierre: comprobar con `gh api repos/Tensei-Devs/knock-backend/rulesets`. | `.github/workflows/` |
 | Herramientas en CD | Al pasar el CI de `main`: acceso OIDC sin secretos guardados, detección de lo que cambió frente a la imagen viva, Trivy, Dockle, imágenes etiquetadas con el SHA, firma sin llave, atestación de SBOM, verificación de la firma antes de desplegar, actualización de Container Apps y pruebas de humo, con reversión manual. La primera firma real fue la corrida 47034689872 y cubrió solo la imagen de Mercado. | `.github/workflows/ci-deploy.yml` |
 | CodeQL | **No se usa.** La configuración por omisión de GitHub no está activada y los análisis de code scanning revisados (los 100 más recientes) son todos de Semgrep. Fue una decisión del equipo (KNOCK-64). `codeql-action` aparece en el CI solo para subir el resultado de Semgrep. | `docs/QA_DEVSECOPS.md` §3.1, `.github/workflows/ci-pr.yml` |
 | SonarCloud | Analiza `main`. Análisis de `8b363eb4` (2-dic; API pública): seguridad **A**, fiabilidad **A**, mantenibilidad **A**, cobertura **89.9 %** (no llega a 90 % por una décima), duplicación **0.8 %**, 4 hallazgos, hotspots 100 % revisados y Quality Gate **superado**. | `.github/workflows/sonarcloud.yml` |
 | Ajustes de GitHub | Secret scanning, push protection, actualizaciones de seguridad de Dependabot y reporte privado de vulnerabilidades activos (consultado el 30-nov). El 2-dic no hay alertas de Dependabot abiertas y hay 1 de code scanning. | Ajustes del repositorio, `.github/dependabot.yml` |
-| Porcentaje de seguridad | No existe una norma que dé un porcentaje. Nuestra matriz de 52 controles tomados de OWASP ASVS y MASVS (backend y móvil juntos) da **76 % comprobado** (39.5 de 52) el 2-dic por la noche; era 62 % el 27-nov. Parte de lo que falta depende de activar y probar controles ya construidos y no lo contamos. **Estimación sobre una lista corta del backend:** 19 de 21 controles (cerca del 90 %). | Fila siguiente |
-| Controles de la estimación | **Presentes (19):** SAST, DAST pasivo, escaneo de secretos en CI, Key Vault, análisis de dependencias, escaneo de contenedores, escaneo de IaC, validación de entradas, JWT con revocación, autorización por recurso, límite de peticiones, TLS, encabezados, redacción de registros, `main` protegida, secret scanning, push protection, actualizaciones de seguridad y firma de imágenes (primera corrida, solo Mercado). **Faltan (2):** DAST activo y WAF. | `.github/`, `src/`, `deploy/` |
+| Porcentaje de seguridad | No existe una norma que dé un porcentaje. Nuestra matriz de 52 controles tomados de OWASP ASVS y MASVS (backend y móvil juntos) da **76 % comprobado** (39.5 de 52) el 2-dic por la noche; era 62 % el 27-nov. Parte de lo que falta depende de activar y probar controles ya construidos y no lo contamos. **Estimación sobre una lista corta del backend:** 18 de 21 controles (cerca del 86 %) mientras `main` esté sin protección. | Fila siguiente |
+| Controles de la estimación | **Presentes (18):** SAST, DAST pasivo, escaneo de secretos en CI, Key Vault, análisis de dependencias, escaneo de contenedores, escaneo de IaC, validación de entradas, JWT con revocación, autorización por recurso, límite de peticiones, TLS, encabezados, redacción de registros, secret scanning, push protection, actualizaciones de seguridad y firma de imágenes (primera corrida, solo Mercado). **Faltan (3):** DAST activo, WAF y la protección de `main` (rulesets desactivados temporalmente el 3-dic; al reactivarlos vuelve a contar). | `.github/`, `src/`, `deploy/` |
 | DAST | ZAP baseline **pasivo** contra la pila local del CI, en dos pasadas: 3 URL sin sesión y 86 con rutas con y sin sesión de prueba; 0 fallos y 0 avisos, con 1 regla ignorada por una excepción registrada (corrida 46915819312). No hay escaneo activo, ni contra la nube, ni prueba de penetración. | `security/exceptions.yaml`, `security/zap-rules.tsv` |
 | OWASP | Hay modelo de amenazas, una tabla de OWASP API Security Top 10 con control y prueba, y una prueba de arquitectura que exige que cada ruta declare su autorización. No equivale a una auditoría externa. | `docs/modelo-de-amenazas.md`, `docs/QA_DEVSECOPS.md` §4 |
 | ¿Nivel bancario o fintech? | **No.** No hay prueba de penetración, WAF, DAST activo, copias de seguridad automáticas ni restauración probada sobre un respaldo del entorno (solo con datos sintéticos), y la base de datos tiene acceso de red público. | `docs/modelo-de-amenazas.md` |
@@ -148,7 +207,7 @@ Cobertura combinada del CI: **76.6 % de líneas y 66.9 % de ramas** (mínimos: 6
 - Repetir en teléfono el recorrido de 28 pasos con el backend desplegado, y la suite de integración.
 - Activar y validar App Check y los demás controles del teléfono.
 - Publicar los textos legales y de la app actualizados, el rediseño del panel y el paquete definitivo de la aplicación.
-- Reglas de protección obligatoria de las ramas.
+- Activar los rulesets de protección de las ramas.
 - Copias de seguridad automáticas y restauración probada sobre un respaldo del entorno.
 - Dos instancias por servicio, el paso de eliminación del despliegue como ejecución registrada y la tabla de versionamiento por escrito.
 - Publicación en producción en Google Play (solicitud enviada).

@@ -4,6 +4,8 @@ Knock conecta a personas con técnicos de confianza (mecánica, plomería, elect
 
 Este repositorio se construye con **Spec Driven Development (SDD)**. En esta etapa contiene solo la base metodológica y las specs de arquitectura, estructura e infraestructura; todavía no hay código y las tareas no se han ejecutado.
 
+**Auditoría del proyecto:** empieza en el [índice de auditoría](docs/EVALUACION.md#índice-de-auditoría-punto-de-entrada) (una fila por pregunta del cuestionario, con código, pruebas y comandos).
+
 ## Contenido
 - `constitution.md`: reglas no negociables del proyecto.
 - `AGENTS.md`: manual para agentes de IA y personas.

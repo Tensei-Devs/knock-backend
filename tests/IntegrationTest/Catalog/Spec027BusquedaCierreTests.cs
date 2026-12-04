@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
+using Knock.Contracts.Moderation;
 using Knock.IntegrationTest.Requests;
 using Knock.IntegrationTest.Support;
 using MarketApi::Knock.Market.Api.Modules.Catalog.Data;
@@ -158,7 +159,7 @@ public sealed class Spec027BusquedaCierreTests
     [Fact]
     public async Task Un_Tecnico_Registrado_Por_La_Api_Se_Encuentra_Por_Su_Nombre_Y_Al_Cambiarlo_CA_027_04()
     {
-        using var factory = await MarketApiFactory.CreateAsync();
+        using var factory = await MarketApiFactory.CreateAsync(configureServices: services => services.AddSingleton<IContentModerator>(new FakeModerator()));
         var colonia = await SeedAsync(factory);
         // El alta de técnico lee el nombre y el código postal de la colonia; la semilla de la búsqueda no los necesita.
         await factory.Database.GetCollection<BsonDocument>("colonias")

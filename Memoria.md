@@ -1,5 +1,25 @@
 # Memoria — knock-backend
 
+## 2026-12-03 — KNOCK-288 · El chat respondía 500 al rechazar una conexión
+- En dev, 42 respuestas 500 en `/hubs/chat` en 24 h: con un `Accept` que no admite JSON no hay escritor de ProblemDetails y la escritura lanzaba. `ProblemResponses.WriteAsync` usa `TryWriteAsync`: conserva el 401/429/503 sin cuerpo.
+- A evitar: `IProblemDetailsService.WriteAsync` en rechazos que puede recibir un cliente de WebSocket o eventos.
+
+## 2026-12-03 — KNOCK-288 · Un token mal formado respondía 500
+- En dev, `Authorization: Bearer a.b.c` daba 500 en la puerta de entrada (también por el hub). Se lee con `UnverifiedJwt.TryRead`, que devuelve nulo; responde 401.
+- A evitar: tratar `CanReadToken` como garantía de que `ReadJsonWebToken` no lanza.
+
+## 2026-12-03 — KNOCK-288 · App Check: exigencia apagada por configuración (spec 065)
+- Se agregó `AppCheck:Modo=enforce` (403 `app_check_required`; sin llaves, pasa) y la variable `enforce_app_check`, apagada. Enmienda pendiente de firma.
+- Medido en dev: los «ausente» incluyen paquetes publicados antes de compilar con `APP_CHECK=true` (3-dic 09:06 UTC) y siguieron llegando junto a los válidos. A evitar: encender la exigencia sin identificar antes qué clientes siguen sin enviar el token.
+
+## 2026-12-03 — KNOCK-288 · Moderación en Identidad (spec 031)
+- Identidad solo registraba el moderador de respaldo: todo reporte con descripción respondía 503. Ahora usa el código compartido (como Mensajería) y el nombre de la cuenta se compara con la lista local. Nota de enmienda pendiente de firma.
+- A evitar: dar por conectada una dependencia porque existe el `TryAdd` de respaldo; comprobar qué implementación queda registrada. El código enlazado necesita también su `COPY` en el Dockerfile.
+
+## 2026-12-03 — KNOCK-288 · Moderación del texto del perfil del técnico (spec 031)
+- Registro y edición del perfil, servicios y solicitud de oficio nuevo pasan por el moderador antes de guardar; antes se aceptaban groserías en el título de un servicio. Nota de enmienda de la spec 031 pendiente de firma. Falta el nombre de la cuenta (Identidad).
+- A evitar: agregar un campo de texto público sin llamar a `EnsureAllowedAsync`.
+
 ## 2026-11-30 — KNOCK-266 · Cuota del reintento de Back 067
 - Antes del segundo envío a Vision se reserva otro cupo atómico con el mismo presupuesto de tiempo. Con un cupo disponible, el primer 503 consume ese cupo y activa el respaldo con motivo `limit`. Con dos, se permite el segundo envío. La prueba usa un proveedor simulado.
 

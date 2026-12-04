@@ -59,11 +59,14 @@ internal sealed class SecurityMarketFactory(IReadOnlyDictionary<string, string?>
 
     public RecordingNeighborhoodLocator Locator { get; } = new();
 
+    /// <summary>Servicios que la prueba sustituye en el host.</summary>
+    public Action<IServiceCollection>? ExtraServices { get; private init; }
+
     public IMongoDatabase Database => Services.GetRequiredService<IMongoClient>().GetDatabase(settings["Mongo:Databases:Catalog"]!);
 
     public IMongoCollection<BsonDocument> Oficios => Database.GetCollection<BsonDocument>(CatalogStore.OficiosCollection);
 
-    public static async Task<SecurityMarketFactory> CreateAsync(IReadOnlyDictionary<string, string?>? overrides = null, string environment = "Production")
+    public static async Task<SecurityMarketFactory> CreateAsync(IReadOnlyDictionary<string, string?>? overrides = null, string environment = "Production", Action<IServiceCollection>? configureServices = null)
     {
         SecurityHostConfiguration.ClearFirebaseEmulatorHost();
         var mongo = await DocumentDbFixture.SharedAsync();
@@ -90,7 +93,7 @@ internal sealed class SecurityMarketFactory(IReadOnlyDictionary<string, string?>
             values[key] = value;
         }
 
-        var factory = new SecurityMarketFactory(values, environment);
+        var factory = new SecurityMarketFactory(values, environment) { ExtraServices = configureServices };
         await factory.Services.GetRequiredService<CatalogStore>().EnsureIndexesAsync(CancellationToken.None);
         return factory;
     }
@@ -131,6 +134,7 @@ internal sealed class SecurityMarketFactory(IReadOnlyDictionary<string, string?>
         {
             services.AddSingleton<Microsoft.AspNetCore.Hosting.IStartupFilter>(new RemoteIpStartupFilter());
             services.AddSingleton<INeighborhoodLocator>(Locator);
+            ExtraServices?.Invoke(services);
         });
     }
 }

@@ -186,6 +186,87 @@ def markdown(data: dict) -> str:
     return "\n".join(lines)
 
 
+def sources(folder: str) -> dict[str, str]:
+    base = ROOT / folder
+    return {p.relative_to(ROOT).as_posix(): read(p) for p in base.rglob("*.cs") if "obj" not in p.parts and "bin" not in p.parts} if base.is_dir() else {}
+
+
+def literals(text: str) -> list[str]:
+    """Cadenas del archivo, con las constantes propias sustituidas en las interpoladas (las rutas suelen armarse por partes)."""
+    constants = dict(re.findall(r'(?:const|static readonly)\s+string\s+(\w+)\s*=\s*"([^"\n]*)"', text))
+    found = []
+    for value in re.findall(r'"((?:[^"\\\n]|\\.)*)"', text):
+        for _ in range(3):
+            value = re.sub(r"\{(\w+)\}", lambda m: constants.get(m.group(1), m.group(0)), value)
+        found.append(value)
+    return found
+
+
+def route_pattern(path: str) -> re.Pattern[str]:
+    parts = []
+    for part in path.replace("/api/v{version}", "/api/v1").strip("/").split("/"):
+        parts.append(r"(?:\{[^/]*\}|<[^/]*>|:\w+|[^/?\s`|]+)" if part.startswith("{") else re.escape(part))
+    return re.compile("/" + "/".join(parts) + r"(?![\w/-])")
+
+
+def controller_types(code: str) -> set[str]:
+    names = set(re.findall(r"class\s+(\w+Controller)\b", code))
+    for params in re.findall(r"class\s+\w+Controller\s*\(([^)]*)\)", code, re.S):
+        names.update(re.findall(r"\b(I?[A-Z]\w+(?:Service|Store|Cache|Policy|Reader|Query|Handler))\b", params))
+    return names
+
+
+def endpoint_inventory() -> list[dict]:
+    """Una fila por operación de los contratos por servicio. Es una HEURÍSTICA de citas, no una medida de cobertura."""
+    suites = {kind: {path: "\n".join(literals(text)) for path, text in sources(f"tests/{kind}").items()} for kind in ("IntegrationTest", "SecurityTest", "ContractTest")}
+    unit = sources("tests/UnitTest")
+    controllers = {Path(path).stem: text for path, text in sources("src").items() if path.endswith("Controller.cs")}
+    specs_text = {p.parent.name: read(p) for p in sorted((ROOT / "specs").glob("*/spec.md"))}
+    rows = []
+    for file, service in (("openapi.identity.v1.json", "identity"), ("openapi.messaging.v1.json", "messaging"), ("openapi.v1.json", "market")):
+        for path, item in sorted(json.loads(read(ROOT / "docs" / file)).get("paths", {}).items()):
+            for method, operation in item.items():
+                if method.lower() not in METHODS or path == "/health":
+                    continue
+                pattern = route_pattern(path)
+                short = re.compile(route_pattern(path).pattern.replace("/api/v1", "(?<![\w-])", 1)) if path.startswith("/api/v{version}/") else pattern
+                tag = (operation.get("tags") or [""])[0]
+                types = controller_types(controllers.get(f"{tag}Controller", ""))
+                row = {
+                    "servicio": service, "metodo": method.upper(), "ruta": path.replace("{version}", "1"),
+                    "tipo": "interna" if "/interno/" in path else "panel" if "/admin/" in path or "/panel/" in path else "app o pública",
+                    "controlador": f"{tag}Controller",
+                    "specs": sorted({name.split("-")[0] for name, text in specs_text.items() if pattern.search(text.replace("/api/v{version}", "/api/v1")) or short.search(text)}),
+                    "unitarias": sorted(Path(p).stem for p, text in unit.items() if any(re.search(rf"\b{t}\b", text) for t in types)),
+                }
+                for kind, files in suites.items():
+                    row[kind] = sorted(Path(p).stem for p, text in files.items() if pattern.search(text))
+                rows.append(row)
+    return rows
+
+
+def inventory_markdown(data: dict, rows: list[dict]) -> str:
+    def cell(names: list[str]) -> str:
+        return "—" if not names else f"{names[0]} (+{len(names) - 1})" if len(names) > 1 else names[0]
+
+    lines = [
+        "# Inventario de endpoints y sus pruebas", "",
+        f"Generado el {data['fecha']} sobre `{data['sha']}`. **No lo edites:** `python docs/evaluacion/generar_evidencia.py`.", "",
+        "Fuente: `docs/openapi.*.v1.json` (sin `/health`; el hub `/hubs/chat` y las rutas del gateway no están en los contratos).", "",
+        "Es una **heurística de citas**: «integración», «seguridad» y «contrato» son archivos de prueba que contienen la ruta (sin distinguir el método HTTP); "
+        "«unitarias», archivos que nombran el controlador o un servicio de su constructor. «—» significa que no se encontró cita, no que la función no funcione. "
+        "Un número `(+N)` indica más archivos: están en `cifras.json`.", "",
+        "## Resumen", "", "| Grupo | Operaciones | Sin spec | Sin unitarias | Sin integración | Sin seguridad |", "|---|---|---|---|---|---|",
+    ]
+    for kind in ("app o pública", "panel", "interna"):
+        group = [r for r in rows if r["tipo"] == kind]
+        lines.append(f"| {kind} | {len(group)} | " + " | ".join(str(sum(1 for r in group if not r[k])) for k in ("specs", "unitarias", "IntegrationTest", "SecurityTest")) + " |")
+    lines += ["", "## Detalle", "", "| Servicio | Operación | Tipo | Spec | Unitarias | Integración | Seguridad | Contrato |", "|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        lines.append(f"| {r['servicio']} | `{r['metodo']} {r['ruta']}` | {r['tipo']} | {', '.join(r['specs']) or '—'} | " + " | ".join(cell(r[k]) for k in ("unitarias", "IntegrationTest", "SecurityTest", "ContractTest")) + " |")
+    return "\n".join(lines) + "\n"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--gh", action="store_true")
@@ -207,7 +288,10 @@ def main() -> int:
         data["github"] = github()
     if args.sonar:
         data["sonarcloud"] = sonar(args.sonar_project)
+    rows = endpoint_inventory()
+    data["inventario_endpoints"] = rows
     OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "endpoints.md").write_text(inventory_markdown(data, rows), encoding="utf-8", newline="\n")
     (OUT / "cifras.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     (OUT / "cifras.md").write_text(markdown(data), encoding="utf-8", newline="\n")
     print(f"Escrito {OUT.relative_to(ROOT)}/cifras.json y cifras.md ({data['endpoints']['total']} operaciones)")

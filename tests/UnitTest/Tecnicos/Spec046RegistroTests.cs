@@ -221,7 +221,7 @@ public sealed class Spec046RegistroTests
         {
             Cipher = NewCipher();
             Service = new TechnicianRegistrationService(Store, new FakeCatalog(), new FakeCenters(), Cipher,
-                new FixedClock(new DateTimeOffset(2026, 11, 17, 18, 0, 0, TimeSpan.Zero)));
+                new FixedClock(new DateTimeOffset(2026, 11, 17, 18, 0, 0, TimeSpan.Zero)), new FixedModerator());
         }
 
         public FakeStore Store { get; } = new();

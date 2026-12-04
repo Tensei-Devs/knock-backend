@@ -36,7 +36,7 @@ locals {
   kv           = { redis = "redis-password", redis_cs = "redis-connection-string" }
   redis_secret = { ConnectionStrings__KnockRedis = local.kv.redis_cs }
 
-  # Moderación con Content Safety (spec 031): solo con `enable_content_safety`; apagado no se define nada y Market y Mensajería se comportan como hoy. La credencial es la identidad administrada (rol abajo).
+  # Moderación con Content Safety (spec 031): solo con `enable_content_safety`; apagado no se define nada y Market, Mensajería e Identidad se comportan como hoy. La credencial es la identidad administrada (rol abajo).
   content_safety_env = var.enable_content_safety ? {
     Moderacion__Habilitado              = "true"
     Moderacion__ContentSafety__Endpoint = local.infra.content_safety_endpoint
@@ -61,10 +61,10 @@ locals {
     Verificacion__Blob__CuentaUrl  = trimsuffix(local.infra.storage_account_blob_endpoint, "/")
   } : {}
 
-  # App Check en observación (spec 065, R-12): solo con `enable_app_check_observe`; apagado no se define nada y rige `off`. Nunca otro modo.
+  # App Check (spec 065, R-12 y R-14): solo con `enable_app_check_observe`; apagado no se define nada y rige `off`. `enforce` solo con `enforce_app_check`, apagado por omisión.
   app_check_env = var.enable_app_check_observe ? merge(
     {
-      AppCheck__Modo             = "observe"
+      AppCheck__Modo             = var.enforce_app_check ? "enforce" : "observe"
       AppCheck__NumeroDeProyecto = var.app_check_project_number
     },
     { for i, id in var.app_check_allowed_app_ids : "AppCheck__AppsPermitidas__${i}" => id }
@@ -139,7 +139,7 @@ locals {
         Verificacion__KeyVault__KekVersion = var.curp_kek_version
         # Entrega de la bandeja de salida a Mensajería (spec 037 R-11 y spec 043 R-23): dirección interna del servicio; la clave va en `secret_env`.
         Services__Messaging__BaseUrl = local.cluster_address.messaging
-      }, local.verification_storage_env)
+      }, local.verification_storage_env, local.content_safety_env)
       secret_env = merge(local.redis_secret, local.firebase_user_deletion_secret, {
         ConnectionStrings__KnockMongo                = "mongo-identity"
         Jwt__SigningKey                              = "jwt-signing-key"
@@ -354,6 +354,14 @@ resource "azurerm_role_assignment" "messaging_content_safety" {
   scope                = local.infra.content_safety_id
   role_definition_name = "Cognitive Services User"
   principal_id         = module.service["messaging"].identity_principal_id
+}
+
+# Identidad modera los reportes con el mismo recurso y su propia identidad (spec 031): mismo rol, alcance e interruptor.
+resource "azurerm_role_assignment" "identity_content_safety" {
+  count                = var.enable_content_safety ? 1 : 0
+  scope                = local.infra.content_safety_id
+  role_definition_name = "Cognitive Services User"
+  principal_id         = module.service["identity"].identity_principal_id
 }
 
 # Mercado llama a Azure AI Vision con su identidad administrada (spec 067): `Cognitive Services User` solo sobre ese recurso y solo con el interruptor encendido.

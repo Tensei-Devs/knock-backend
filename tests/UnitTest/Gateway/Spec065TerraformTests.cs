@@ -24,8 +24,10 @@ public sealed class Spec065TerraformTests
         Regex.IsMatch(variables, "variable \"enable_app_check_observe\" \\{[^}]*?type\\s*=\\s*bool\\s+default\\s*=\\s*false", RegexOptions.None, limit)
             .Should().BeTrue();
         variables.Should().Contain("variable \"app_check_project_number\"").And.Contain("variable \"app_check_allowed_app_ids\"");
-        Regex.Matches(main, "AppCheck__Modo\\s*=\\s*\"(\\w+)\"", RegexOptions.None, limit)
-            .Select(match => match.Groups[1].Value).Should().Equal("observe");
+        // R-14: el único valor además de observe es enforce, y solo con su propio interruptor (apagado por omisión).
+        Regex.Matches(main, "AppCheck__Modo\\s*=\\s*var\\.enforce_app_check \\? \"(\\w+)\" : \"(\\w+)\"", RegexOptions.None, limit)
+            .Select(match => match.Groups[1].Value + "," + match.Groups[2].Value).Should().Equal("enforce,observe");
+        Regex.IsMatch(variables, "variable \"enforce_app_check\" \\{[^}]*?type\\s*=\\s*bool\\s+default\\s*=\\s*false", RegexOptions.None, limit).Should().BeTrue();
         main.Should().Contain("app_check_env = var.enable_app_check_observe ? ");
     }
 }

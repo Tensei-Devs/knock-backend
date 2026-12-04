@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Knock.Market.Api.Common.Errors;
+using Knock.Market.Api.Common.Moderation;
 using Knock.Market.Api.Hosting;
 using Knock.Market.Api.Modules.Tecnicos.Domain;
 using Knock.Market.Api.Modules.Tecnicos.Dtos;
@@ -15,6 +16,7 @@ namespace Knock.Market.Api.Modules.Tecnicos.Controllers.V1;
 /// Nunca se cachea en el cliente (<c>Cache-Control: private, no-store</c>).
 /// </summary>
 [ApiController]
+[TextModerationProblems]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/tecnicos")]
 [Authorize]
@@ -49,6 +51,7 @@ internal sealed class ServiciosController(ServiceService service, TechnicianBloc
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status413PayloadTooLarge, _problemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, _problemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, _problemJson)]
     public async Task<IActionResult> Create([FromBody] CreateServiceBody body, CancellationToken cancellationToken)
     {
         var outcome = await service.CreateAsync(Subject(), body, cancellationToken);
@@ -67,6 +70,7 @@ internal sealed class ServiciosController(ServiceService service, TechnicianBloc
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status413PayloadTooLarge, _problemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, _problemJson)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, _problemJson)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, _problemJson)]
     public async Task<IActionResult> Update([FromRoute] ServiceRoute route, [FromBody] UpdateServiceBody body, CancellationToken cancellationToken)
     {
         var outcome = await service.UpdateAsync(Subject(), route.Id!, body, cancellationToken);

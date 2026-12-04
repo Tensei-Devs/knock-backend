@@ -62,3 +62,30 @@ run "encendido_configura_el_chat_CA_031_13" {
     error_message = "Mensajería necesita el rol Cognitive Services User solo sobre el recurso."
   }
 }
+
+run "encendido_configura_los_reportes_de_identidad_CA_031_13" {
+  command = plan
+
+  variables {
+    enable_content_safety = true
+  }
+
+  assert {
+    condition     = local.services.identity.env["Moderacion__Habilitado"] == "true" && local.services.identity.env["Moderacion__ContentSafety__Endpoint"] == "https://cs.example.invalid/"
+    error_message = "Con el interruptor encendido Identidad recibe Habilitado y el punto de conexión."
+  }
+
+  assert {
+    condition     = length(azurerm_role_assignment.identity_content_safety) == 1 && azurerm_role_assignment.identity_content_safety[0].role_definition_name == "Cognitive Services User"
+    error_message = "Identidad necesita el rol Cognitive Services User solo sobre el recurso."
+  }
+}
+
+run "apagado_no_configura_identidad_CA_031_13" {
+  command = plan
+
+  assert {
+    condition     = length(azurerm_role_assignment.identity_content_safety) == 0 && length([for k, v in local.services.identity.env : k if startswith(k, "Moderacion__")]) == 0
+    error_message = "Con el interruptor apagado Identidad no recibe moderación ni rol."
+  }
+}

@@ -166,8 +166,6 @@ internal sealed class PanelTokenMiddleware(RequestDelegate next, GatewayPanelSet
             return null;
         }
 
-        var token = header[prefix.Length..].Trim();
-        var handler = new JsonWebTokenHandler();
-        return handler.CanReadToken(token) ? handler.ReadJsonWebToken(token) : null;
+        return UnverifiedJwt.TryRead(header[prefix.Length..].Trim());
     }
 }

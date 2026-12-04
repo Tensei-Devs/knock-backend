@@ -1,3 +1,5 @@
+using Knock.Contracts.Moderation;
+using Knock.Market.Api.Common.Moderation;
 using Knock.Market.Api.Modules.Catalog;
 using Knock.Market.Api.Modules.Tecnicos.Data;
 using Knock.Market.Api.Modules.Tecnicos.Dtos;
@@ -26,7 +28,7 @@ internal sealed record ServiceOutcome(ServiceStatus Status, TechnicianService? S
 /// Servicios y precios de referencia del técnico (spec 047, SRV-01 a SRV-04). La persona es siempre la del <c>sub</c> del token (R-18); un servicio ajeno responde como inexistente (R-15). El oficio
 /// debe estar activo en el catálogo y entre los del técnico (R-13). No toca MongoDB: pasa por <see cref="IServiceStore"/>.
 /// </summary>
-internal sealed class ServiceService(IServiceStore store, ICatalogApi catalog, IMemoryCache cache)
+internal sealed class ServiceService(IServiceStore store, ICatalogApi catalog, IMemoryCache cache, IContentModerator moderator)
 {
     /// <summary>Vida de la lista de servicios en la caché de la réplica (R-04 y R-16).</summary>
     public static readonly TimeSpan CacheLifetime = TimeSpan.FromMinutes(1);
@@ -67,6 +69,7 @@ internal sealed class ServiceService(IServiceStore store, ICatalogApi catalog, I
             return new ServiceOutcome(ServiceStatus.TradeInvalid);
         }
 
+        await moderator.EnsureAllowedAsync(cancellationToken, body.Nombre, body.Detalle);
         var (status, service) = await store.CreateAsync(own.Id, body.Nombre!.Trim(), body.Detalle?.Trim(), body.PrecioReferencia!.Value, body.Oficio!, cancellationToken);
         if (status != ServiceCreateStatus.Created)
         {
@@ -90,6 +93,7 @@ internal sealed class ServiceService(IServiceStore store, ICatalogApi catalog, I
             return new ServiceOutcome(ServiceStatus.TradeInvalid);
         }
 
+        await moderator.EnsureAllowedAsync(cancellationToken, body.Nombre, body.Detalle);
         var service = await store.UpdateAsync(own.Id, ObjectId.Parse(serviceId), body.Nombre?.Trim(), body.Detalle?.Trim(), body.PrecioReferencia, body.Oficio, cancellationToken);
         if (service is null)
         {
