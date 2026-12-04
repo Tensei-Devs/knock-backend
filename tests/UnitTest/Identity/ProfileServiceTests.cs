@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using Knock.Contracts.Colonias;
 using Knock.Identity.Api.Common.Errors;
+using Knock.Identity.Api.Modules.TextModeration.Services;
 using Knock.Identity.Api.Modules.Usuarios.Controllers.V1;
 using Knock.Identity.Api.Modules.Usuarios.Data;
 using Knock.Identity.Api.Modules.Usuarios.Domain;
@@ -98,7 +99,7 @@ public class ProfileServiceTests
         var store = new FakeStore { Stored = stored ?? NewAccount() };
         var cache = new FakeCache();
         var colonias = new FakeColonias();
-        return (new ProfileService(store, cache, colonias, new FixedTimeProvider(_now), NullLogger<ProfileService>.Instance), store, cache, colonias);
+        return (new ProfileService(store, cache, colonias, new FixedTimeProvider(_now), NullLogger<ProfileService>.Instance, ListaLocal.Parse("grosera")), store, cache, colonias);
     }
 
     [Fact]
@@ -152,6 +153,20 @@ public class ProfileServiceTests
         error.Code.Should().Be(ProfileService.ColoniaNotFoundCode);
         store.Writes.Should().Be(0);
         cache.Removals.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task NameInTheLocalList_Returns422AndSavesNothing_CA_031_01()
+    {
+        var (service, store, cache, colonias) = Build();
+
+        var error = await Assert.ThrowsAsync<DomainException>(() => service.UpdateAsync(_sub, new ProfileUpdate("Ana Grosera", null, "Centro", null), CancellationToken.None));
+
+        error.Kind.Should().Be(DomainErrorKind.Unprocessable);
+        error.Code.Should().Be("content_rejected");
+        store.Writes.Should().Be(0);
+        cache.Removals.Should().Be(0);
+        colonias.Calls.Should().Be(0, "un nombre rechazado no llega a consultar a Mercado");
     }
 
     [Fact]

@@ -3,6 +3,8 @@ using System.Text;
 
 #if KNOCK_MESSAGING
 namespace Knock.Messaging.Api.Modules.Moderation.Services;
+#elif KNOCK_IDENTITY
+namespace Knock.Identity.Api.Modules.TextModeration.Services;
 #else
 namespace Knock.Market.Api.Modules.Moderation.Services;
 #endif

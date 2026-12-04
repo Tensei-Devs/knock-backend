@@ -6,6 +6,8 @@ using Microsoft.Extensions.Options;
 
 #if KNOCK_MESSAGING
 namespace Knock.Messaging.Api.Modules.Moderation.Services;
+#elif KNOCK_IDENTITY
+namespace Knock.Identity.Api.Modules.TextModeration.Services;
 #else
 namespace Knock.Market.Api.Modules.Moderation.Services;
 #endif
@@ -23,6 +25,8 @@ internal sealed class ModerationOptions
     public const string SectionName = "Moderacion";
 #if KNOCK_MESSAGING
     public const string ServiceName = "messaging";
+#elif KNOCK_IDENTITY
+    public const string ServiceName = "identity";
 #else
     public const string ServiceName = "market";
 #endif

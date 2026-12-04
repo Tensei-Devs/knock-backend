@@ -252,9 +252,16 @@ Cambia cómo se comparte el código de moderación entre Mercado y Mensajería (
 - Respuestas: 422 `content_rejected`, 429 `moderation_limit` y 503 `moderation_unavailable`. Si no se puede revisar, no se guarda.
 - Sigue sin moderarse el nombre de la cuenta (spec 017, Identidad no tiene moderador).
 
+## Nota de enmienda (2026-12-03, moderación en Identidad, pendiente de firma)
+- Identidad también modera (R-02): registra el mismo código compartido que Mensajería, con su propia identidad administrada y el rol `Cognitive Services User` (R-16). Antes solo tenía el moderador de respaldo y todo reporte con descripción respondía 503.
+- La descripción de un reporte se revisa con las reglas R-03 a R-14.
+- El nombre de la cuenta (`PUT /me`, spec 017) se compara solo con la lista local (R-03): no se envía a Azure ni consume cuota. Si coincide, 422 `content_rejected` y no se guarda.
+- El registro de uso se guarda en la base de Identidad con los mismos índices (`db/031`).
+
 ## Aprobación
 - [x] Revisor 1 — nombre: José Julián Hernández Hernández fecha: 2026-11-11
 - [x] Sin conflicto con la constitución
 - [x] Enmienda 2026-11-29 (moderación del chat) — nombre: José Julián Hernández Hernández fecha: 2026-11-29
 - [x] Enmienda 2026-12-03 (texto del perfil del técnico) — nombre: José Julián Hernández Hernández fecha: 2026-12-03
+- [ ] Enmienda 2026-12-03 (moderación en Identidad) — nombre: ______ fecha: ______
 - **Estados:** Borrador (agente) → Aprobada (persona; habilita el código) → Implementada (tras el merge)

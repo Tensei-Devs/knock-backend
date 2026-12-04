@@ -6,6 +6,8 @@ using StackExchange.Redis;
 
 #if KNOCK_MESSAGING
 namespace Knock.Messaging.Api.Modules.Moderation.Data;
+#elif KNOCK_IDENTITY
+namespace Knock.Identity.Api.Modules.TextModeration.Data;
 #else
 namespace Knock.Market.Api.Modules.Moderation.Data;
 #endif

@@ -1,5 +1,9 @@
 # Memoria — knock-backend
 
+## 2026-12-03 — KNOCK-288 · Moderación en Identidad (spec 031)
+- Identidad solo registraba el moderador de respaldo: todo reporte con descripción respondía 503. Ahora usa el código compartido (como Mensajería) y el nombre de la cuenta se compara con la lista local. Nota de enmienda pendiente de firma.
+- A evitar: dar por conectada una dependencia porque existe el `TryAdd` de respaldo; comprobar qué implementación queda registrada. El código enlazado necesita también su `COPY` en el Dockerfile.
+
 ## 2026-12-03 — KNOCK-288 · Moderación del texto del perfil del técnico (spec 031)
 - Registro y edición del perfil, servicios y solicitud de oficio nuevo pasan por el moderador antes de guardar; antes se aceptaban groserías en el título de un servicio. Nota de enmienda de la spec 031 pendiente de firma. Falta el nombre de la cuenta (Identidad).
 - A evitar: agregar un campo de texto público sin llamar a `EnsureAllowedAsync`.
