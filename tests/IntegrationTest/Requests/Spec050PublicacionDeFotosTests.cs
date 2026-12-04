@@ -46,6 +46,7 @@ public sealed class Spec050PublicacionDeFotosTests
 
         var blobs = await setup.PublicBlobsAsync();
         blobs.Should().HaveCount(2).And.OnlyContain(name => name.StartsWith("trabajo/", StringComparison.Ordinal));
+        (await setup.PublicCacheControlsAsync(blobs)).Should().OnlyContain(value => value == "no-cache", "una foto revocada no puede seguir saliendo de una caché");
         var profile = await setup.ProfilePhotosAsync();
         profile.Should().HaveCount(2);
         profile.Select(p => p.GetProperty("url").GetString()).Should().OnlyContain(url => blobs.Any(name => url != null && url.EndsWith(name, StringComparison.Ordinal)));
@@ -250,6 +251,13 @@ public sealed class Spec050PublicacionDeFotosTests
         }
 
         public Task<IReadOnlyList<string>> PublicBlobsAsync() => _azurite.ListBlobNamesAsync(_publicContainer);
+
+        public async Task<IReadOnlyList<string>> PublicCacheControlsAsync(IEnumerable<string> names)
+        {
+            var container = _azurite.Container(_publicContainer);
+            var properties = await Task.WhenAll(names.Select(name => container.GetBlobClient(name).GetPropertiesAsync()));
+            return [.. properties.Select(p => p.Value.CacheControl)];
+        }
 
         public Task<long> PhotoDocumentsAsync() =>
             Host.Database.GetCollection<BsonDocument>("fotos_trabajos").CountDocumentsAsync(FilterDefinition<BsonDocument>.Empty);

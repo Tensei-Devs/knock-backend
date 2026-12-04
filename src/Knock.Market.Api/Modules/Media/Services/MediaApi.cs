@@ -19,7 +19,7 @@ internal sealed class MediaApi(MediaService media, IEnlacesPrivados links, IOpti
         var address = provider.GetRequiredService<ImagenPublicaUrl>().Build(PropositoImagen.Trabajo, hash);
 
         // Falso significa que ya estaba publicada con ese nombre: repetir no la duplica.
-        await provider.GetRequiredService<IAlmacenBlob>().PublicarAsync(PublicPath(hash), bytes, cancellationToken);
+        await provider.GetRequiredService<IAlmacenBlob>().PublicarRevocableAsync(PublicPath(hash), bytes, cancellationToken);
         return address.Url;
     }
 
